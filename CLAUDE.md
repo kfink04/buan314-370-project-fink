@@ -16,7 +16,7 @@ This is a course project in exploratory data analysis. I am the analyst and deci
 - Use paths relative to the project folder. Set a seed wherever anything is random.
 
 ## Data
-- Raw data: 58 county files in data/raw, named <county>_merged_crashes_parties_victims.csv. Each is my merge of the TIMS SWITRS Crashes, Parties and Victims tables for one county, downloaded from https://tims.berkeley.edu (weekdays, 09/01/2016 to 05/31/2025, fatal and injury crashes only).
+- Raw data: 58 county files in data/raw, named <county>_merged_crashes_parties_victims.csv. Claude downloaded Crashes.csv, Parties.csv and Victims.csv from https://tims.berkeley.edu for each county (09/01/2016 to 05/31/2025, Day of Week Monday to Friday, no other filters; TIMS has fatal and injury crashes only) and merged each county's three files into one file in the chat "Merging CSVs in R by case_id". scripts/00_merge_tims_county.R reproduces that merge.
 - One raw row is one victim of one party in one crash. The unique key is CASE_ID + PARTY_NUMBER + VICTIM_NUMBER. A party with no victims has one row with the victim columns blank.
 - Totals for checking: 2,684,376 rows and 121 columns across the 58 files.
 - Data dictionary: TIMS SWITRS codebook, https://tims.berkeley.edu/help/crashdata/switrs-codebook.php. Codes to know: PARTY_TYPE 1 = driver; PARTY_AGE 998 = unknown; COLLISION_TIME 2500 to 2559 = unknown.

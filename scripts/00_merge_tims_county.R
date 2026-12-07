@@ -2,8 +2,10 @@
 # Merges TIMS SWITRS Crashes, Parties and Victims downloads into one file per county:
 #   data/raw/<county>_merged_crashes_parties_victims.csv
 #
-# Source: the merge written with Claude in the chat "Merging CSVs in R by case_id"
-# (script "merge_all_counties.R"). Changes from that version, so it fits this project:
+# Source: in the chat "Merging CSVs in R by case_id", Claude downloaded and merged each county's
+# Crashes.csv, Parties.csv and Victims.csv itself to make the 58 files in data/raw. This script is the R
+# version of that merge from the same chat ("merge_all_counties.R"); a round-trip test on Alpine, Sierra
+# and Alameda reproduced the same rows, columns and values. Changes from that version, for this project:
 #   - paths are relative to the project folder (data/downloads in, data/raw out);
 #   - output files are named <county>_merged_crashes_parties_victims.csv to match data/raw;
 #   - the extra statewide combined file is not written;
@@ -12,7 +14,8 @@
 #
 # HOW TO USE
 # 1. Put every downloaded TIMS CSV in data/downloads (not tracked by Git).
-#    File names just need to contain "Crashes", "Parties" or "Victims".
+#    TIMS names every download Crashes.csv, Parties.csv and Victims.csv, so rename each county's set
+#    as you save it (e.g. alpine_Crashes.csv); names just need to contain "Crashes", "Parties" or "Victims".
 # 2. From the project folder run:  Rscript scripts/00_merge_tims_county.R
 # 3. Then check the result:        Rscript scripts/00_check_raw_data.R
 
