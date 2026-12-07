@@ -72,3 +72,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 17. Prompt: "Context: I am finishing for today. Ask: List every file created or changed since the last commit. Check that the wrangling log, codebook and prompt log reflect today's work and fix any gaps. Then commit and push. Constraints: Show me the commit message before you commit. It must say what changed and why, in a sentence a classmate would understand. Verify: Tell me the date and message of the latest commit on GitHub, and three bullet points on where to pick up next time."
     Done: Found no changes since the last commit; created the documentation folder with the wrangling log, codebook and this prompt log; committed them.
     Files changed: documentation/wrangling_log.md, documentation/codebook.md, documentation/prompt_log.md (all created).
+
+18. Prompt: "are any of my files bigger than this: GitHub will not accept a file over 100 MiB through Git, warns above 50 MiB, and limits uploads through the browser to 25 MiB. If your raw data are larger, they stay off GitHub and your repository carries the script that downloads them."
+    Done: Listed file sizes: Los Angeles 289.9 MiB is over 100 MiB; four files are 50-100 MiB; three are 25-50 MiB; all are ignored by Git. Committed files are all under 25 KB.
+    Files changed: none.
+
+19. Prompt: "do this for me: The workable substitute is a short download guide in your repository: the site, the filters (dates, weekdays, county), the three tables, and how you merged them into one file per county. Then add a script that checks the downloaded files against your totals (58 files, 2,684,376 rows, 121 columns). That would make a good first task next session."
+    Done: Wrote README.md with the TIMS download guide and the merged-file structure (the merge tool is left for Katie to fill in); wrote a read-only check script and ran it on copies of the 58 files: all 9 checks passed (58 files, 121 columns, 2,684,376 rows, 0 duplicate keys, dates 2016-09-01 to 2025-05-30).
+    Files changed: README.md (created), scripts/00_check_raw_data.R (created), documentation/prompt_log.md.
