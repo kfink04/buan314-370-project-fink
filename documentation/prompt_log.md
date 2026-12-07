@@ -124,3 +124,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 30. Prompt: "do the commits override previous files adn writing or create new files?"
     Done: Explained that a commit saves the new version of each changed file while Git keeps every earlier version in the history.
     Files changed: documentation/prompt_log.md.
+
+31. Prompt: "is documentation/data_provenance.md in the github"
+    Done: Confirmed it is not there yet: it is written the first time scripts/01_get_raw_data.R runs, and the 58 CSVs are not yet in data/raw.
+    Files changed: none.
+
+32. Prompt: "Context: documentation/data_provenance.md has the download facts. My course requires these fields as well: [Source and publisher; Address and date; Version; License and citation; How obtained; File facts; What it covers; Known limits]. Ask: Read the publisher's landing page and documentation and fill in the remaining fields. Add a suggested citation in the publisher's preferred form. Constraints: For every field, quote or point to the sentence on the publisher's page that supports it. Where you cannot find support, write UNVERIFIED and leave it for me. Do not fill gaps from general knowledge. Verify: List the fields marked UNVERIFIED and where I might look to settle each one."
+    Done: Read the TIMS About, FAQ, SWITRS Overview, Query & Map help and codebook pages; wrote documentation/provenance_fields.md with every field pointed to its page and a suggested citation; marked 5 items UNVERIFIED; changed scripts/01_get_raw_data.R to copy this file into data_provenance.md so re-runs never overwrite it.
+    Files changed: documentation/provenance_fields.md (created), scripts/01_get_raw_data.R, README.md, documentation/prompt_log.md.

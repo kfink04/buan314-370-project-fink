@@ -13,7 +13,8 @@ data/
   raw/                     the 58 county files merged by Claude (not on GitHub; never edited)
 documentation/
   proposal.md              proposal from Parts 1 and 2
-  data_provenance.md       sources, checksums, rows and columns of the raw files
+  data_provenance.md       sources, checksums, rows and columns of the raw files (written by 01_get_raw_data.R)
+  provenance_fields.md     version, license, coverage and limits, with publisher sources (edited by hand)
   wrangling_log.md         every step that changes rows or columns
   codebook.md              variable definitions
   prompt_log.md            every prompt and what was done

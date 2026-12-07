@@ -11,6 +11,8 @@
 #   point-and-click query. The manual steps are printed and recorded below. The
 #   script stops until the 58 county files are in data/raw.
 # - Raw files are only read, never edited. No passwords or keys are used or stored.
+# - The course fields (version, license, coverage, known limits) live in
+#   documentation/provenance_fields.md and are copied into the provenance file.
 
 if (!requireNamespace("data.table", quietly = TRUE)) {
   stop("This script needs the R package data.table. Install it once with install.packages(\"data.table\").")
@@ -121,6 +123,14 @@ lines <- c(
   "|---|---|---|---|---|",
   paste0("| ", info$file, " | ", fmt(info$bytes), " | `", info$md5, "` | ", fmt(info$rows), " | ", info$columns, " |")
 )
+# Course provenance fields (version, license, coverage, limits), kept by hand in a separate file
+# so that re-running this script never overwrites them.
+fields_file <- "documentation/provenance_fields.md"
+if (file.exists(fields_file)) {
+  lines <- c(lines, "", readLines(fields_file, warn = FALSE))
+} else {
+  lines <- c(lines, "", "## Course provenance fields", "", "Missing: create documentation/provenance_fields.md.")
+}
 writeLines(lines, prov_file)
 
 cat("\nWrote", prov_file, "\n")
