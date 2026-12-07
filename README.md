@@ -2,6 +2,26 @@
 
 Exploratory data analysis of whether California's later high school start time law (SB 328, in effect July 1, 2022) changed teen drivers' share of morning crashes. The problem statements and data source scorecard are in `Milestone_1_Proposal.docx`. Project rules for Claude Code are in `CLAUDE.md`.
 
+## Folder layout
+
+```
+CLAUDE.md                  project rules for Claude Code
+README.md                  this page
+Milestone_1_Proposal.docx  proposal (Word version)
+data/
+  downloads/               TIMS downloads go here (not on GitHub)
+  raw/                     the 58 merged county files (not on GitHub; never edited)
+documentation/
+  proposal.md              proposal from Parts 1 and 2
+  wrangling_log.md         every step that changes rows or columns
+  codebook.md              variable definitions
+  prompt_log.md            every prompt and what was done
+scripts/
+  00_merge_tims_county.R   merges TIMS downloads into county files
+  00_check_raw_data.R      checks the county files against the expected totals
+scratch/                   quick trials
+```
+
 ## Raw data: not in this repository
 
 The raw crash data are not stored here. The 58 county files total about 974 MiB (Los Angeles alone is 290 MiB, over GitHub's 100 MiB limit), the TIMS terms ask for attribution and do not address reposting, and the records describe real people. Anyone who wants to reproduce the project downloads the data themselves using the guide below, then runs the check script.

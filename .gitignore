@@ -1,6 +1,11 @@
 # Raw crash data: never posted (TIMS terms, privacy, and files over 50 MB)
 *.csv
-data/
+# Keep the empty data folders visible on GitHub, but nothing inside them
+data/**
+!data/raw/
+!data/raw/.gitkeep
+!data/downloads/
+!data/downloads/.gitkeep
 
 # Mac and Office clutter
 .DS_Store

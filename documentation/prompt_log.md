@@ -92,3 +92,15 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 22. Prompt: Pasted the earlier chat, including the script "merge_all_counties.R".
     Done: Saved it as scripts/00_merge_tims_county.R with relative paths (data/downloads in, data/raw out), project file names, no statewide combined file, and a guard against overwriting; join logic unchanged. Round-trip test (split Alpine, Sierra and Alameda back into three tables and re-merge) reproduced the same rows, columns and values; Alameda alone stores missing values as the text NA. Updated the README merge description.
     Files changed: scripts/00_merge_tims_county.R (created), README.md, documentation/prompt_log.md.
+
+23. Prompt: "i did it" (pushed in GitHub Desktop)
+    Done: Confirmed GitHub and the computer both hold commit d43be53 (December 7, 2026, 2:28 PM); listed three places to pick up next time.
+    Files changed: none.
+
+24. Prompt: "so what is in my github"
+    Done: Listed the 9 files in the repository.
+    Files changed: none.
+
+25. Prompt: "make sure these checkpoints have been reached:" (repository opens in a browser with README and folder layout; CLAUDE.md in the project folder and the prompt log grows after each prompt; proposal in documentation/proposal.md; commit history shows work arriving session by session)
+    Done: Added documentation/proposal.md (Markdown copy of the Word proposal), empty data/raw, data/downloads and scratch folders that show on GitHub without any data, a folder-layout section in README.md, and the two missing prompt-log entries above.
+    Files changed: documentation/proposal.md (created), .gitignore, README.md, data/raw/.gitkeep, data/downloads/.gitkeep, scratch/.gitkeep (created), documentation/prompt_log.md.
