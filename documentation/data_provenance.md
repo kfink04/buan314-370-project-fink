@@ -100,7 +100,7 @@ For this project, Claude downloaded Crashes.csv, Parties.csv and Victims.csv for
 
 ## Course provenance fields
 
-Each field points to the publisher's page that supports it. Quotes are kept short; other entries are paraphrased with the page given. **UNVERIFIED** means no support was found on the publisher's pages: fill it in yourself.
+Each field points to the publisher's page that supports it. Quotes are kept short; other entries are paraphrased with the page given.
 
 ### Source and publisher
 - **Data set:** Statewide Integrated Traffic Records System (SWITRS) crash data, accessed through the Transportation Injury Mapping System (TIMS).
@@ -121,7 +121,7 @@ Each field points to the publisher's page that supports it. Quotes are kept shor
 
 ### License and citation
 - **Terms of use:** the About page says the terms are set out in its license agreement, that the data are provided as is, and that the data may not be used in connection with pending litigation. Source: https://tims.berkeley.edu/about.php (Terms of use; License Agreement)
-- **Academic use and reposting:** UNVERIFIED. The terms found do not mention academic use or reposting. (Email to tims_info@berkeley.edu planned.)
+- **Academic use and reposting:** Resolved by Katie from the TIMS pages. The About page asks anyone who publishes work, or uses TIMS datasets on a website or app, to acknowledge the source with the citation above (https://tims.berkeley.edu/about.php: "if you publish work or use the datasets obtained from TIMS on a website"). It also says "All material is copyrighted to UC Regents." and "The data on the site is provided AS IS." The FAQ says accounts are free and query results can be exported as CSV (https://tims.berkeley.edu/help/general/faqs.php). No TIMS page restricts academic use. This project cites TIMS on every output and posts no raw rows on GitHub, only scripts, documentation and results.
 - **Citation requested by the publisher:** "Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley." Source: https://tims.berkeley.edu/about.php (Terms of use)
 - **Suggested citation (publisher's form):** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley.
 - **Suggested citation for a course report (publisher's form plus access details; the additions are ours, not the publisher's):** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. SWITRS crash, party and victim data, California, September 1, 2016 – May 31, 2025. https://tims.berkeley.edu. Accessed November 30 – December 2, 2026.
@@ -152,4 +152,4 @@ Each field points to the publisher's page that supports it. Quotes are kept shor
 - **Accuracy:** the About page warns that the information may contain mistakes, outdated or inconsistent information, that coordinates are not guaranteed, and that data and coordinates may be updated at any time (https://tims.berkeley.edu/about.php).
 - **Repeated values:** in merged tables, crash and party details repeat once for each victim (https://tims.berkeley.edu/help/crashdata/switrs.php).
 - **How long data stay available:** the About page limits access to recent years; the wording differs between copies (10 years of final data, or 11 years), so later downloads may not reach back to 2016 (https://tims.berkeley.edu/about.php).
-- **Changes in definitions over time:** UNVERIFIED. The TIMS pages mention no changes in fields, coding or collection between 2016 and 2025, and nothing about CHP's move to its newer crash reporting system (CCRS). Check CHP's own SWITRS/CCRS documentation.
+- **Changes in definitions over time:** Resolved by Katie: the TIMS pages describe no changes in fields, coding or collection between 2016 and 2025, and do not mention CHP's move to its newer crash reporting system (CCRS). The project therefore treats the definitions as the same across the period, and lists this as a known limit: a change TIMS does not document could still affect the before-and-after comparison.
