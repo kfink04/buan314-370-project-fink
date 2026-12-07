@@ -120,3 +120,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 29. Prompt: "9/1/2016 through 5/31/2025 is the dates that were dowlaoded"
     Done: Replaced "exact download dates were not recorded" with "the downloaded data cover crashes from September 1, 2016 to May 31, 2025; the merged county files were created December 1-2, 2026" everywhere it appeared.
     Files changed: README.md, scripts/01_get_raw_data.R, documentation/proposal.md, Milestone_1_Proposal.docx, documentation/prompt_log.md.
+
+30. Prompt: "do the commits override previous files adn writing or create new files?"
+    Done: Explained that a commit saves the new version of each changed file while Git keeps every earlier version in the history.
+    Files changed: documentation/prompt_log.md.
