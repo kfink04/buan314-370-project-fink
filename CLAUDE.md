@@ -1,0 +1,59 @@
+# Project rules
+
+This is a course project in exploratory data analysis. I am the analyst and decision-maker. You write and run the code. I am not a programmer, so explain what you did in plain English.
+
+## Project
+- Question: did California's SB 328 (8:30 a.m. minimum high school start time, in effect July 1, 2022) change teen drivers' share of morning crashes?
+- Decision-maker: the California Legislature and legislatures in other states, deciding whether to keep, repeal, or adopt an 8:30 a.m. minimum.
+- The problem statements and data source scorecard are in Milestone_1_Proposal.docx. Follow its definitions exactly.
+
+## Tools
+- Language: R for all data work, analysis, models and figures. Do not switch languages. Use data.table to read the large CSV files.
+- Visualizations are prototyped with any plotting library in R. The finished versions are saved by the numbered scripts, and those files are the ones used in the LaTeX report and in the slides. Quick trials go in the scratch folder.
+- The HTML report shows the same visualizations, rebuilt in its own CSS and JavaScript. Do not paste image files into it.
+- The static report is LaTeX, compiled in Overleaf.
+- The interactive report is one hand-written HTML file with its CSS and JavaScript inside it. No page generators, no notebooks exported to HTML, no libraries loaded from the web.
+- Use paths relative to the project folder. Set a seed wherever anything is random.
+
+## Data
+- Raw data: 58 county files in data/raw, named <county>_merged_crashes_parties_victims.csv. Each is my merge of the TIMS SWITRS Crashes, Parties and Victims tables for one county, downloaded from https://tims.berkeley.edu (weekdays, 09/01/2016 to 05/31/2025, fatal and injury crashes only).
+- One raw row is one victim of one party in one crash. The unique key is CASE_ID + PARTY_NUMBER + VICTIM_NUMBER. A party with no victims has one row with the victim columns blank.
+- Totals for checking: 2,684,376 rows and 121 columns across the 58 files.
+- Data dictionary: TIMS SWITRS codebook, https://tims.berkeley.edu/help/crashdata/switrs-codebook.php. Codes to know: PARTY_TYPE 1 = driver; PARTY_AGE 998 = unknown; COLLISION_TIME 2500 to 2559 = unknown.
+- Never change, rename or delete anything in data/raw.
+- Every change to the data happens in a numbered script in scripts/, never by hand and never in a one-off command.
+- Never drop rows, drop columns, fill in missing values or recode categories unless I have approved that specific step.
+- Do not repost raw data: data/raw stays out of the repository (.gitignore). The repository holds download steps, code and aggregated outputs only.
+
+## Definitions (from the proposal)
+- Driver: one row per CASE_ID + PARTY_NUMBER with PARTY_TYPE = 1.
+- School month and school year: weekdays from September 1 to May 31, excluding December 18 to 31.
+- Before period: school years 2016-17 to 2018-19. After period: school years 2022-23 to 2024-25. The law is "on" for crash dates from July 1, 2022.
+- Teen share: among drivers aged 16 to 18 or 25 to 64 in fatal and injury crashes in a time window, the percentage aged 16 to 18. Windows: 6:00 to 8:59 a.m. (morning), 3:00 to 6:59 p.m. (afternoon), and all day.
+- Yes-or-no target: an after-period county-month's morning teen share is below that county's before-period average share for the same calendar month; only county-months whose baseline is above zero. Below = 1; ties = 0.
+- County size for predictive (b): crashes per weekday in the before period only.
+
+## Privacy (planned steps, each needs my approval before it runs)
+- Do not read OFFICER_ID, LATITUDE, LONGITUDE, POINT_X, POINT_Y, PRIMARY_RD, SECONDARY_RD, BEAT_NUMBER, REPORTING_DISTRICT, RACE, PARTY_SOBRIETY or PARTY_DRUG_PHYSICAL into the analysis.
+- Use CASE_ID and PARTY_NUMBER only to build driver rows and join; never show them in outputs.
+- Publish only aggregates. Any figure based on fewer than 5 drivers aged 16 to 18 is shown as "<5", or small counties are grouped. No crash-point maps, no individual crashes, no single county-month tables.
+- Never try to identify any driver, victim or officer.
+
+## Documentation (do this without being asked)
+- After any step that changes rows or columns, add a row to documentation/wrangling_log.md: step number, what changed, why, rows before, rows after, script name.
+- Whenever a variable is created, renamed or recoded, update documentation/codebook.md.
+- After each prompt, add an entry to documentation/prompt_log.md: date, my prompt as I wrote it, a one-line summary of what you did, the files you changed.
+- Take variable definitions from the source's data dictionary. If something is undocumented, write UNDOCUMENTED. Do not guess. (COUNTY and CITY have blank definitions in the codebook.)
+
+## Models
+- Models are ordinary linear regressions only, fitted on all rows of the processed data. That includes the classification problem, which uses a linear probability model. Do not use any other kind of model. Do not split the data or choose variables automatically.
+
+## Results
+- Report numbers and where you saved them. Give the count behind every average and percentage.
+- Do not interpret findings or write conclusions for me unless I ask.
+- Correlations and model results describe association, not cause.
+
+## Git and safety
+- Ask before installing software, deleting any file, or creating anything on GitHub.
+- No passwords, keys or personal information in any file.
+- When a step is finished and checked, commit with a message that says what changed and why, then push. Never rewrite history.

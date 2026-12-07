@@ -1,0 +1,7 @@
+# Raw crash data: never posted (TIMS terms, privacy, and files over 50 MB)
+*.csv
+data/
+
+# Mac and Office clutter
+.DS_Store
+~$*
