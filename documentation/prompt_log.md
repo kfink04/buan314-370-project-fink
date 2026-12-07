@@ -152,3 +152,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 37. Prompt: "commit"
     Done: Committed the provenance record and the prompt log.
     Files changed: documentation/prompt_log.md.
+
+38. Prompt: "is the switrs codebook also in the github"
+    Done: Explained that data/raw/switrs-codebook.php is not on GitHub (data/raw is ignored); its link, size and checksum are in data_provenance.md.
+    Files changed: documentation/prompt_log.md.
+
+39. Prompt: Milestone checklist: "A person with only your repository can obtain the same raw file you have, and the checksum proves it is the same. The provenance record has no field marked UNVERIFIED. You resolved each one yourself. Row and column counts match the publisher's, or the record explains the difference. If you joined tables, the row count after the join equals the count you predicted."
+    Done: Checked each item. Added to the provenance fields: why a fresh TIMS download cannot match the checksums and how to check it instead; why there are no publisher counts to match; the join check (Alpine 305 and Alameda 116,511 rows predicted and actual; every crash's party rows equal its PARTY_COUNT except one Los Angeles crash with a blank PARTY_COUNT). Refreshed the same section inside data_provenance.md. Two UNVERIFIED items remain for Katie (academic use and reposting; definition changes 2016-2025).
+    Files changed: documentation/provenance_fields.md, documentation/data_provenance.md, documentation/prompt_log.md.
