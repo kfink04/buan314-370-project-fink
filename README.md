@@ -49,7 +49,7 @@ The raw crash data are not stored here. The 58 county files total about 974 MiB 
 
 **Tables to download for each county:** Crashes, Parties and Victims. TIMS names them `Crashes.csv`, `Parties.csv` and `Victims.csv`.
 
-**How this project's files were made.** Claude downloaded `Crashes.csv`, `Parties.csv` and `Victims.csv` from TIMS for each of the 58 counties using the settings above (dates 09/01/2016 to 05/31/2025, Day of Week Monday to Friday, no other filters). Claude then merged each county's three files into one county file in the chat "Merging CSVs in R by case_id". The exact download dates were not recorded; the merged files are dated December 1–2, 2026. TIMS keeps only the last 10 years of final data, so a later download may start after September 2016.
+**How this project's files were made.** Claude downloaded `Crashes.csv`, `Parties.csv` and `Victims.csv` from TIMS for each of the 58 counties using the settings above (dates 09/01/2016 to 05/31/2025, Day of Week Monday to Friday, no other filters). Claude then merged each county's three files into one county file in the chat "Merging CSVs in R by case_id". The downloaded data cover crashes from September 1, 2016 to May 31, 2025; the merged county files were created December 1–2, 2026. TIMS keeps only the last 10 years of final data, so a later download may start after September 2016.
 
 The merged files have this structure:
 

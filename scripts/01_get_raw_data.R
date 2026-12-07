@@ -102,7 +102,7 @@ lines <- c(
   "",
   manual_steps,
   "",
-  "For this project, Claude downloaded Crashes.csv, Parties.csv and Victims.csv for each of the 58 counties with these settings and merged each county's three files into one file in the chat \"Merging CSVs in R by case_id\". The exact download dates were not recorded; the merged files are dated December 1-2, 2026. `scripts/00_merge_tims_county.R` reproduces the merge.",
+  "For this project, Claude downloaded Crashes.csv, Parties.csv and Victims.csv for each of the 58 counties with these settings and merged each county's three files into one file in the chat \"Merging CSVs in R by case_id\". The downloaded data cover crashes from September 1, 2016 to May 31, 2025; the merged county files were created December 1-2, 2026. `scripts/00_merge_tims_county.R` reproduces the merge.",
   "",
   "## Data dictionary file",
   "",
