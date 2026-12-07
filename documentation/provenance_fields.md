@@ -11,20 +11,20 @@ Each field points to the publisher's page that supports it. Quotes are kept shor
 - **Landing page:** https://tims.berkeley.edu
 - **Tool used:** SWITRS Query & Map, described at https://tims.berkeley.edu/help/tools/analysis/query-and-map.php as a step-by-step workflow to retrieve SWITRS crash data and apply filters.
 - **File address:** none. The CSV files are created by a query in the tool after sign-in; there is no fixed file link.
-- **Date and time downloaded:** UNVERIFIED. Not recorded. The merged county files are dated December 1–2, 2026 (file system dates), which is when they were created, not necessarily when TIMS was queried.
+- **Date and time downloaded:** Monday, November 30, 2026, Pacific time, starting with Alameda (requested at about 6:05 PM), the first of the 58 counties (Katie's record of the chat "Merging CSVs in R by case_id"). The merged files' own dates, in Pacific time, are Alameda 6:06 PM and Alpine 6:13 PM on November 30, and the other 56 counties between 1:21 PM and 2:28 PM on Wednesday, December 2, 2026. Each county's exact download time was not recorded.
 
 ### Version
 - **What the publisher shows:** the Query & Map page displayed "2015 - 2026 Q2 is available (2025 - 2026 is provisional and subject to change.)" (text copied from the tool page by Katie on November 30, 2026).
 - **How versions work:** TIMS updates its data every quarter (https://tims.berkeley.edu/help/general/faqs.php: "TIMS data is updated on a quarterly basis as crash reports are processed."). A year becomes final when SafeTREC processes it after CHP announces that year's SWITRS annual report; years before that are provisional (https://tims.berkeley.edu/help/crashdata/switrs.php, Final vs. provisional).
-- **Extract date of the data downloaded:** UNVERIFIED. The TIMS SWITRS Summary tool shows a "Crashes as of" date, but no date was recorded for the Query & Map extract used here.
-- **Which years were final or provisional at download:** UNVERIFIED. The SWITRS Overview currently says 2025 and later are provisional; an older copy of the same page said 2024 and later.
+- **Extract date of the data downloaded:** probably the extract labelled "Crashes as of Sep 15, 2026 from CHP", the "Last Updated" line on the TIMS SWITRS Summary page (https://tims.berkeley.edu/tools/summary) in a copy saved in mid-October 2026. TIMS posts CHP's latest extract each quarter (https://tims.berkeley.edu/help/crashdata/switrs.php), so the next update was probably not out by November 30 to December 2. Not confirmed for the Query & Map download itself.
+- **Which years were final or provisional at download:** 2016–2024 final; 2025 provisional. The SWITRS Overview (https://tims.berkeley.edu/help/crashdata/switrs.php, Final vs. provisional; version from late October 2026) says a year is final once SafeTREC processes it after CHP announces that year's report, and that CHP had not released the 2025 report, so 2025 and later are provisional. The 2025 data here are both partial-year (January–May) and incomplete.
 
 ### License and citation
 - **Terms of use:** the About page says the terms are set out in its license agreement, that the data are provided as is, and that the data may not be used in connection with pending litigation. Source: https://tims.berkeley.edu/about.php (Terms of use; License Agreement)
 - **Academic use and reposting:** UNVERIFIED. The terms found do not mention academic use or reposting. (Email to tims_info@berkeley.edu planned.)
 - **Citation requested by the publisher:** "Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley." Source: https://tims.berkeley.edu/about.php (Terms of use)
 - **Suggested citation (publisher's form):** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley.
-- **Suggested citation for a course report (publisher's form plus access details; the additions are ours, not the publisher's):** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. SWITRS crash, party and victim data, California, September 1, 2016 – May 31, 2025. https://tims.berkeley.edu. Accessed [date: UNVERIFIED].
+- **Suggested citation for a course report (publisher's form plus access details; the additions are ours, not the publisher's):** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. SWITRS crash, party and victim data, California, September 1, 2016 – May 31, 2025. https://tims.berkeley.edu. Accessed November 30 – December 2, 2026.
 
 ### How obtained
 - **Manual download:** a script could not be used, because TIMS needs a free sign-in and a point-and-click query (sign-in requirement: https://tims.berkeley.edu/help/general/faqs.php, Accounts). The exact clicks are listed in "Manual download steps" above.
@@ -48,4 +48,4 @@ Each field points to the publisher's page that supports it. Quotes are kept shor
 - **Accuracy:** the About page warns that the information may contain mistakes, outdated or inconsistent information, that coordinates are not guaranteed, and that data and coordinates may be updated at any time (https://tims.berkeley.edu/about.php).
 - **Repeated values:** in merged tables, crash and party details repeat once for each victim (https://tims.berkeley.edu/help/crashdata/switrs.php).
 - **How long data stay available:** the About page limits access to recent years; the wording differs between copies (10 years of final data, or 11 years), so later downloads may not reach back to 2016 (https://tims.berkeley.edu/about.php).
-- **Changes in definitions over time:** UNVERIFIED. No changes to SWITRS field definitions between 2016 and 2025 were found on the TIMS pages.
+- **Changes in definitions over time:** UNVERIFIED. The TIMS pages mention no changes in fields, coding or collection between 2016 and 2025, and nothing about CHP's move to its newer crash reporting system (CCRS). Check CHP's own SWITRS/CCRS documentation.
