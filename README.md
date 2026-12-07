@@ -34,7 +34,7 @@ The raw crash data are not stored here. The 58 county files total about 974 MiB 
 3. Keep each shared column once: the 80 crash columns, then 32 party columns, then 9 victim columns (121 columns in all). `CASE_ID`, `PARTY_NUMBER`, `ACCIDENT_YEAR`, `COUNTY` and `CITY` are not repeated.
 4. Save as `<county>_merged_crashes_parties_victims.csv`, lower-case with underscores (for example `san_luis_obispo_merged_crashes_parties_victims.csv`), in `data/raw/`.
 
-Tool used for the merge: _[fill in: e.g. Excel, R or Python]_
+Tool used for the merge: the three tables were merged with Claude (an AI assistant) in an earlier session. The merge code from that session was not saved, so the structure above was checked against the merged files instead (0 duplicate CASE_ID + PARTY_NUMBER + VICTIM_NUMBER; the parties in each crash add up to the crash's PARTY_COUNT, apart from 2 parties statewide). A reproducible merge script is a planned addition.
 
 **Downloaded:** December 1–2, 2026 (file dates). TIMS keeps only the last 10 years of final data, so a later download may start after September 2016.
 

@@ -80,3 +80,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 19. Prompt: "do this for me: The workable substitute is a short download guide in your repository: the site, the filters (dates, weekdays, county), the three tables, and how you merged them into one file per county. Then add a script that checks the downloaded files against your totals (58 files, 2,684,376 rows, 121 columns). That would make a good first task next session."
     Done: Wrote README.md with the TIMS download guide and the merged-file structure (the merge tool is left for Katie to fill in); wrote a read-only check script and ran it on copies of the 58 files: all 9 checks passed (58 files, 121 columns, 2,684,376 rows, 0 duplicate keys, dates 2016-09-01 to 2025-05-30).
     Files changed: README.md (created), scripts/00_check_raw_data.R (created), documentation/prompt_log.md.
+
+20. Prompt: "they were merged in claude"
+    Done: Filled in the merge-tool line in README.md: merged with Claude in an earlier session, merge code not saved, structure checked against the files; noted a reproducible merge script as a planned addition.
+    Files changed: README.md, documentation/prompt_log.md.
