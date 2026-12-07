@@ -1,0 +1,74 @@
+# Prompt log
+
+One entry per prompt: date, the prompt as written, a one-line summary of what was done, files changed.
+Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, data search, TIMS profiling, first scorecard) were before this log existed; their results are in Milestone_1_Proposal.docx.
+
+## 2026-12-07
+
+1. Prompt: "with all of the concern areas in the scorecard is there any way to rewrite the 3 problem statements to remove these problems and avoid doing further merges of the data"
+   Done: Proposed share-based statements (teen share of morning-crash drivers) that need no outside data; checked row counts (2,605 and 1,055 county-months).
+   Files changed: none.
+
+2. Prompt: Pasted the four share-based statements and asked whether they meet the checklist: "Each statement names all five parts. The outcome measure has units. The descriptive statement can be answered with summaries and charts alone. The predictive statement has both sub-specifications, a regression problem (numeric target) and a classification problem (yes-or-no target), and names the moment of prediction. The prescriptive statement names a decision, an objective and a constraint. All three are about the same decision-maker and could use the same data."
+   Done: Checked each item; listed four wording gaps.
+   Files changed: none.
+
+3. Prompt: "make these changes"
+   Done: Revised all four statements (definitions line, units, stand-alone (b), exact date December 7, 2026).
+   Files changed: none.
+
+4. Prompt: "does my predictive question have to change because it is not in the future?"
+   Done: Explained back-test and unseen-county designs; recommended computing county size from before-period data only.
+   Files changed: none.
+
+5. Prompt: Asked to score the data source on the eleven criteria (access, license, relevance, granularity, size, variable mix, correlation, documentation, provenance, privacy and ethics, room to grow), recommend go/rescope/no-go, give a resolution for every concern, not soften a fail, and quote the license and provenance sentences with addresses.
+   Done: Recomputed correlations for the share-based targets; scored 7 pass, 4 concern, 0 fail; recommended go.
+   Files changed: none.
+
+6. Prompt: "it's fine" (about the yes-or-no target's correlation of about 0.2)
+   Done: Treated the correlation criterion as met; noted it should be mentioned in the write-up.
+   Files changed: none.
+
+7. Prompt: "put the scorecard into a word doc"
+   Done: Built the share-based scorecard as a Word file (8 pass, 3 concern, 0 fail).
+   Files changed: none in this folder (Data_Source_Scorecard_v2.docx sent in chat).
+
+8. Prompt: "write out the concern for privacy and ethics in detail in teh word doc"
+   Done: Added a detailed privacy section to the scorecard.
+   Files changed: none in this folder (Data_Source_Scorecard_v3.docx sent in chat).
+
+9. Prompt: "no just put the resolution for concern don't write a whole other section"
+   Done: Removed the section; put a detailed six-step resolution in the privacy row only.
+   Files changed: none in this folder (Data_Source_Scorecard_v3.docx sent in chat).
+
+10. Prompt: "i'm confused about the correlation matrix does it: The correlation matrix shows at least weak to moderate correlation with each of your two targets."
+    Done: Explained: numeric target r = 0.43 (moderate); yes-or-no target r = 0.22 (weak, partly built in).
+    Files changed: none.
+
+11. Prompt: "make sure:" followed by the Milestone 1 checklist (no fails; downloaded and known basics; about 500 observations with 3 numeric and 2 categorical variables; correlation with both targets; statements revised; statements and scorecard saved as the proposal).
+    Done: Built the share-based correlation columns and saved the full proposal.
+    Files changed: Milestone_1_Proposal.docx (created).
+
+12. Prompt: Asked to save the course's CLAUDE.md template as the project's CLAUDE.md and edit it to fit the project.
+    Done: Saved CLAUDE.md with the course rules plus project, data, definitions and privacy sections; flagged that the Models rule conflicts with predictive (a) and (b).
+    Files changed: CLAUDE.md (created).
+
+13. Prompt: "Put this folder under Git, make the first commit, create a public repository on my GitHub account named [buan314-370-project-lastname], and push. If my computer is not signed in to GitHub, walk me through signing in one step at a time and wait for me after each step." (with constraints to ask before creating anything on GitHub, list and leave out files over 50 MB, and explain each step)
+    Done: Added .gitignore (all CSVs, data/, Mac clutter), initialized Git, made commit db0effd; walked through GitHub Desktop sign-in and publishing.
+    Files changed: .gitignore (created), .git (created).
+
+14. Prompt: "reached that error page"
+    Done: Found the workspace cannot sign in or push to GitHub; switched to GitHub Desktop.
+    Files changed: none.
+
+15. Prompt: "i downloaded the app" / "i did" / screenshot / "yes" / screenshot
+    Done: Guided sign-in, adding the THESIS folder, and publishing kfink04/buan314-370-project-fink (public); confirmed GitHub and the computer both hold commit db0effd.
+    Files changed: none (repository published).
+
+16. Prompt: "so what is in my github"
+    Done: Listed the three files in the repository.
+    Files changed: none.
+
+17. Prompt: "Context: I am finishing for today. Ask: List every file created or changed since the last commit. Check that the wrangling log, codebook and prompt log reflect today's work and fix any gaps. Then commit and push. Constraints: Show me the commit message before you commit. It must say what changed and why, in a sentence a classmate would understand. Verify: Tell me the date and message of the latest commit on GitHub, and three bullet points on where to pick up next time."
+    Done: Found no changes since the last commit; created the documentation folder with the wrangling log, codebook and this prompt log; committed them.
+    Files changed: documentation/wrangling_log.md, documentation/codebook.md, documentation/prompt_log.md (all created).
