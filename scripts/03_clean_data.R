@@ -332,6 +332,18 @@ expect(21, "labelled rows", sum(!is.na(cm$below_baseline)), 1055); expect(21, "y
 expect(21, "driver keys unique", anyDuplicated(dr, by = c("crash_id", "party_id")), 0)
 log_step(21, "Final check: all counts reproduce.", "Decision 21A.", N, N, "2,099,850 drivers; 598,894 Before; 482,447 After; 58 counties; 2,605 county-months; 1,055 labelled (681 yes, 374 no).")
 
+# ---- Step 22: drop the 14 raw columns that fail the codebook (approved by Katie 2026-12-08) ----
+fail_cols <- c("PRIMARY_RAMP", "SECONDARY_RAMP", "OAF_VIOL_CAT", "SIDE_OF_HWY", "INTERSECTION",
+               "COUNT_PED_INJURED", "COUNT_PED_KILLED", "VICTIM_SAFETY_EQUIP_2", "ROAD_SURFACE", "VICTIM_EJECTED",
+               "VICTIM_SAFETY_EQUIP_1", "CONTROL_DEVICE", "PCF_CODE_OF_VIOL", "MOVE_PRE_ACC")
+expect(22, "columns to drop found in the driver table", sum(fail_cols %in% names(dr)), 14)
+ncol_before <- ncol(dr)
+dr[, (fail_cols) := NULL]
+expect(22, "driver-table columns after the drop", ncol(dr), ncol_before - 14)
+log_step(22, sprintf("Dropped 14 raw columns whose values fall outside the codebook (driver table %d -> %d columns).", ncol_before, ncol(dr)),
+         "Approved by Katie 2026-12-08: none is used by the proposal, and they failed scripts/05_validate.R.", N, N,
+         paste(fail_cols, collapse = ", "))
+
 # ---- Write outputs ------------------------------------------------------------------
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 saveRDS(dr, file.path(out_dir, "drivers.rds"))
@@ -339,7 +351,7 @@ saveRDS(cm, file.path(out_dir, "county_month.rds"))
 saveRDS(county_tab, file.path(out_dir, "county.rds"))
 
 # Accounting: raw rows minus rows removed at each step equals processed rows
-removed <- steps[step <= 15, .(step, removed = rows_before - rows_after)]
+removed <- steps[step <= 15 | step %in% c(20, 21, 22), .(step, removed = rows_before - rows_after)]
 cat("\nAccounting (driver table):\n")
 cat(sprintf("  Raw rows                      %s\n", fmt(n_raw)))
 for (k in seq_len(nrow(removed))) if (removed$removed[k] != 0 || removed$step[k] == 4)
@@ -350,7 +362,7 @@ cat(sprintf("  = rows in drivers.rds         %s  (%s)\n", fmt(nrow(dr)),
 # Wrangling log: one row per step
 lines <- c("", sprintf("### Run of %s on %s (R %s.%s)", script, format(Sys.time(), "%Y-%m-%d %H:%M %Z"),
                                R.version$major, R.version$minor), "",
-           "Raw files unchanged (checksums match). Steps 1-15 and 20-21 count rows of the driver table; steps 16-17 and 19 count rows of the county-month table; step 18 counts rows of the county table (0 rows before = new table).", "",
+           "Raw files unchanged (checksums match). Steps 1-15 and 20-22 count rows of the driver table; steps 16-17 and 19 count rows of the county-month table; step 18 counts rows of the county table (0 rows before = new table).", "",
            "| Step | What changed | Why | Rows before | Rows after | Script |", "|---|---|---|---|---|---|",
            sprintf("| %d | %s %s | %s | %s | %s | %s |", steps$step, steps$what, gsub("|", "/", steps$detail, fixed = TRUE), steps$why,
                    fmt(steps$rows_before), fmt(steps$rows_after), script))

@@ -194,3 +194,19 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 47. Prompt: "Context: The processed data and codebook are complete. Ask: Write a validation script that stops with a clear message if any of these is false: the identifier is unique; the row count equals [N]; every numeric variable lies inside its codebook range; every categorical variable takes only its codebook values; the row accounting from the wrangling log adds up. Run it. Constraints: The script only checks; it changes nothing. If a test fails, report it and do not adjust the test to make it pass. Verify: Show the list of tests with pass or fail beside each one."
     Done: Wrote scripts/05_validate.R (read-only). N taken as the cleaning plan's step 21 counts (drivers 2,099,850; county_month 3,132; county 58). To test against the codebook's stated values, scripts/04_make_codebook.R now also writes documentation/codebook_rules.csv (a machine-readable copy of the codebook's stated values and ranges; the recoded columns severity, weekday and lighting now use the dictionary's labels instead of the observed levels). Added a .gitignore exception for that one CSV. Ran it: 121 tests, 107 PASS, 14 FAIL; the script stopped with the list of failures. All 14 failures are raw columns left unfixed by decision 20A (the same 14 the codebook lists); identifiers, row counts, all project variables and the wrangling-log accounting pass. 27 variables have no stated values or range and are not tested. No test was changed to pass.
     Files changed: scripts/05_validate.R (new), scripts/04_make_codebook.R, documentation/codebook_rules.csv (new), documentation/codebook.md (regenerated, same content), .gitignore, documentation/prompt_log.md.
+
+48. Prompt: "what are the pros and cons to each of these options: the choice is yours: fix those columns, drop them, or keep them as documented exceptions."
+    Done: Explained the pros and cons of fixing, dropping or keeping as documented exceptions the 14 raw columns that fail validation. No data or scripts changed.
+    Files changed: documentation/prompt_log.md.
+
+49. Prompt: "name the 14 columns in question"
+    Done: Listed the 14 raw columns that fail validation, with what is outside the codebook in each. No data or scripts changed.
+    Files changed: documentation/prompt_log.md.
+
+50. Prompt: "are any of these columns remotely relevant to my analysis"
+    Done: Checked the 14 failing columns against the proposal's statements, targets and model inputs: none is used; noted the few that could serve only as optional descriptive context. No data or scripts changed.
+    Files changed: documentation/prompt_log.md.
+
+51. Prompt: "you have my okay to drop them"
+    Done: Added step 22 to scripts/03_clean_data.R (drop the 14 raw columns that failed validation) and reran it: steps 1-21 gave the same counts, drivers.rds now has 104 columns (rows unchanged at 2,099,850). Marked the earlier run in the wrangling log as superseded; added row 22 with Katie's decision to the cleaning plan; rebuilt the codebook (122 rows for 122 columns, 0 variables outside their stated values); updated scripts/05_validate.R to expect the 22 logged steps (the plan gained a step; no test loosened). Reran validation: 107 tests, 107 PASS, 0 FAIL.
+    Files changed: scripts/03_clean_data.R, scripts/05_validate.R, documentation/cleaning_plan.md, documentation/wrangling_log.md, documentation/codebook.md, documentation/codebook_rules.csv, documentation/prompt_log.md; data/processed/*.rds (ignored by Git).

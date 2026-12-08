@@ -75,12 +75,13 @@ tab <- grep("^\\| [0-9]+ \\|", wl[start:length(wl)], value = TRUE)
 num <- function(s) as.numeric(gsub(",", "", trimws(s)))
 lg <- rbindlist(lapply(strsplit(tab, " | ", fixed = TRUE), function(p)
   data.table(step = as.integer(sub("^\\| ", "", p[1])), before = num(p[length(p) - 2]), after = num(p[length(p) - 1]))))
-drv_steps <- lg[step %in% c(1:15, 20, 21)]
+drv_steps <- lg[step %in% c(1:15, 20:22)]
 chain_ok <- all(drv_steps$before[-1] == drv_steps$after[-nrow(drv_steps)])
 raw <- lg[step == 1, before]; removed <- sum(drv_steps$before - drv_steps$after)
-add("wrangling log: 21 steps recorded in the latest run", nrow(lg) == 21 && identical(lg$step, 1:21), sprintf("%d step rows", nrow(lg)))
+# 22 steps: the 21 in the cleaning plan plus step 22 (drop of 14 failing columns, approved 2026-12-08)
+add("wrangling log: 22 steps recorded in the latest run", nrow(lg) == 22 && identical(lg$step, 1:22), sprintf("%d step rows", nrow(lg)))
 add("wrangling log: driver steps chain (each step's rows before = previous step's rows after)", chain_ok,
-    if (chain_ok) "1-15, 20, 21 chain" else "a step's rows before differs from the previous rows after")
+    if (chain_ok) "1-15, 20-22 chain" else "a step's rows before differs from the previous rows after")
 add("wrangling log: raw rows - rows removed = drivers.rds rows", raw - removed == nrow(proc$drivers),
     sprintf("%s - %s = %s; file has %s", fmt(raw), fmt(removed), fmt(raw - removed), fmt(nrow(proc$drivers))))
 add("wrangling log: raw rows = 2,684,376 (the 58 raw files)", raw == 2684376, sprintf("%s", fmt(raw)))
