@@ -258,3 +258,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 61. Prompt: "Here is what you found in the results for each study question (SQ 1–12): [Katie's 12 findings]"
     Done: Added Katie's 12 findings word for word to the "What I found" column of documentation/eda_plan.md and noted which rows differ from her expectations (2, 6, 7 partly, 8, 9, 11, 12). Pointed out three wording points for her to decide on (crashes vs drivers in rows 2-3, "your" in several rows, a missing space in row 4); nothing in her text was changed.
     Files changed: documentation/eda_plan.md, documentation/prompt_log.md.
+
+62. Prompt: "fix those things"
+    Done: In the "What I found" column of documentation/eda_plan.md: "crashes" -> "drivers in crashes" where the counts are drivers (rows 2-3), "your/you" -> "my/I" (rows 1-6, 8, 10), and the missing space in row 4. No other wording changed.
+    Files changed: documentation/eda_plan.md, documentation/prompt_log.md.
