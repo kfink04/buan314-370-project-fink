@@ -278,6 +278,16 @@ for (f in names(proc)) {
            sprintf("%s rows x %d columns; %d codebook rows.", format(nrow(proc[[f]]), big.mark = ","), ncol(proc[[f]]), nrow(d)), "",
            tab(d), "")
 }
+out <- c(out, "## Variables coded 0 and 1", "",
+  "These enter correlations as numbers: R counts TRUE as 1 and FALSE as 0. Missing stays missing.", "",
+  "| File | Variable | Coded 1 | Coded 0 | Missing |", "|---|---|---|---|---|",
+  "| county_month | below_baseline | After-period county-month whose morning teen share is below the county's before-period baseline for the same calendar month | After-period county-month whose share is equal to or above the baseline (ties = 0) | Before-period rows; after-period rows with no morning share, or a baseline that is missing or 0 |",
+  "| drivers | at_fault | TRUE: party at fault (AT_FAULT = Y) | FALSE: not at fault (AT_FAULT = N) | none |",
+  "| drivers | teen | TRUE: driver aged 16-18 | FALSE: driver aged 25-64 | all other ages and unknown age |",
+  "| drivers | law_on | TRUE: crash on or after 2022-07-01 | FALSE: crash before 2022-07-01 | none |",
+  "| drivers | school_month | TRUE: Sept 1 - May 31, excluding Dec 18-31 | FALSE: any other date | none |",
+  "| (exploration only) | period_after | period = After | period = Before | none; made from `period` by scripts/06_explore.R for the correlation matrix, not stored in a processed file |",
+  "")
 out <- c(out, "## Check", "",
   sprintf("- Codebook rows: drivers %d, county_month %d, county %d; total %d.", sum(cb$file == "drivers"), sum(cb$file == "county_month"),
           sum(cb$file == "county"), nrow(cb)),

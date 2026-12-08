@@ -194,3 +194,136 @@ stopifnot(min(t12$`Before: teen drivers`, t12$`After: teen drivers`) >= 5)   # p
 fwrite(morn[, .(period, school_year, month, county, age, age_group, teen, hour, severity)],
        "output/check/morning_drivers_before_after.csv")
 cat(sprintf("\nWrote 13 tables to output/tables and a %s-row check extract to output/check.\n", format(nrow(morn), big.mark = ",")))
+
+# =====================================================================================
+# Correlation matrix (added 2026-12-08)
+# Unit: one row per county-month (county_month.rds, 3,132 rows), because the two targets
+# (teen_share_morning, below_baseline) are county-month variables. Driver-level numeric
+# variables enter as county-month means over all drivers on that county-month's
+# school-month weekdays; driver-level TRUE/FALSE variables enter as the share coded 1.
+# Pearson correlations, each pair using the county-months where both are present.
+# Association only.
+# =====================================================================================
+dir.create("output/figures", recursive = TRUE, showWarnings = FALSE)
+cm <- readRDS("data/processed/county_month.rds")
+ct <- readRDS("data/processed/county.rds")
+
+# labels for county_month and county variables too
+lab_section <- function(from, to) {
+  s <- grep(from, cb); e <- if (is.null(to)) length(cb) else grep(to, cb)
+  r <- grep("^\\| [0-9]+ \\|", cb[s:e], value = TRUE); p <- strsplit(r, " | ", fixed = TRUE)
+  setNames(trimws(vapply(p, `[`, "", 3)), trimws(vapply(p, `[`, "", 2)))
+}
+lab_cm <- lab_section("^## county_month.rds", "^## county.rds")
+lab_ct <- lab_section("^## county.rds", "^## Check")
+LL <- function(v, m) { x <- m[v]; if (is.na(x) || !nzchar(x)) v else unname(x) }
+
+X <- copy(cm)[, county := as.character(county)]
+X[ct[, .(county = as.character(county), county_size, n_crashes_before)], `:=`(county_size = i.county_size, n_crashes_before = i.n_crashes_before), on = "county"]
+X[, period_after := as.integer(period == "After")]                       # 0/1: After = 1, Before = 0
+X[, month_of_school_year := fifelse(month >= 9L, month - 8L, month + 4L)]  # Sep = 1 ... May = 9
+
+num_txt <- function(x, drop = numeric(0)) { n <- suppressWarnings(as.numeric(x)); n[n %in% drop] <- NA; n }
+agg <- base[, .(
+  year = mean(year), age = mean(age, na.rm = TRUE), hour = mean(hour, na.rm = TRUE),
+  n_parties = mean(n_parties, na.rm = TRUE),
+  NUMBER_KILLED = mean(num_txt(NUMBER_KILLED)), NUMBER_INJURED = mean(num_txt(NUMBER_INJURED)),
+  COUNT_SEVERE_INJ = mean(num_txt(COUNT_SEVERE_INJ)), COUNT_VISIBLE_INJ = mean(num_txt(COUNT_VISIBLE_INJ)),
+  COUNT_COMPLAINT_PAIN = mean(num_txt(COUNT_COMPLAINT_PAIN)),
+  COUNT_BICYCLIST_KILLED = mean(num_txt(COUNT_BICYCLIST_KILLED)), COUNT_BICYCLIST_INJURED = mean(num_txt(COUNT_BICYCLIST_INJURED)),
+  COUNT_MC_KILLED = mean(num_txt(COUNT_MC_KILLED)), COUNT_MC_INJURED = mean(num_txt(COUNT_MC_INJURED)),
+  PARTY_NUMBER_KILLED = mean(num_txt(PARTY_NUMBER_KILLED)), PARTY_NUMBER_INJURED = mean(num_txt(PARTY_NUMBER_INJURED)),
+  VEHICLE_YEAR = mean(num_txt(VEHICLE_YEAR, 9999), na.rm = TRUE),
+  VICTIM_AGE = mean(num_txt(VICTIM_AGE, c(998, 999)), na.rm = TRUE),
+  DISTANCE = mean(num_txt(DISTANCE), na.rm = TRUE), POSTMILE = mean(num_txt(POSTMILE), na.rm = TRUE),
+  at_fault = mean(at_fault)), by = .(county = as.character(county), school_year, month)]
+X <- merge(X, agg, by = c("county", "school_year", "month"), all.x = TRUE)
+
+vars <- c("teen_share_morning", "below_baseline", "baseline_share", "period_after", "month_of_school_year",
+          "n_drivers_morning", "n_teen_morning", "n_drivers_afternoon", "n_teen_afternoon", "teen_share_afternoon",
+          "n_drivers_all_day", "n_teen_all_day", "teen_share_all_day", "county_size", "n_crashes_before",
+          "year", "age", "hour", "n_parties", "NUMBER_KILLED", "NUMBER_INJURED", "COUNT_SEVERE_INJ", "COUNT_VISIBLE_INJ",
+          "COUNT_COMPLAINT_PAIN", "COUNT_BICYCLIST_KILLED", "COUNT_BICYCLIST_INJURED", "COUNT_MC_KILLED", "COUNT_MC_INJURED",
+          "PARTY_NUMBER_KILLED", "PARTY_NUMBER_INJURED", "VEHICLE_YEAR", "VICTIM_AGE", "DISTANCE", "POSTMILE", "at_fault")
+drv_mean <- vars[which(vars == "year"):which(vars == "POSTMILE")]
+lab_of <- function(v) {
+  if (v == "period_after") return(paste0(LL("period", lab_cm), " (After = 1)"))
+  if (v == "month_of_school_year") return(paste0(LL("month", lab_cm), " of school year (Sep = 1)"))
+  if (v == "at_fault") return(paste0("Share ", L("at_fault"), " = 1"))
+  if (v %in% drv_mean) return(paste0("Mean ", L(v)))
+  if (v %in% names(lab_ct)) return(LL(v, lab_ct))
+  LL(v, lab_cm)
+}
+labs <- vapply(vars, lab_of, "")
+M  <- as.matrix(X[, ..vars])
+R  <- cor(M, use = "pairwise.complete.obs")
+Nn <- crossprod(!is.na(M))
+dimnames(R) <- dimnames(Nn) <- list(labs, labs)
+out_R <- data.table(Variable = labs, round(R, 3)); fwrite(out_R, "output/tables/correlation_matrix.csv")
+fwrite(data.table(Variable = labs, Nn), "output/tables/correlation_matrix_rows.csv")
+cat(sprintf("\nCorrelation matrix: %d variables; %s county-month rows; rows per pair %s to %s (each pair uses rows where both are present).\n",
+            length(vars), format(nrow(X), big.mark = ","), format(min(Nn), big.mark = ","), format(max(Nn), big.mark = ",")))
+
+# Pairs with |r| >= 0.2, strongest first
+ut <- which(upper.tri(R), arr.ind = TRUE)
+pairs <- data.table(`Variable 1` = labs[ut[, 1]], `Variable 2` = labs[ut[, 2]], r = round(R[ut], 3), Rows = Nn[ut])
+pairs <- pairs[abs(r) >= 0.2][order(-abs(r))]
+save(pairs, "correlation_pairs_abs_0.2.csv")
+
+# Heat map: blue (negative) - light gray (0) - red (positive), value printed in each cell
+pal <- colorRampPalette(c("#257de0", "#efefef", "#ec4647"))(201)
+k <- length(vars)
+png("output/figures/correlation_heatmap.png", width = 2600, height = 2400, res = 150)
+par(mar = c(1, 22, 22, 6), family = "sans")
+image(1:k, 1:k, t(R[k:1, ]), col = pal, zlim = c(-1, 1), axes = FALSE, xlab = "", ylab = "")
+abline(h = 0.5:(k + 0.5), v = 0.5:(k + 0.5), col = "white", lwd = 1)
+txt <- t(R[k:1, ]); vv <- formatC(txt, format = "f", digits = 2)
+text(rep(1:k, k), rep(1:k, each = k), vv, cex = 0.55, col = ifelse(abs(txt) > 0.7, "white", "#222222"))
+axis(3, at = 1:k, labels = labs, las = 2, cex.axis = 0.7, tick = FALSE, line = -0.5)
+axis(2, at = 1:k, labels = rev(labs), las = 1, cex.axis = 0.7, tick = FALSE, line = -0.5)
+# colour key
+usr <- par("usr"); kx <- usr[2] + 0.6; ys <- seq(usr[3] + 2, usr[4] - 2, length.out = 202)
+par(xpd = TRUE)
+rect(kx, ys[-202], kx + 0.8, ys[-1], col = pal, border = NA)
+text(kx + 1.0, c(ys[1], mean(ys), ys[202]), c("-1", "0", "+1"), adj = 0, cex = 0.8)
+text(kx + 0.4, ys[202] + 1, "r", cex = 0.9)
+mtext(sprintf("Pearson correlations between county-month variables (%s county-months; each pair uses rows where both values are present)",
+              format(nrow(X), big.mark = ",")), side = 1, line = -0.2, cex = 0.8)
+invisible(dev.off())
+cat("Saved output/figures/correlation_heatmap.png\n")
+saveRDS(list(R = R, N = Nn, vars = vars, labs = labs), "output/check/correlation_objects.rds")
+
+# ---- Compare with the Prompt 2.3 matrix (proposal appendix) ---------------------------------
+# The 2.3 matrix was computed in memory before cleaning and only its two target columns were
+# kept (documentation/proposal.md, "Appendix: correlations with each target", values to 2 decimals).
+# So only correlations with the two targets can be compared.
+app <- readLines("documentation/proposal.md", warn = FALSE)
+app <- app[grep("^## Appendix", app):length(app)]
+app <- grep("^\\| [^*-]", app, value = TRUE)
+ap <- rbindlist(lapply(strsplit(app, "|", fixed = TRUE), function(p) {
+  p <- trimws(p); data.table(old = p[2], r_num = suppressWarnings(as.numeric(sub("−", "-", p[3]))),
+                             r_yn = suppressWarnings(as.numeric(sub("−", "-", p[5]))))
+}))
+map <- c("Before-period baseline teen share (same county, same calendar month)" = "baseline_share",
+         "County size: crashes per weekday, before period" = "county_size",
+         "Drivers aged 16–18 or 25–64 in morning crashes" = "n_drivers_morning",
+         "After-law indicator (0/1)" = "period_after", "Month of the school year" = "month_of_school_year",
+         "ACCIDENT_YEAR" = "year", "COLLISION_TIME" = "hour", "NUMBER_KILLED" = "NUMBER_KILLED",
+         "NUMBER_INJURED" = "NUMBER_INJURED", "PARTY_COUNT" = "n_parties", "COUNT_SEVERE_INJ" = "COUNT_SEVERE_INJ",
+         "COUNT_VISIBLE_INJ" = "COUNT_VISIBLE_INJ", "COUNT_COMPLAINT_PAIN" = "COUNT_COMPLAINT_PAIN",
+         "COUNT_BICYCLIST_KILLED" = "COUNT_BICYCLIST_KILLED", "COUNT_BICYCLIST_INJURED" = "COUNT_BICYCLIST_INJURED",
+         "COUNT_MC_KILLED" = "COUNT_MC_KILLED", "COUNT_MC_INJURED" = "COUNT_MC_INJURED", "PARTY_AGE" = "age",
+         "PARTY_NUMBER_KILLED" = "PARTY_NUMBER_KILLED", "PARTY_NUMBER_INJURED" = "PARTY_NUMBER_INJURED",
+         "VEHICLE_YEAR" = "VEHICLE_YEAR", "VICTIM_AGE (victims)" = "VICTIM_AGE", "DISTANCE" = "DISTANCE",
+         "POSTMILE" = "POSTMILE", "Share AT_FAULT = Y" = "at_fault")
+ap[, new := map[old]]
+Rv <- R; dimnames(Rv) <- list(vars, vars)
+cmp <- ap[!is.na(new), .(`2.3 variable` = old, `Now` = labs[match(new, vars)],
+                         `r with numeric target, 2.3` = r_num, `r with numeric target, now` = round(Rv[new, "teen_share_morning"], 2),
+                         `r with yes-or-no target, 2.3` = r_yn, `r with yes-or-no target, now` = round(Rv[new, "below_baseline"], 2))]
+cmp[, `Change, numeric` := round(`r with numeric target, now` - `r with numeric target, 2.3`, 2)]
+cmp[, `Change, yes-or-no` := round(`r with yes-or-no target, now` - `r with yes-or-no target, 2.3`, 2)]
+cmp[, `Changed by more than 0.05` := fifelse(abs(`Change, numeric`) > 0.05 | (!is.na(`Change, yes-or-no`) & abs(`Change, yes-or-no`) > 0.05), "YES", "")]
+save(cmp, "correlation_vs_prompt_2_3.csv")
+gone <- ap[is.na(new), .(`2.3 variable` = old)]
+save(gone, "correlation_vs_prompt_2_3_not_comparable.csv")

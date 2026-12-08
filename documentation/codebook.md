@@ -154,6 +154,19 @@ How to read it:
 | 2 | n_crashes_before |  | whole number | crashes | >= 0 | 37 to 100,191 | 0.00 | CASE_ID, COUNTY, COLLISION_DATE | Distinct crashes (all crashes, with or without a driver) on Before-period school-month weekdays (step 18). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
 | 3 | county_size |  | number | crashes per weekday | >= 0 | 0.0666667 to 180.524 | 0.00 | CASE_ID, COUNTY, COLLISION_DATE | n_crashes_before / 555 Before-period school-month weekdays (step 18). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Divisor corrected from 585 to 555 on 2026-12-08. |
 
+## Variables coded 0 and 1
+
+These enter correlations as numbers: R counts TRUE as 1 and FALSE as 0. Missing stays missing.
+
+| File | Variable | Coded 1 | Coded 0 | Missing |
+|---|---|---|---|---|
+| county_month | below_baseline | After-period county-month whose morning teen share is below the county's before-period baseline for the same calendar month | After-period county-month whose share is equal to or above the baseline (ties = 0) | Before-period rows; after-period rows with no morning share, or a baseline that is missing or 0 |
+| drivers | at_fault | TRUE: party at fault (AT_FAULT = Y) | FALSE: not at fault (AT_FAULT = N) | none |
+| drivers | teen | TRUE: driver aged 16-18 | FALSE: driver aged 25-64 | all other ages and unknown age |
+| drivers | law_on | TRUE: crash on or after 2022-07-01 | FALSE: crash before 2022-07-01 | none |
+| drivers | school_month | TRUE: Sept 1 - May 31, excluding Dec 18-31 | FALSE: any other date | none |
+| (exploration only) | period_after | period = After | period = Before | none; made from `period` by scripts/06_explore.R for the correlation matrix, not stored in a processed file |
+
 ## Check
 
 - Codebook rows: drivers 104, county_month 15, county 3; total 122.
