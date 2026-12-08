@@ -180,7 +180,7 @@ outside <- function(x, codes = NULL, rng = NULL) {
 label_codes <- function(vals) if (!length(vals)) "Not stated in the dictionary" else
   if (length(vals) <= 12) paste(vals, collapse = "; ") else paste0(paste(head(vals, 12), collapse = "; "), "; ... (", length(vals), " entries in the dictionary)")
 
-rows <- list(); oor <- list()
+rows <- list(); oor <- list(); rules <- list()
 for (f in names(proc)) {
   dt <- proc[[f]]
   for (nm in names(dt)) {
@@ -202,8 +202,10 @@ for (f in names(proc)) {
         if (raw %in% names(same_as)) stated <- sprintf("Same as %s: %s", same_as[[raw]], label_codes(src$vals[[1]]))
       }
       # Analysis columns: compare against labels after recoding
-      if (nm == "severity") codes <- levels(x); if (nm == "weekday") codes <- levels(x)
-      if (nm == "lighting") codes <- levels(x); if (nm == "at_fault") codes <- c("TRUE", "FALSE")
+      # Recoded columns: allowed values are the dictionary's labels (text after "code - ")
+      dict_labels <- function() sub("^\\S+ - ", "", d$vals[[1]])
+      if (nm %in% c("severity", "weekday", "lighting")) codes <- dict_labels()
+      if (nm == "at_fault") codes <- c("TRUE", "FALSE")
       if (nm == "party_type") codes <- "Driver"
       if (nm == "county") codes <- NULL
       if (nm == "crash_time_hhmm") { codes <- NULL; rng <- NULL
@@ -238,6 +240,11 @@ for (f in names(proc)) {
       row[, notes := paste0(notes, if (nzchar(notes)) " " else "", sprintf("%s values outside the stated values or range.", format(length(bad), big.mark = ",")))]
     }
     rows[[length(rows) + 1]] <- row
+    rules[[length(rows)]] <- data.table(file = f, variable = nm,
+      kind = if (!is.null(codes)) "values" else if (!is.null(rng)) "range" else if (nm == "county") "count" else "none",
+      min = if (!is.null(rng)) rng[1] else NA_real_, max = if (!is.null(rng)) rng[2] else NA_real_,
+      extra = if (!is.null(rng) && length(rng) > 2) paste(rng[-(1:2)], collapse = ";") else "",
+      allowed = if (!is.null(codes)) paste(codes, collapse = "|") else if (nm == "county") "58" else "")
   }
 }
 cb <- rbindlist(rows); oor <- rbindlist(oor)
@@ -282,6 +289,8 @@ out <- c(out, "## Check", "",
   else "None.", "",
   "Variables with no stated values or range in the dictionary (free text, IDs, deprecated columns without values) cannot be checked and are not listed here.")
 writeLines(out, out_file)
+# Machine-readable copy of the stated values and ranges, used by scripts/05_validate.R
+fwrite(rbindlist(rules), "documentation/codebook_rules.csv")
 stopifnot(nrow(cb) == sum(n_cols))
 cat(sprintf("Wrote %s: %d rows for %d columns. %d variables have values outside the stated values or range.\n",
             out_file, nrow(cb), sum(n_cols), nrow(oor)))

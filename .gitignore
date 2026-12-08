@@ -1,5 +1,7 @@
 # Raw crash data: never posted (TIMS terms, privacy, and files over 50 MB)
 *.csv
+# ...except the codebook's machine-readable rules (metadata, no crash data)
+!documentation/codebook_rules.csv
 # Keep the empty data folders visible on GitHub, but nothing inside them
 data/**
 !data/raw/
