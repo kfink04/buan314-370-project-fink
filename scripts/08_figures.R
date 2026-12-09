@@ -240,3 +240,71 @@ draw13 <- function() {
 }
 files13 <- fig_save("fig13_share_by_hour", draw13, width = 6.5, height = 8)
 cat("Saved", paste(files13, collapse = " and "), "\n")
+
+# =====================================================================================
+# Figure 15 (SQ15): each county's after-period morning teen share against its
+# before-period share. Same rows as Figure 5. Counties with fewer than 5 teen drivers
+# in either period are grouped (CLAUDE.md privacy rule), as in SQ12.
+# =====================================================================================
+c15 <- m5[, .(teen = sum(teen), n = .N), by = .(county = as.character(county), period = as.character(period))]
+c15 <- dcast(c15, county ~ period, value.var = c("teen", "n"), fill = 0)
+small15 <- c15[teen_Before < 5 | teen_After < 5, county]
+grp_name <- sprintf("Other counties (%d grouped)", length(small15))
+c15[, group := fifelse(county %in% small15, grp_name, county)]
+f15 <- c15[, .(teen_Before = sum(teen_Before), drivers_Before = sum(n_Before),
+               teen_After = sum(teen_After), drivers_After = sum(n_After)), by = group]
+f15[, `:=`(share_Before = 100 * teen_Before / drivers_Before, share_After = 100 * teen_After / drivers_After,
+           drivers = drivers_Before + drivers_After)]
+f15[, change_pp := share_After - share_Before]
+setorder(f15, -drivers)
+stopifnot(min(f15$teen_Before, f15$teen_After) >= 5)
+fwrite(f15, "output/tables/fig15_county_scatter_data.csv")
+cat("\nFigure 15 data (", format(nrow(m5), big.mark = ","), " rows; ", nrow(f15), " counties or groups; ",
+    sum(f15$change_pp < 0), " fell, ", sum(f15$change_pp > 0), " rose):\n", sep = "")
+print(f15[, .(group, teen_Before, drivers_Before, share_Before = round(share_Before, 2),
+              teen_After, drivers_After, share_After = round(share_After, 2), change_pp = round(change_pp, 2))], nrows = 50)
+
+title15 <- "26 of 40 counties or county groups fell, but the largest sat close to no change (Los Angeles 2.82% to 2.99%, San Diego 3.94% to 3.81%)"
+subtitle15 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, by county"
+xlab15 <- sprintf("%s, Before 2016-17 to 2018-19 (%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
+ylab15 <- sprintf("%s, After 2022-23 to 2024-25\n(%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
+size15 <- function(n) 0.6 + 3.4 * sqrt(n / max(f15$drivers))                              # dot area grows with drivers
+lab15 <- unique(c("Los Angeles", "San Diego", f15[order(change_pp)][c(1:2, .N - 1, .N), group]))  # the two in the title and the most extreme four
+draw15 <- function() {
+  par(oma = c(4.6, 0.4, 5.6, 0.4), mar = c(3.4, 5.2, 0.6, 1.0))
+  lim <- c(0, 14)
+  fig_frame(xlim = lim, ylim = lim, yat = seq(0, 14, 2), xat = seq(0, 14, 2), xgrid = TRUE, xlabels = FALSE)
+  axis(1, at = seq(0, 14, 2), lwd = 0, line = -0.6)
+  polygon(c(0, 14, 14), c(0, 0, 14), col = adjustcolor(fig_neutral[["reference_band"]], 0.9), border = NA)   # below the line = fell
+  abline(h = seq(0, 14, 2), v = seq(0, 14, 2), col = fig_neutral[["gridline"]], lwd = 1)
+  abline(0, 1, col = fig_neutral[["reference_line"]], lty = 2, lwd = 1.5)
+  text(13.0, 12.6, "No change", srt = 45, cex = 10 / 16, col = fig_neutral[["axis_text"]], adj = c(0.5, 1.3))
+  text(0.4, 13.4, "Above the line: rose", adj = 0, cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  text(13.6, 1.0, "Below the line (shaded): fell", adj = 1, cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  o <- order(-f15$drivers)
+  points(f15$share_Before[o], f15$share_After[o], pch = 21, cex = size15(f15$drivers[o]), lwd = 1,
+         bg = adjustcolor(fig_neutral[["axis_text"]], 0.35), col = fig_neutral[["axis_text"]])
+  L <- f15[group %in% lab15]
+  L <- L[group != "San Diego"]
+  pos15 <- ifelse(L$change_pp >= 0, 2, 4)
+  text(L$share_Before, L$share_After, L$group, pos = pos15, offset = 0.9, cex = 9 / 16, col = fig_neutral[["text"]])
+  sd15 <- f15[group == "San Diego"]                                   # San Diego sits in the cluster: label with a leader line
+  segments(sd15$share_Before, sd15$share_After, 6.2, 2.4, col = fig_neutral[["axis_text"]], lwd = 0.8)
+  text(6.25, 2.4, "San Diego", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
+  # size key
+  ks <- c(500, 5000, 40000); kx <- c(1.0, 2.4, 4.4); ky <- 10.2
+  points(kx, rep(ky, 3), pch = 21, cex = size15(ks), bg = adjustcolor(fig_neutral[["axis_text"]], 0.35), col = fig_neutral[["axis_text"]])
+  text(kx, rep(ky - 1.1, 3), format(ks, big.mark = ","), cex = 9 / 16, col = fig_neutral[["text"]])
+  text(kx[1] - 0.6, ky + 1.5, "Dot size: drivers aged 16-18 or 25-64, both periods", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
+  mtext(ylab15, side = 2, line = 2.4, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(xlab15, side = 1, line = 1.6, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title15, width = 60), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.1,
+        cex = 15 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(subtitle15, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After, in %d counties or groups. %d counties with fewer than 5 teen drivers in a period are combined into one dot. Labelled: the two counties in the title and the two largest falls and rises.",
+                              source_note, format(nrow(m5), big.mark = ","), nrow(f15), length(small15)), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+}
+files15 <- fig_save("fig15_county_scatter", draw15, width = 6.5, height = 7.4)
+cat("Saved", paste(files15, collapse = " and "), "\n")
