@@ -191,7 +191,7 @@ katie_labels <- c(
   "county_month:baseline_share" = "Before-period baseline morning teen share",
   "county_month:below_baseline" = "Below baseline (yes/no target)",
   "county:county" = "County", "county:n_crashes_before" = "Before-period crashes", "county:county_size" = "County size",
-  # model_variables labels: proposed by Claude 2026-12-09, awaiting Katie's approval
+  # model_variables and model_county_year labels: proposed by Claude, approved by Katie 2026-12-09
   "model_variables:county" = "County", "model_variables:school_year" = "School year", "model_variables:month" = "Month",
   "model_variables:baseline_share_loyo" = "Baseline share, own year left out", "model_variables:size_group" = "County size group",
   "model_variables:bp_share_afternoon" = "Before-period afternoon teen share", "model_variables:bp_party_count" = "Before-period parties per crash",
