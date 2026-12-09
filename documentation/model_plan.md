@@ -132,3 +132,26 @@ Checked on 2026-12-09 at Katie's request. The rule: a value known only after the
     - dropping party count and afternoon share: adjusted R-squared 0.157 against 0.151
   - Katie kept the original set.
 - **No panel (unit fixed effects) version for (b).** None of the four predictors changes within a unit over the three after-period years. With unit indicators, every predictor term would be NA, and each prediction would just be that unit's own share of yes years.
+
+## Expected against estimated directions (checked 2026-12-09, after fitting)
+
+The expected directions were written before fitting, in the sections above. The estimates come from `output/tables/model_a_estimates.csv` and `model_b_estimates.csv`.
+
+| Model | Predictor | Expected | Estimate (p-value) | Same direction? |
+|---|---|---|---|---|
+| (a) pooled | Baseline share, own year left out | positive | +0.3589 (<0.001) | yes |
+| (a) pooled | Size group 1-10, against Under 1 | lower than small counties | −0.2392 (0.82) | yes |
+| (a) pooled | Size group Over 10, against Under 1 | lower than small counties | −0.6645 (0.54) | yes |
+| (a) pooled | Before-period afternoon teen share | weakly positive | +0.3637 (0.002) | yes |
+| (a) panel | Baseline share, own year left out | positive | −2.1114 (<0.001) | **no** |
+| (b) | Baseline share, own year left out | positive | +0.0986 (0.002) | yes |
+| (b) | Size group 1-10, against Under 1 | small counties more often yes, so this lower | −0.1994 (0.49) | yes |
+| (b) | Size group Over 10, against Under 1 | small counties more often yes, so this lower | +0.1210 (0.71) | **no** |
+| (b) | Before-period parties per crash | negative | −0.1586 (0.69) | yes |
+| (b) | Before-period afternoon teen share | weakly positive | −0.0273 (0.38) | **no** |
+
+**Why three estimates came out the other way**
+
+- **(a) panel, baseline share (−2.11).** The sign comes from how the variable is built. Within one unit, a before-period year's baseline is the average of the other two years. So when the year's own share is high, its baseline is automatically low, and the reverse. With unit fixed effects, the model compares each unit only with itself, so it picks up that mirror effect instead of the expected positive link. The pooled model, which compares units with each other, gives the expected +0.36.
+- **(b) size group Over 10 (+0.12).** The expectation assumed small counties often show a 0% share in a month, which counts as below baseline. Pooling the 19 smallest counties and using whole school years removed most of those 0% values. The reference group "Under 1" is now a single unit with 3 rows, all yes. The estimate is also far from distinguishable from zero (p = 0.71). So the sign rests on that one pooled unit's record and is not reliable in either direction.
+- **(b) before-period afternoon teen share (−0.03).** The estimate is close to zero and not distinguishable from it (p = 0.38). The variable moves with the baseline, since both are high where teens drive more. Holding the baseline fixed leaves this predictor little to add, so its sign can flip from chance.
