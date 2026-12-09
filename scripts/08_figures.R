@@ -88,7 +88,7 @@ f7[, month_order := fifelse(month >= 9L, month - 8L, month + 4L)]            # S
 setorder(f7, school_year, month_order)
 f7[, teen_share_pct := 100 * teen_drivers / drivers]
 # x position: 9 months per school year; a gap of 4 positions between the periods
-f7[, x := (match(school_year, sort(unique(school_year))) - 1L) * 9L + month_order + fifelse(period == "After", 4L, 0L)]
+f7[, x := (match(school_year, sort(unique(school_year))) - 1L) * 9L + month_order + fifelse(period == "After", 6L, 0L)]
 band7 <- f7[period == "Before", c(mean = mean(teen_share_pct), sd = sd(teen_share_pct))]
 n_below7 <- f7[period == "After", sum(teen_share_pct < band7[["mean"]])]
 fwrite(f7[, .(period, school_year, month, teen_drivers, drivers, teen_share_pct)], "output/tables/fig07_monthly_shares_data.csv")
@@ -98,39 +98,60 @@ cat(sprintf("Before-period mean %.3f%%, SD %.3f pp; after-period months below th
 
 title7 <- paste("15 of the 27 after-period months fell below the before-period mean of 4.19%—a slim majority",
                 "rather than a clear, consistent drop across most months")
-subtitle7 <- "Monthly share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m., school months (Sep-May)"
+subtitle7 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in 6:00-8:59 a.m. crashes, by school month"
 ylab7 <- sprintf("%s\n(%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
-xlab7 <- sprintf("%s (each point is one school month, September to May)", cb_label("school_year"))
+xlab7 <- sprintf("%s and month (S = September, J = January)", cb_label("school_year"))
+f7[, below := teen_share_pct < band7[["mean"]]]
+n_below_by <- f7[, .(n_below = sum(below), n = .N), by = period]
+size7 <- function(n) 0.55 + 0.75 * (sqrt(n) - sqrt(1000)) / (sqrt(4000) - sqrt(1000))   # dot size from drivers in the month
 draw7 <- function() {
-  par(oma = c(4.6, 0.4, 6.4, 0.4), mar = c(3.6, 5.2, 0.6, 0.8))
-  xr <- range(f7$x) + c(-1, 1); yr <- c(2.5, 6)
-  fig_frame(xlim = xr, ylim = yr, yat = seq(2.5, 5.5, 0.5), xlabels = FALSE)
+  par(oma = c(3.6, 0.4, 5.0, 0.4), mar = c(4.2, 5.2, 0.6, 0.6))
+  xr <- range(f7$x) + c(-1, 1); yr <- c(2.3, 6.3)
+  fig_frame(xlim = xr, ylim = yr, yat = seq(3, 5.5, 0.5), xlabels = FALSE)
   lo <- band7[["mean"]] - band7[["sd"]]; hi <- band7[["mean"]] + band7[["sd"]]
   rect(xr[1], lo, xr[2], hi, col = fig_neutral[["reference_band"]], border = NA)
-  abline(h = seq(2.5, 5.5, 0.5), col = fig_neutral[["gridline"]], lwd = 1)
+  abline(h = seq(3, 5.5, 0.5), col = fig_neutral[["gridline"]], lwd = 1)
   segments(xr[1], band7[["mean"]], xr[2], band7[["mean"]], col = fig_neutral[["reference_line"]], lty = 2)
-  # gap between periods, and the date the law took effect
   gap <- c(f7[period == "Before", max(x)], f7[period == "After", min(x)])
   rect(gap[1] + 0.5, yr[1], gap[2] - 0.5, yr[2], col = "white", border = NA)
   abline(v = gap[2] - 0.5, col = fig_neutral[["reference_line"]], lwd = 1)
-  text(gap[2] - 0.3, 3.0, "SB 328 in effect\nJuly 1, 2022", adj = c(0, 0.5), cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  text(gap[2] - 0.3, 2.45, "SB 328 in effect July 1, 2022", adj = c(0, 0.5), cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  # band and mean labels on the band itself (right edge, outside the data area of the last month)
+  par(xpd = TRUE)
+  text(mean(gap), c(hi, band7[["mean"]], lo), c("+1 SD", sprintf("mean\n%.2f%%", band7[["mean"]]), "\u22121 SD"),
+       adj = c(0.5, 0.5), cex = 8 / 16, col = fig_neutral[["axis_text"]])
+  par(xpd = FALSE)
   for (p in c("Before", "After")) {
-    d <- f7[period == p]
-    for (sy in unique(d$school_year)) { s <- d[school_year == sy]; lines(s$x, s$teen_share_pct, col = fig_col("period", p), lwd = 2) }
-    points(d$x, d$teen_share_pct, pch = 21, bg = fig_col("period", p), col = "white", cex = 1.1, lwd = 1)
+    d <- f7[period == p]; cl <- fig_col("period", p)
+    for (sy in unique(d$school_year)) { s <- d[school_year == sy]; lines(s$x, s$teen_share_pct, col = adjustcolor(cl, 0.45), lwd = 1) }
+    points(d$x, d$teen_share_pct, pch = 21, cex = size7(d$drivers), lwd = 1.5,
+           col = cl, bg = ifelse(d$below, cl, "white"))
+    nb <- n_below_by[period == p]
+    text(d[, mean(range(x))], yr[2] - 0.15, p, col = fig_neutral[["text"]], font = 2, cex = 13 / 16)
+    text(d[, mean(range(x))], yr[2] - 0.45, sprintf("%d of %d months below the mean", nb$n_below, nb$n),
+         col = fig_neutral[["text"]], cex = 9 / 16)
   }
-  text(f7[period == "Before", mean(range(x))], yr[2] - 0.2, "Before", col = fig_neutral[["text"]], font = 2, cex = 13 / 16)
-  text(f7[period == "After", mean(range(x))], yr[2] - 0.2, "After", col = fig_neutral[["text"]], font = 2, cex = 13 / 16)
+  # month initials under every point, school years under them
+  lab_m <- c("S", "", "", "", "J", "", "", "", "")[f7$month_order]
+  axis(1, at = f7$x, labels = FALSE, tcl = -0.15, lwd = 0, lwd.ticks = 1, col.ticks = fig_neutral[["gridline"]])
+  mtext(lab_m, side = 1, at = f7$x, line = 0.1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
   sy_x <- f7[month_order == 1L, .(x, school_year)]
-  mtext(sy_x$school_year, side = 1, at = sy_x$x + 4, line = 0.3, cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  mtext(sy_x$school_year, side = 1, at = sy_x$x + 4, line = 1.1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
   mtext(ylab7, side = 2, line = 2.6, las = 0, cex = 13 / 16, col = fig_neutral[["text"]])
-  mtext(xlab7, side = 1, line = 1.9, col = fig_neutral[["text"]], cex = 12 / 16)
-  mtext(paste(strwrap(title7, width = 60), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.9,
+  mtext(xlab7, side = 1, line = 2.5, col = fig_neutral[["text"]], cex = 12 / 16)
+  # key: filled vs hollow, and size
+  usr <- par("usr"); ky <- c(3.05, 2.78)
+  points(rep(xr[1] + 1, 2), ky, pch = 21, cex = 1, lwd = 1.5, col = fig_neutral[["axis_text"]],
+         bg = c(fig_neutral[["axis_text"]], "white"))
+  text(rep(xr[1] + 2.2, 2), ky, c("below the before-period mean", "at or above it"), adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
+  points(rep(gap[2] + 1.5, 2), ky, pch = 21, cex = size7(c(1251, 3910)), lwd = 1.5,
+         col = fig_neutral[["axis_text"]], bg = "white")
+  text(rep(gap[2] + 2.9, 2), ky, c("1,251 drivers in the month", "3,910 drivers in the month"), adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title7, width = 60), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 1.9,
         cex = 15 / 16, col = fig_neutral[["text"]])
-  mtext(paste(c(strwrap(subtitle7, width = 84), sprintf("Gray band: before-period mean ± 1 SD (%.2f%% ± %.3f pp); dashed line: the mean.", band7[["mean"]], band7[["sd"]])), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
-        cex = 11 / 16, col = fig_neutral[["axis_text"]])
-  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 on school-month weekdays, Before or After period, in 54 monthly points (1,251 to 3,910 drivers each). The gap is school years 2019-20 to 2021-22, which are not in the study. Band: mean ± 1 standard deviation of the 27 before-period monthly shares.",
-                              source_note, format(nrow(m5), big.mark = ",")), width = 92), collapse = "\n"),
+  mtext(paste(strwrap(subtitle7, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64, in 54 monthly points. Gray band: before-period mean \u00b1 1 SD (%.2f%% \u00b1 %.3f pp). Dot size: drivers in the month. Gap: 2019-20 to 2021-22, not in the study.",
+                              source_note, format(nrow(m5), big.mark = ","), band7[["mean"]], band7[["sd"]]), width = 95), collapse = "\n"),
         side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
 }
 files7 <- fig_save("fig07_monthly_shares", draw7, width = 6.5, height = 6)
