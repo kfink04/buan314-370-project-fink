@@ -41,6 +41,7 @@ scripts/
   11_model_panel.R         model (a), the same rows with fixed effects for the 40 units
   12_model_classification.R model (b), linear probability model on the 120 after-period county-school-years
   13_model_cases.R         predictions from models (a) and (b) for three decision-maker cases
+  14_interactive_figures.R interactive versions in R/plotly (heat map, Figures 7 and 15, explorer) -> output/interactive/
   figure_style.R           shared figure style (sourced by the figure scripts)
 output/
   figures/                 figures (PDF and PNG)

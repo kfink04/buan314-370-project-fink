@@ -601,3 +601,17 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 147. Prompt: "with the seven small wording fixes I listed, applied only where you agree ..."
     Done: Saved Katie's interpretation to documentation/model_interpretation.md with the seven wording fixes applied (drivers in crashes; per school-month weekday; "possible reasons, which the data do not measure"; "go with ... more than with county size"; "goes with" and "size-group differences"; "the small rural case"; "consistent with / fits regression to the mean" and "goes with a 0.10 higher probability (10 percentage points)"). Apart from these, only punctuation changed: a few long sentences split, and one parenthesis ("mirroring the raw data...") made its own sentence. Wording otherwise unchanged.
     Files changed: documentation/model_interpretation.md (new), documentation/prompt_log.md.
+
+148. Prompt: "show me again the pooled regression and pannel regression for part a graphs"
+    Done: Sent the four model (a) figures again.
+
+149. Prompt: "i want to replicate the graphs you created in r give me code to do that and make the interactive ones interactive"
+    Done: Static figures are already made in R by the numbered scripts (06 heat map; 08 Figures 5-16; 10, 11, 12 model figures). New scripts/14_interactive_figures.R makes the interactive views from documentation/interactive_plan.md in R with plotly, saved to output/interactive/: heat map (hover with labels, r and rows; three sort buttons), Figure 7 (hover per month), Figure 15 (hover per county, zoom; privacy check that no cell is under 5), and the explorer on Figure 13 (two controls, morning window and crash severity, update the hourly chart and a summary table; start values 4.22% and 4.13% match Figure 5; privacy check on the 24 statewide hour x period x severity cells). Tested in a headless browser: all four render; the explorer and sort buttons work. Uses plotly (installed in the cloud workspace earlier with Katie's approval); Katie's computer needs install.packages(c("plotly", "jsonlite")). HTML export script renumbered to 15.
+    Files changed: scripts/14_interactive_figures.R (new), output/interactive/*.html (new), README.md, documentation/interactive_plan.md, documentation/prompt_log.md.
+
+150. Prompt: "what is the code i put into r - studio to run all these" / "i don't see any plots appear in r-studio after i ran that code" / "i still can't see any of the visualization"
+    Done: Gave the RStudio code to run scripts 06-14 and 05; explained the scripts save files rather than draw in the Plots pane, and how to open them (Files pane, Finder, Viewer, browseURL, draw functions); checked the folder and confirmed her run had written files.
+
+151. Prompt: "figure 15 it is really hard to see the dots because they are so faint please fix that"
+    Done: Darkened the dots in Figure 15 (scripts/08_figures.R): county dots fill 35% -> 70% opacity, fainter small-county dots 12% -> 30% (outline 45% -> 75%), the same in the size key; small counties stay lighter than the others, as Katie chose. Interactive version (scripts/14_interactive_figures.R) dots 45% -> 75%. Both re-run; showed old and new side by side.
+    Files changed: scripts/08_figures.R, scripts/14_interactive_figures.R, output/figures/fig15_county_scatter.png/.pdf, output/interactive/fig15_interactive.html, documentation/prompt_log.md.

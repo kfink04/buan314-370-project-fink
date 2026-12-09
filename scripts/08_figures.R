@@ -287,8 +287,8 @@ draw15 <- function() {
   o <- o[f15$group[o] != grp_name]
   fa <- faint15[o]
   points(f15$share_Before[o], f15$share_After[o], pch = 21, cex = size15(f15$drivers[o]), lwd = 1,
-         bg = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.12), adjustcolor(fig_neutral[["axis_text"]], 0.35)),
-         col = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.45), adjustcolor(fig_neutral[["axis_text"]], 1)))
+         bg = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.30), adjustcolor(fig_neutral[["axis_text"]], 0.70)),
+         col = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.75), adjustcolor(fig_neutral[["axis_text"]], 1)))
   g <- f15[group == grp_name]                                           # grouped counties: hollow diamond
   points(g$share_Before, g$share_After, pch = 23, cex = size15(g$drivers) * 1.1, lwd = 1.6,
          bg = "white", col = fig_neutral[["text"]])
@@ -312,8 +312,8 @@ draw15 <- function() {
   # size key
   ks <- c(500, 5000, 40000); kx <- c(1.0, 2.4, 4.4); ky <- 11.0
   kf <- ks < 1000
-  points(kx, rep(ky, 3), pch = 21, cex = size15(ks), bg = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.12), adjustcolor(fig_neutral[["axis_text"]], 0.35)),
-         col = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.45), adjustcolor(fig_neutral[["axis_text"]], 1)))
+  points(kx, rep(ky, 3), pch = 21, cex = size15(ks), bg = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.30), adjustcolor(fig_neutral[["axis_text"]], 0.70)),
+         col = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.75), adjustcolor(fig_neutral[["axis_text"]], 1)))
   text(kx[1] - 0.6, ky - 1.9, "Fainter dots: under 1,000 drivers", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
   text(kx, rep(ky - 1.1, 3), format(ks, big.mark = ","), cex = 9 / 16, col = fig_neutral[["text"]])
   text(kx[1] - 0.6, ky + 1.5, "Dot size: drivers aged 16-18 or 25-64, both periods", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
