@@ -329,3 +329,130 @@ draw15 <- function() {
 }
 files15 <- fig_save("fig15_county_scatter", draw15, width = 6.5, height = 8.3)
 cat("Saved", paste(files15, collapse = " and "), "\n")
+
+# =====================================================================================
+# Figure 9 (SQ9): percent change in morning drivers per school-month weekday, Before to
+# After, for drivers aged 16-18 and 25-64. Same rows as Figure 5. Percent change puts the
+# two groups (about 6 and 138 per day) on one axis without a second y-axis.
+# =====================================================================================
+f9 <- m5[, .(drivers = .N), by = .(age_group = as.character(age_group), period = as.character(period))]
+f9 <- dcast(f9, age_group ~ period, value.var = "drivers")
+setnames(f9, c("Before", "After"), c("drivers_Before", "drivers_After"))
+f9[, `:=`(weekdays_Before = n_days13[["Before"]], weekdays_After = n_days13[["After"]])]
+f9[, `:=`(per_weekday_Before = drivers_Before / weekdays_Before, per_weekday_After = drivers_After / weekdays_After)]
+f9[, pct_change := 100 * (per_weekday_After - per_weekday_Before) / per_weekday_Before]
+setorder(f9, age_group)
+stopifnot(sum(f9$drivers_Before + f9$drivers_After) == nrow(m5))
+fwrite(f9, "output/tables/fig09_percent_change_data.csv")
+cat("\nFigure 9 data (", format(nrow(m5), big.mark = ","), " rows):\n", sep = "")
+print(f9[, .(age_group, drivers_Before, weekdays_Before, per_weekday_Before = round(per_weekday_Before, 2),
+             drivers_After, weekdays_After, per_weekday_After = round(per_weekday_After, 2), pct_change = round(pct_change, 1))])
+
+title9 <- "Teen drivers fell by 27% (from 6.07 to 4.42 per weekday), while adults aged 25-64 also dropped by 26% (from 137.8 to 102.5 per weekday), rather than adult counts staying steady."
+sh9 <- m5[, .(share = 100 * mean(age_group == "16-18")), by = period]   # morning teen share, as in Figure 5
+subtitle9 <- sprintf("Drivers in crashes at 6:00-8:59 a.m. per school-month weekday (%d Before weekdays, 2016-17 to 2018-19; %d After weekdays, 2022-23 to 2024-25). Both groups fell by similar amounts, so the morning teen share moved only from %.2f%% to %.2f%% (Figure 5).",
+                     n_days13[["Before"]], n_days13[["After"]], sh9[period == "Before", share], sh9[period == "After", share])
+xlab9 <- cb_label("age_group")
+ylab9 <- "Change in drivers in morning crashes\nper weekday, Before to After (percent)"
+mn <- function(x) sub("-", "−", x, fixed = TRUE)
+draw9 <- function() {
+  par(oma = c(3.6, 0.4, 6.6, 0.4), mar = c(3.4, 5.6, 0.6, 1.0))
+  yr <- c(-40, 0)
+  plot(NA, xlim = c(0.4, 2.6), ylim = yr, xlab = "", ylab = "", axes = FALSE)   # fig_frame would print unformatted y labels
+  abline(h = seq(-40, 0, 10), col = fig_neutral[["gridline"]], lwd = 1)
+  axis(2, at = seq(-40, 0, 10), labels = mn(paste0(seq(-40, 0, 10), "%")), lwd = 0)
+  for (i in seq_len(nrow(f9))) {
+    r <- f9[i]
+    rect(i - 0.3, r$pct_change, i + 0.3, 0, col = fig_col("age_group", r$age_group), border = NA)
+    text(i, r$pct_change - 1.2, mn(sprintf("%.1f%%", r$pct_change)), adj = c(0.5, 1), cex = 13 / 16, font = 2, col = fig_neutral[["text"]])
+    text(i, r$pct_change - 4.6, sprintf("%s → %s per weekday\n(%s → %s drivers)",
+                                        formatC(r$per_weekday_Before, format = "f", digits = ifelse(r$per_weekday_Before < 10, 2, 1)),
+                                        formatC(r$per_weekday_After, format = "f", digits = ifelse(r$per_weekday_After < 10, 2, 1)),
+                                        format(r$drivers_Before, big.mark = ","), format(r$drivers_After, big.mark = ",")),
+         adj = c(0.5, 1), cex = 10 / 16, col = fig_neutral[["text"]])
+  }
+  abline(h = 0, col = fig_neutral[["reference_line"]], lwd = 1.2)
+  axis(1, at = 1:2, labels = sprintf("Drivers aged %s", f9$age_group), lwd = 0, line = -0.4, cex.axis = 13 / 16)
+  mtext(xlab9, side = 1, line = 2.0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(ylab9, side = 2, line = 2.9, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title9, width = 62), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 3.2,
+        cex = 15 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(subtitle9, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After. Percent change = (After per weekday - Before per weekday) / Before per weekday.",
+                              source_note, format(nrow(m5), big.mark = ",")), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+}
+files9 <- fig_save("fig09_percent_change", draw9, width = 6.5, height = 6.6)
+cat("Saved", paste(files9, collapse = " and "), "\n")
+
+# =====================================================================================
+# Figure 11 (SQ11): morning teen share by severity group and period. Same rows as
+# Figure 5. Severity grouped as in SQ11: Fatal or severe injury = codes 1-2,
+# Other injury = codes 3-4. Colored by period only (one colored variable per figure).
+# =====================================================================================
+sev11 <- c("Fatal or severe injury", "Other injury")
+m11 <- copy(m5)[, sev_group := factor(fifelse(severity %in% c("Fatal injury", "Suspected serious injury or severe injury"),
+                                               sev11[1], sev11[2]), levels = sev11)]
+f11 <- m11[, .(teen = sum(age_group == "16-18"), drivers = .N), by = .(sev_group, period = as.character(period))]
+f11[, period := factor(period, levels = c("Before", "After"))][, share := 100 * teen / drivers]
+setorder(f11, sev_group, period)
+stopifnot(sum(f11$drivers) == nrow(m5), min(f11$teen) >= 5)
+fwrite(f11, "output/tables/fig11_severity_share_data.csv")
+cat("\nFigure 11 data (", format(nrow(m5), big.mark = ","), " rows):\n", sep = "")
+print(f11[, .(sev_group, period, teen, drivers, share = round(share, 2))])
+
+title11 <- "In fatal or severe-injury crashes the morning teen share rose from 3.48% to 4.25% (126 of 3,621 vs 146 of 3,437 drivers), while in other injury crashes it fell from 4.25% to 4.12% (3,243 of 76,231 vs 2,309 of 56,014)"
+subtitle11 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, by crash severity"
+xlab11 <- cb_label("period")
+ylab11 <- sprintf("%s (%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
+all11 <- m11[, .(teen = sum(age_group == "16-18"), drivers = .N), by = .(period = as.character(period))][, share := 100 * teen / drivers]
+size11 <- function(n) 1.2 + 3.0 * sqrt(n / max(f11$drivers))        # dot area grows with drivers
+xp11 <- c(Before = 0.85, After = 2.0)
+# Slope chart (Katie 2026-12-08): one line per severity group, Before on the left and After
+# on the right; colored by severity group; dot size = drivers; dashed gray line = all drivers.
+draw11 <- function() {
+  par(oma = c(4.4, 0.4, 6.8, 0.4), mar = c(3.4, 5.2, 0.6, 1.0))
+  yr <- c(3.2, 4.6)
+  plot(NA, xlim = c(-0.3, 3.2), ylim = yr, xlab = "", ylab = "", axes = FALSE)
+  yat <- seq(3.2, 4.6, 0.2)
+  abline(h = yat, col = fig_neutral[["gridline"]], lwd = 1)
+  axis(2, at = yat, labels = sprintf("%.1f%%", yat), lwd = 0)
+  mtext(sprintf("%s\n%s", names(xp11), c("2016-17 to 2018-19", "2022-23 to 2024-25")), side = 1, at = xp11, line = 0.2, padj = 1,
+        cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  # all drivers, for reference
+  lines(xp11, all11[match(names(xp11), period), share], col = fig_neutral[["reference_line"]], lwd = 1.5, lty = 2)
+  for (g in sev11) {
+    r <- f11[sev_group == g][match(names(xp11), as.character(period))]
+    cl <- fig_col("severity_group", g)
+    lines(xp11, r$share, col = cl, lwd = 3)
+    points(xp11, r$share, pch = 21, bg = cl, col = "white", lwd = 1.5, cex = size11(r$drivers))
+    lab <- sprintf("%.2f%%\n%s of %s drivers", r$share, format(r$teen, big.mark = ","), format(r$drivers, big.mark = ","))
+    other <- f11[sev_group != g][match(names(xp11), as.character(period)), share]
+    dy <- ifelse(abs(r$share - other) < 0.2, ifelse(r$share >= other, 0.07, -0.07), 0)   # pull apart labels of nearby points
+    off <- 0.06 + 0.04 * size11(r$drivers)                                  # clear the dot
+    text(xp11[["Before"]] - off[1], r$share[1] + dy[1], lab[1], adj = c(1, 0.5), cex = 9 / 16, col = fig_neutral[["text"]])
+    text(xp11[["After"]] + off[2], r$share[2] + dy[2], lab[2], adj = c(0, 0.5), cex = 9 / 16, col = fig_neutral[["text"]], xpd = NA)
+  }
+  # group names at the right, in text color beside a colored line key
+  ga <- f11[period == "After"][match(sev11, as.character(sev_group)), share]
+  ky <- c(3.56, 3.45)
+  for (k in 1:2) {
+    segments(1.25, ky[k], 1.42, ky[k], col = fig_col("severity_group", sev11[k]), lwd = 3)
+    text(1.47, ky[k], c("Fatal or severe injury (codes 1-2)", "Other injury (codes 3-4)")[k], adj = c(0, 0.5), cex = 9 / 16, col = fig_neutral[["text"]])
+  }
+  segments(1.25, 3.34, 1.42, 3.34, col = fig_neutral[["reference_line"]], lwd = 1.5, lty = 2)
+  text(1.47, 3.34, sprintf("All drivers (%.2f%% to %.2f%%)", all11[period == "Before", share], all11[period == "After", share]),
+       adj = c(0, 0.5), cex = 9 / 16, col = fig_neutral[["text"]])
+  mtext(xlab11, side = 1, line = 2.4, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(ylab11, side = 2, line = 3.2, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title11, width = 64), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.3,
+        cex = 15 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(subtitle11, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After (%s in fatal or severe-injury crashes). Severity codes from the Crash Severity variable. Dot size: drivers in the group and period. The vertical axis starts at 3.2%%, not zero.",
+                              source_note, format(nrow(m5), big.mark = ","), format(sum(f11[sev_group == sev11[1], drivers]), big.mark = ",")), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+}
+files11 <- fig_save("fig11_severity_share", draw11, width = 6.5, height = 7.0)
+cat("Saved", paste(files11, collapse = " and "), "\n")
