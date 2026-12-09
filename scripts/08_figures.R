@@ -456,3 +456,70 @@ draw11 <- function() {
 }
 files11 <- fig_save("fig11_severity_share", draw11, width = 6.5, height = 7.0)
 cat("Saved", paste(files11, collapse = " and "), "\n")
+
+# =====================================================================================
+# Figure 16 (SQ16): spread of the 54 monthly morning teen shares, Before against After.
+# Same monthly table as Figure 7 (f7). Box plot with every month drawn as a dot.
+# =====================================================================================
+f16 <- f7[, .(period, school_year, month, teen_drivers, drivers, teen_share_pct)]
+s16 <- f16[, .(months = .N, teen_drivers = sum(teen_drivers), drivers = sum(drivers),
+               min = min(teen_share_pct), q1 = quantile(teen_share_pct, 0.25), median = median(teen_share_pct),
+               q3 = quantile(teen_share_pct, 0.75), max = max(teen_share_pct),
+               mean = mean(teen_share_pct), sd = sd(teen_share_pct)), by = period]
+s16 <- s16[match(c("Before", "After"), period)]
+stopifnot(sum(s16$drivers) == nrow(m5), all(s16$months == 27))
+in16 <- f16[period == "After", sum(teen_share_pct >= s16[period == "Before", min] & teen_share_pct <= s16[period == "Before", max])]
+fwrite(f16, "output/tables/fig16_monthly_spread_data.csv")
+cat("\nFigure 16 data (", format(nrow(m5), big.mark = ","), " rows in 54 months):\n", sep = "")
+print(s16[, lapply(.SD, function(v) if (is.numeric(v) && !is.integer(v)) round(v, 3) else v)])
+cat("After months inside the Before min-max range:", in16, "of 27\n")
+
+# Katie 2026-12-08: keep the first (SD) title
+title16 <- sprintf("After-period monthly shares ranged from %.2f%% to %.2f%% (SD %.3f), compared with %.2f%% to %.2f%% (SD %.3f) before",
+                   s16[period == "After", min], s16[period == "After", max], s16[period == "After", sd],
+                   s16[period == "Before", min], s16[period == "Before", max], s16[period == "Before", sd])
+band16 <- s16[period == "Before", c(lo = mean - sd, hi = mean + sd)]
+nin16 <- f16[, .(n = sum(teen_share_pct >= band16[["lo"]] & teen_share_pct <= band16[["hi"]])), by = period]
+size16 <- function(n) 1.6 * size7(n)                                  # dot size from drivers in the month, as in Figure 7
+subtitle16 <- sprintf("Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, one dot per school month. Gray band: Before mean \u00b1 1 standard deviation (%.2f%% to %.2f%%); %d of 27 Before and %d of 27 After months fall inside it. %d of 27 After months fall inside the full Before range.",
+                      band16[["lo"]], band16[["hi"]], nin16[period == "Before", n], nin16[period == "After", n], in16)
+xlab16 <- cb_label("period")
+ylab16 <- sprintf("%s (%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
+xp16 <- c(Before = 1, After = 2)
+set.seed(16); jit16 <- runif(nrow(f16), -0.16, 0.16)                 # fixed horizontal jitter so dots do not stack
+draw16 <- function() {
+  par(oma = c(5.4, 0.4, 7.4, 0.4), mar = c(4.8, 5.2, 0.6, 1.0))
+  yr <- c(3.0, 5.5)
+  plot(NA, xlim = c(0.3, 2.5), ylim = yr, xlab = "", ylab = "", axes = FALSE)
+  yat <- seq(3.0, 5.5, 0.5)
+  rect(0.3, band16[["lo"]], 2.5, band16[["hi"]], col = fig_neutral[["reference_band"]], border = NA)   # Before mean +- 1 SD
+  abline(h = yat, col = fig_neutral[["gridline"]], lwd = 1)
+  axis(2, at = yat, labels = sprintf("%.1f%%", yat), lwd = 0)
+  text(0.32, band16[["hi"]] + 0.04, "Before mean \u00b1 1 SD", adj = c(0, 0), cex = 9 / 16, col = fig_neutral[["axis_text"]])
+  for (p in names(xp16)) {
+    v <- f16[period == p, teen_share_pct]; cl <- fig_col("period", p); x <- xp16[[p]]
+    b <- boxplot.stats(v)$stats                                          # whiskers: 1.5 x IQR (Tukey)
+    rect(x - 0.25, b[2], x + 0.25, b[4], col = adjustcolor(cl, 0.15), border = cl, lwd = 1.5)
+    segments(x, b[1], x, b[2], col = cl, lwd = 1.5); segments(x, b[4], x, b[5], col = cl, lwd = 1.5)
+    segments(x - 0.08, b[c(1, 5)], x + 0.08, b[c(1, 5)], col = cl, lwd = 1.5)
+    points(x + jit16[f16$period == p], v, pch = 21, bg = cl, col = "white", lwd = 1, cex = size16(f16[period == p, drivers]))
+    segments(x - 0.25, b[3], x + 0.25, b[3], col = "white", lwd = 5)            # median drawn on top of the dots
+    segments(x - 0.25, b[3], x + 0.25, b[3], col = cl, lwd = 3)
+    r <- s16[period == p]
+    text(x - 0.3, r$median, sprintf("median %.2f%%", r$median), adj = c(1, 0.5), cex = 9 / 16, col = fig_neutral[["text"]])
+    mtext(sprintf("%s\n%d months\n%s of %s drivers\nstandard deviation %.3f points", fig_display[[p]], r$months,
+                  format(r$teen_drivers, big.mark = ","), format(r$drivers, big.mark = ","), r$sd),
+          side = 1, at = x, line = 0.2, padj = 1, cex = 10 / 16, col = fig_neutral[["text"]])
+  }
+  mtext(xlab16, side = 1, line = 3.9, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(ylab16, side = 2, line = 3.2, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title16, width = 62), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 3.8,
+        cex = 15 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(subtitle16, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, grouped into 54 school months (27 Before, 27 After). Box: middle half of the months, thick line = median; whiskers reach the furthest month within 1.5 box-lengths. Dot size: drivers in the month (1,251 to 3,910). Dots are spread sideways only so they do not overlap.",
+                              source_note, format(nrow(m5), big.mark = ",")), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+}
+files16 <- fig_save("fig16_monthly_spread", draw16, width = 6.5, height = 7.6)
+cat("Saved", paste(files16, collapse = " and "), "\n")
