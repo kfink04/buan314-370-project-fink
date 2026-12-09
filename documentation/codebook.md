@@ -195,6 +195,7 @@ These enter correlations as numbers: R counts TRUE as 1 and FALSE as 0. Missing 
 | File | Variable | Coded 1 | Coded 0 | Missing |
 |---|---|---|---|---|
 | county_month | below_baseline | After-period county-month whose morning teen share is below the county's before-period baseline for the same calendar month | After-period county-month whose share is equal to or above the baseline (ties = 0) | Before-period rows; after-period rows with no morning share, or a baseline that is missing or 0 |
+| model_county_year | below_baseline_year | After-period county-school-year whose morning teen share is below the unit's before-period share (baseline_share_year); the target of model (b), re-created in scripts/12_model_classification.R as `below` and checked equal | After-period county-school-year whose share is equal to or above that share (ties = 0) | Before-period rows (no target there) |
 | drivers | at_fault | TRUE: party at fault (AT_FAULT = Y) | FALSE: not at fault (AT_FAULT = N) | none |
 | drivers | teen | TRUE: driver aged 16-18 | FALSE: driver aged 25-64 | all other ages and unknown age |
 | drivers | law_on | TRUE: crash on or after 2022-07-01 | FALSE: crash before 2022-07-01 | none |

@@ -123,3 +123,12 @@ Checked on 2026-12-09 at Katie's request. The rule: a value known only after the
 **Two points for the write-up.**
 1. The leave-one-year-out baseline for a 2016-17 training row uses 2017-18 and 2018-19, which are later years. That is allowed, because the prediction moment is 1 July 2022 and all three years were known then. A stricter reading, in which each row may use only earlier years, would mean training on 2018-19 alone with a past-only baseline (427 rows, r = 0.06).
 2. Statement (b) is made on 7 December 2026, after its outcome months (2022-23 to 2024-25) have already happened. Its predictors are all from before the outcomes, so none leaks. But it is a test on counties the model has not seen, not a forecast of future months.
+
+## Model (b): decisions after fitting (Katie, 2026-12-09)
+
+- **Predictors kept as chosen:** `baseline_share_year`, size group, `bp_party_count` and `bp_share_afternoon`.
+  - A read-only comparison on the same 120 rows found two versions that did slightly better:
+    - adding school year: R-squared 0.205 against 0.186
+    - dropping party count and afternoon share: adjusted R-squared 0.157 against 0.151
+  - Katie kept the original set.
+- **No panel (unit fixed effects) version for (b).** None of the four predictors changes within a unit over the three after-period years. With unit indicators, every predictor term would be NA, and each prediction would just be that unit's own share of yes years.

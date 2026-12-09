@@ -39,6 +39,7 @@ scripts/
   09_model_variables.R     model steps 23-31 -> model_variables.rds, model_county_year.rds
   10_model_regression.R    model (a), pooled ordinary least squares on 240 county-school-years
   11_model_panel.R         model (a), the same rows with fixed effects for the 40 units
+  12_model_classification.R model (b), linear probability model on the 120 after-period county-school-years
   figure_style.R           shared figure style (sourced by the figure scripts)
 output/
   figures/                 figures (PDF and PNG)
