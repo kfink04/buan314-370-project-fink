@@ -1,0 +1,6 @@
+Predicted teen_share_morning (percent) =
+  8.1692
+  - 2.1114 x baseline_share_year
+  + [unit effect] (one number per unit, in model_a_panel_estimates.csv; 0 for the reference unit)
+
+Reference unit: Alameda. size_group and bp_share_afternoon are not in the equation: they never change within a unit, so the unit effects absorb them.

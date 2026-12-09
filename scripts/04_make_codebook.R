@@ -21,7 +21,9 @@ out_file <- "documentation/codebook.md"
 dict_file <- "data/raw/switrs-codebook.php"
 proc <- list(drivers = readRDS("data/processed/drivers.rds"),
              county_month = readRDS("data/processed/county_month.rds"),
-             county = readRDS("data/processed/county.rds"))
+             county = readRDS("data/processed/county.rds"),
+             model_variables = readRDS("data/processed/model_variables.rds"),
+             model_county_year = readRDS("data/processed/model_county_year.rds"))
 raw_hdr <- names(fread(list.files("data/raw", pattern = "_merged_crashes_parties_victims\\.csv$", full.names = TRUE)[1], nrows = 0))
 raw_table <- setNames(c(rep("crash", 80), rep("party", 32), rep("victim", 9)), raw_hdr)
 
@@ -142,15 +144,36 @@ proj <- rbindlist(list(
   list("county_month", "below_baseline", "0, 1", "", "teen_share_morning, baseline_share", "After rows: 1 if teen_share_morning < baseline_share, else 0 (ties 0); missing if either is missing or baseline_share is 0 (step 17).", "Proposal's yes-or-no target."),
   list("county", "county", "58 counties", "", "COUNTY", "Key (step 18).", ""),
   list("county", "n_crashes_before", ">= 0", "crashes", "CASE_ID, COUNTY, COLLISION_DATE", "Distinct crashes (all crashes, with or without a driver) on Before-period school-month weekdays (step 18).", ""),
-  list("county", "county_size", ">= 0", "crashes per weekday", "CASE_ID, COUNTY, COLLISION_DATE", "n_crashes_before / 555 Before-period school-month weekdays (step 18).", "Divisor corrected from 585 to 555 on 2026-12-08.")))
+  list("county", "county_size", ">= 0", "crashes per weekday", "CASE_ID, COUNTY, COLLISION_DATE", "n_crashes_before / 555 Before-period school-month weekdays (step 18).", "Divisor corrected from 585 to 555 on 2026-12-08."),
+  list("model_variables", "county", "58 counties", "", "COUNTY", "Key (step 23).", "One row per county x school year x month; same rows as county_month.rds."),
+  list("model_variables", "school_year", "2016-17 to 2018-19, 2022-23 to 2024-25", "school year", "COLLISION_DATE", "Key (step 23).", ""),
+  list("model_variables", "month", "9-12, 1-5", "month", "COLLISION_DATE", "Key (step 23).", ""),
+  list("model_variables", "baseline_share_loyo", "0-100", "percent", "teen_share_morning", "Mean of the county's before-period teen_share_morning for the same calendar month, leaving out the row's own school year; equal to baseline_share on after-period rows (step 23).", "Model (a) predictor; decision of 2026-12-09 (leave one year out)."),
+  list("model_variables", "size_group", "Under 1, 1-10, Over 10", "", "county_size", "county_size cut at 1 and 10 before-period crashes per weekday; 1 and 10 go to the higher group (step 24).", "Predictor for both models."),
+  list("model_variables", "bp_share_afternoon", "0-100", "percent", "teen_share_afternoon", "Mean of the county's before-period teen_share_afternoon over its before-period school months, months with no afternoon drivers left out (step 25).", "Predictor for both models."),
+  list("model_variables", "bp_party_count", ">= 1", "parties per crash", "PARTY_COUNT (n_parties)", "Mean over the county's before-period school months of the monthly mean n_parties among school-month drivers, all hours and ages (step 26).", "Model (b) predictor."),
+  list("model_county_year", "unit", "39 counties + Small counties (19)", "", "COUNTY", "County name, or 'Small counties (19)' for the 19 counties in size_group Under 1 pooled (steps 27-28).", "Key. Pooling rule uses before-period data only."),
+  list("model_county_year", "period", "Before, After", "", "COLLISION_DATE", "Key (step 28).", ""),
+  list("model_county_year", "school_year", "2016-17 to 2018-19, 2022-23 to 2024-25", "school year", "COLLISION_DATE", "Key (step 28).", ""),
+  list("model_county_year", "n_teen_morning", ">= 0", "drivers", "county_month.rds", "Sum over the school year's school months of n_teen_morning (step 28).", "Publish only as '<5' when below 5."),
+  list("model_county_year", "n_drivers_morning", ">= 0", "drivers", "county_month.rds", "Sum of n_drivers_morning (step 28).", ""),
+  list("model_county_year", "n_teen_afternoon", ">= 0", "drivers", "county_month.rds", "Sum of n_teen_afternoon (step 28).", "Publish only as '<5' when below 5."),
+  list("model_county_year", "n_drivers_afternoon", ">= 0", "drivers", "county_month.rds", "Sum of n_drivers_afternoon (step 28).", ""),
+  list("model_county_year", "teen_share_morning", "0-100", "percent", "county_month.rds", "100 x n_teen_morning / n_drivers_morning for the school year (step 28).", "Numeric target, model (a)."),
+  list("model_county_year", "baseline_share_year", "0-100", "percent", "teen_share_morning", "The unit's before-period morning teen share pooled over the before-period school years other than the row's own (step 29).", "Predictor; leave one year out."),
+  list("model_county_year", "size_group", "Under 1, 1-10, Over 10", "", "county_size", "The unit's size_group; the pooled unit is Under 1 (step 30).", "Predictor."),
+  list("model_county_year", "bp_share_afternoon", "0-100", "percent", "county_month.rds", "The unit's before-period afternoon teen share pooled over all before-period school months (step 30).", "Predictor."),
+  list("model_county_year", "bp_party_count", ">= 1", "parties per crash", "PARTY_COUNT (n_parties)", "Mean n_parties over the unit's before-period school-month drivers, all hours and ages (step 30).", "Predictor, model (b)."),
+  list("model_county_year", "below_baseline_year", "0, 1", "", "teen_share_morning, baseline_share_year", "After-period rows: 1 if teen_share_morning < baseline_share_year, else 0 (ties 0); missing on before-period rows (step 31).", "Yes-or-no target, model (b).")))
 setnames(proj, c("file", "name", "allowed", "units", "from", "transform", "notes"))
 proj_codes <- list(period = c("Before", "Between", "After", "Not school month"), age_group = c("16-18", "25-64", "Other", "Unknown"),
                    window = c("Morning", "Afternoon", "Other"), month = as.character(1:12), hour = as.character(0:23),
-                   below_baseline = c("0", "1"), school_month = c("TRUE", "FALSE"), law_on = c("TRUE", "FALSE"), teen = c("TRUE", "FALSE"))
+                   below_baseline = c("0", "1"), below_baseline_year = c("0", "1"), size_group = c("Under 1", "1-10", "Over 10"), school_month = c("TRUE", "FALSE"), law_on = c("TRUE", "FALSE"), teen = c("TRUE", "FALSE"))
 proj_range <- list(teen_share_morning = c(0, 100), teen_share_afternoon = c(0, 100), teen_share_all_day = c(0, 100),
                    baseline_share = c(0, 100), n_drivers_morning = c(0, Inf), n_teen_morning = c(0, Inf),
                    n_drivers_afternoon = c(0, Inf), n_teen_afternoon = c(0, Inf), n_drivers_all_day = c(0, Inf),
-                   n_teen_all_day = c(0, Inf), n_crashes_before = c(0, Inf), county_size = c(0, Inf))
+                   n_teen_all_day = c(0, Inf), n_crashes_before = c(0, Inf), county_size = c(0, Inf),
+                   baseline_share_loyo = c(0, 100), baseline_share_year = c(0, 100), bp_share_afternoon = c(0, 100), bp_party_count = c(1, Inf))
 
 # ---- Labels Katie wrote where the dictionary is silent (approved 2026-12-08) ----------
 katie_labels <- c(
@@ -167,7 +190,17 @@ katie_labels <- c(
   "county_month:teen_share_all_day" = "All-day teen share",
   "county_month:baseline_share" = "Before-period baseline morning teen share",
   "county_month:below_baseline" = "Below baseline (yes/no target)",
-  "county:county" = "County", "county:n_crashes_before" = "Before-period crashes", "county:county_size" = "County size")
+  "county:county" = "County", "county:n_crashes_before" = "Before-period crashes", "county:county_size" = "County size",
+  # model_variables labels: proposed by Claude 2026-12-09, awaiting Katie's approval
+  "model_variables:county" = "County", "model_variables:school_year" = "School year", "model_variables:month" = "Month",
+  "model_variables:baseline_share_loyo" = "Baseline share, own year left out", "model_variables:size_group" = "County size group",
+  "model_variables:bp_share_afternoon" = "Before-period afternoon teen share", "model_variables:bp_party_count" = "Before-period parties per crash",
+  "model_county_year:unit" = "County or pooled small counties", "model_county_year:period" = "Study period", "model_county_year:school_year" = "School year",
+  "model_county_year:n_teen_morning" = "Morning teen drivers", "model_county_year:n_drivers_morning" = "Morning drivers aged 16-18 or 25-64",
+  "model_county_year:n_teen_afternoon" = "Afternoon teen drivers", "model_county_year:n_drivers_afternoon" = "Afternoon drivers aged 16-18 or 25-64",
+  "model_county_year:teen_share_morning" = "Morning teen share", "model_county_year:baseline_share_year" = "Baseline share, own year left out",
+  "model_county_year:size_group" = "County size group", "model_county_year:bp_share_afternoon" = "Before-period afternoon teen share",
+  "model_county_year:bp_party_count" = "Before-period parties per crash", "model_county_year:below_baseline_year" = "Below baseline (yes/no target)")
 katie_label <- function(f, nm) { x <- katie_labels[paste0(f, ":", nm)]; if (is.na(x)) "" else unname(x) }
 
 # ---- 4. Build one row per column ------------------------------------------------------
@@ -242,8 +275,8 @@ for (f in names(proc)) {
     } else if (nrow(pj)) {
       codes <- proj_codes[[nm]]; rng <- proj_range[[nm]]
       if (nm %in% c("county")) codes <- NULL
-      if (nm == "month" && f == "county_month") codes <- as.character(c(9:12, 1:5))
-      if (nm == "period" && f == "county_month") codes <- c("Before", "After")
+      if (nm == "month" && f %in% c("county_month", "model_variables")) codes <- as.character(c(9:12, 1:5))
+      if (nm == "period" && f %in% c("county_month", "model_county_year")) codes <- c("Before", "After")
       bad <- outside(x, codes, rng)
       row <- data.table(file = f, name = nm, label = katie_label(f, nm), type = typ(x), units = pj$units, stated = pj$allowed,
                         observed = observed(x, nm), pct_missing = pm, from = pj$from, transform = pj$transform,
@@ -276,7 +309,9 @@ tab <- function(d) c("| # | Variable | Label | Type | Units | Allowed values or 
                              esc(d$from), esc(d$transform), esc(d$definition), esc(d$notes)))
 desc <- c(drivers = "one row per driver (CASE_ID + PARTY_NUMBER with PARTY_TYPE 1)",
           county_month = "one row per county x Before/After school year x school month",
-          county = "one row per county")
+          county = "one row per county",
+          model_variables = "one row per county x Before/After school year x school month (model predictors, scripts/09_model_variables.R)",
+          model_county_year = "one row per county (19 smallest pooled) x Before/After school year (both models, scripts/09_model_variables.R)")
 out <- c("# Codebook",
   "",
   sprintf("Made by `scripts/04_make_codebook.R` on %s from the processed files in `data/processed` (made by `scripts/03_clean_data.R`) and the publisher's data dictionary, the TIMS SWITRS codebook (https://tims.berkeley.edu/help/crashdata/switrs-codebook.php, saved as `data/raw/switrs-codebook.php`).", format(Sys.Date())),
@@ -307,10 +342,10 @@ out <- c(out, "## Variables coded 0 and 1", "",
   "| (exploration only) | period_after | period = After | period = Before | none; made from `period` by scripts/06_explore.R for the correlation matrix, not stored in a processed file |",
   "")
 out <- c(out, "## Check", "",
-  sprintf("- Codebook rows: drivers %d, county_month %d, county %d; total %d.", sum(cb$file == "drivers"), sum(cb$file == "county_month"),
-          sum(cb$file == "county"), nrow(cb)),
-  sprintf("- Columns in the processed files: drivers %d, county_month %d, county %d; total %d. %s", n_cols[["drivers"]], n_cols[["county_month"]],
-          n_cols[["county"]], sum(n_cols), if (nrow(cb) == sum(n_cols) && all(cb[, .N, by = file]$N == n_cols)) "They match." else "THEY DO NOT MATCH."),
+  sprintf("- Codebook rows: drivers %d, county_month %d, county %d, model_variables %d, model_county_year %d; total %d.", sum(cb$file == "drivers"), sum(cb$file == "county_month"),
+          sum(cb$file == "county"), sum(cb$file == "model_variables"), sum(cb$file == "model_county_year"), nrow(cb)),
+  sprintf("- Columns in the processed files: drivers %d, county_month %d, county %d, model_variables %d, model_county_year %d; total %d. %s", n_cols[["drivers"]], n_cols[["county_month"]],
+          n_cols[["county"]], n_cols[["model_variables"]], n_cols[["model_county_year"]], sum(n_cols), if (nrow(cb) == sum(n_cols) && all(cb[, .N, by = file]$N == n_cols)) "They match." else "THEY DO NOT MATCH."),
   "", "## Variables with observed values outside the stated values or range", "",
   if (nrow(oor)) c("| File | Variable | Values outside | Stated | Examples (count) |", "|---|---|---|---|---|",
                    sprintf("| %s | %s | %s | %s | %s |", oor$file, oor$name, format(oor$n, big.mark = ","), esc(oor$stated), esc(oor$values)))

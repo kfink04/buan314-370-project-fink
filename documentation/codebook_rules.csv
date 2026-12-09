@@ -121,3 +121,23 @@ county_month,below_baseline,values,,,"",0|1
 county,county,count,,,"",58
 county,n_crashes_before,range,0,Inf,"",""
 county,county_size,range,0,Inf,"",""
+model_variables,county,count,,,"",58
+model_variables,school_year,none,,,"",""
+model_variables,month,values,,,"",9|10|11|12|1|2|3|4|5
+model_variables,baseline_share_loyo,range,0,100,"",""
+model_variables,size_group,values,,,"",Under 1|1-10|Over 10
+model_variables,bp_share_afternoon,range,0,100,"",""
+model_variables,bp_party_count,range,1,Inf,"",""
+model_county_year,unit,none,,,"",""
+model_county_year,period,values,,,"",Before|After
+model_county_year,school_year,none,,,"",""
+model_county_year,n_teen_morning,range,0,Inf,"",""
+model_county_year,n_drivers_morning,range,0,Inf,"",""
+model_county_year,n_teen_afternoon,range,0,Inf,"",""
+model_county_year,n_drivers_afternoon,range,0,Inf,"",""
+model_county_year,teen_share_morning,range,0,100,"",""
+model_county_year,baseline_share_year,range,0,100,"",""
+model_county_year,size_group,values,,,"",Under 1|1-10|Over 10
+model_county_year,bp_share_afternoon,range,0,100,"",""
+model_county_year,bp_party_count,range,1,Inf,"",""
+model_county_year,below_baseline_year,values,,,"",0|1

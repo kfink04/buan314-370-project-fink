@@ -40,29 +40,35 @@ percentage points compared with the before-period monthly swing.
 
 As of July 1, 2022, using only before-period data, what would the teen
 share in 6–9 a.m. crashes (in percent) have been in each California
-county in each school month of the after period if SB 328 had not
-passed? Each row is one county-month with at least one driver aged 16–18
-or 25–64 in a morning crash (2,605 rows across 58 counties), weighted by
-its number of such drivers. The gap between actual and predicted shares
-gives the California Legislature and other states’ legislatures,
-deciding whether to keep, repeal, or adopt an 8:30 a.m. minimum, the
-law’s estimated effect in percentage points.
+county in each school year of the after period if SB 328 had not
+passed? Each row is one county-school-year. The 19 counties with fewer
+than one before-period crash per school-month weekday are pooled into one
+unit, which gives 240 rows: 40 units over 6 school years. The gap between
+actual and predicted shares gives the California Legislature and other
+states’ legislatures, deciding whether to keep, repeal, or adopt an
+8:30 a.m. minimum, the law’s estimated effect in percentage points.
+*(Revised 2026-12-09: county-months replaced by county-school-years with
+the smallest counties pooled; weighting removed to match CLAUDE.md’s
+ordinary-least-squares rule.)*
 
 ### Predictive (b): classification
 
 On December 7, 2026, when California’s 2027–28 legislative session
 convenes, will a county’s teen share in 6–9 a.m. crashes (in percent) in
-an after-period school month fall below that county’s before-period
-average share for the same calendar month (yes/no)? The model predicts
-this from the county’s average crashes per weekday in the before period,
-its before-period baseline share, and the month, all from the same crash
-data. Each row is one county-month from the after period with a baseline
-share above zero (1,055 rows, 55 counties), and the model is tested on
-counties it was not trained on. The answer tells the California
-Legislature and other states’ legislatures, deciding whether to keep,
-repeal, or adopt an 8:30 a.m. minimum, which counties, by size and
-baseline share, are predicted to fall below their baseline under the
-law.
+an after-period school year fall below that county’s before-period share
+(yes/no)? The model predicts this from data that all come from the before
+period of the same crash data: the county’s size group (crashes per
+weekday), its before-period baseline share, its before-period afternoon
+teen share, and its parties per crash. Each row is one county-school-year
+from the after period, with the 19 smallest counties pooled as in (a).
+That gives 120 rows: 40 units over 3 school years, 77 yes and 43 no. The
+answer tells the California Legislature and other states’ legislatures,
+deciding whether to keep, repeal, or adopt an 8:30 a.m. minimum, which
+counties, by size and baseline share, are predicted to fall below their
+baseline under the law. *(Revised 2026-12-09: county-months replaced by
+county-school-years with the smallest counties pooled; month dropped as a
+predictor; the test on unseen counties removed to match CLAUDE.md’s
+“all rows, no split” rule.)*
 
 ### Prescriptive
 
@@ -104,7 +110,7 @@ interval, and whether both constraints held.
 | **What one row is** | One victim of one party in one crash (CASE_ID + PARTY_NUMBER + VICTIM_NUMBER, 0 duplicates). A party with no victims appears once with victim fields blank. Drivers are counted at one row per CASE_ID + PARTY_NUMBER.                                                                                                                                                                                                                                                                                                   |
 | **Period covered**  | September 1, 2016 – May 30, 2025; weekdays only; fatal and injury crashes only (COLLISION_SEVERITY 1–4). January–May 2025 provisional.                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Rows × columns**  | 2,684,376 rows × 121 columns in 58 county files (about 1 GB).                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| **Analysis tables** | 2,099,850 drivers; 2,605 county-months for predictive (a); 1,055 county-months for predictive (b) (681 yes, 374 no).                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Analysis tables** | 2,099,850 drivers; 2,605 county-months for predictive (a); 1,055 county-months for predictive (b) (681 yes, 374 no). *Revised 2026-12-09: both models now use data/processed/model_county_year.rds, 240 county-school-years with the 19 smallest counties pooled; (b) uses its 120 after-period rows (77 yes, 43 no). Section 3 below still reports the county-month figures from Milestone 1.* |
 | **Variable mix**    | Numeric: teen share, baseline share, county size, PARTY_AGE, COLLISION_TIME. Categorical: COUNTY, month, PARTY_TYPE, LIGHTING. Two-category: yes-or-no target, after-law indicator, AT_FAULT.                                                                                                                                                                                                                                                                                                                            |
 | **Data dictionary** | TIMS SWITRS codebook: https://tims.berkeley.edu/help/crashdata/switrs-codebook.php                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 

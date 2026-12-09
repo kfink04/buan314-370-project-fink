@@ -1,6 +1,6 @@
 # Codebook
 
-Made by `scripts/04_make_codebook.R` on 2026-12-08 from the processed files in `data/processed` (made by `scripts/03_clean_data.R`) and the publisher's data dictionary, the TIMS SWITRS codebook (https://tims.berkeley.edu/help/crashdata/switrs-codebook.php, saved as `data/raw/switrs-codebook.php`).
+Made by `scripts/04_make_codebook.R` on 2026-12-09 from the processed files in `data/processed` (made by `scripts/03_clean_data.R`) and the publisher's data dictionary, the TIMS SWITRS codebook (https://tims.berkeley.edu/help/crashdata/switrs-codebook.php, saved as `data/raw/switrs-codebook.php`).
 
 How to read it:
 
@@ -154,6 +154,40 @@ How to read it:
 | 2 | n_crashes_before | Before-period crashes | whole number | crashes | >= 0 | 37 to 100,191 | 0.00 | CASE_ID, COUNTY, COLLISION_DATE | Distinct crashes (all crashes, with or without a driver) on Before-period school-month weekdays (step 18). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
 | 3 | county_size | County size | number | crashes per weekday | >= 0 | 0.0666667 to 180.524 | 0.00 | CASE_ID, COUNTY, COLLISION_DATE | n_crashes_before / 555 Before-period school-month weekdays (step 18). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Divisor corrected from 585 to 555 on 2026-12-08. |
 
+## model_variables.rds: one row per county x Before/After school year x school month (model predictors, scripts/09_model_variables.R)
+
+3,132 rows x 7 columns; 7 codebook rows.
+
+| # | Variable | Label | Type | Units | Allowed values or range (stated) | Observed in processed file | % missing | From raw column(s) | How it was transformed | Definition and where | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | county | County | factor |  | 58 counties | 58 distinct; most common: Alameda (54); Alpine (54); Amador (54); Butte (54); Calaveras (54) | 0.00 | COUNTY | Key (step 23). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | One row per county x school year x month; same rows as county_month.rds. |
+| 2 | school_year | School year | text | school year | 2016-17 to 2018-19, 2022-23 to 2024-25 | 2016-17 (522); 2017-18 (522); 2018-19 (522); 2022-23 (522); 2023-24 (522); 2024-25 (522) | 0.00 | COLLISION_DATE | Key (step 23). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 3 | month | Month | whole number | month | 9-12, 1-5 | 1 to 12 | 0.00 | COLLISION_DATE | Key (step 23). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 4 | baseline_share_loyo | Baseline share, own year left out | number | percent | 0-100 | 0 to 100 | 8.78 | teen_share_morning | Mean of the county's before-period teen_share_morning for the same calendar month, leaving out the row's own school year; equal to baseline_share on after-period rows (step 23). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Model (a) predictor; decision of 2026-12-09 (leave one year out). |
+| 5 | size_group | County size group | factor |  | Under 1, 1-10, Over 10 | 1-10 (1,404); Under 1 (1,026); Over 10 (702) | 0.00 | county_size | county_size cut at 1 and 10 before-period crashes per weekday; 1 and 10 go to the higher group (step 24). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor for both models. |
+| 6 | bp_share_afternoon | Before-period afternoon teen share | number | percent | 0-100 | 0 to 13.6429 | 0.00 | teen_share_afternoon | Mean of the county's before-period teen_share_afternoon over its before-period school months, months with no afternoon drivers left out (step 25). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor for both models. |
+| 7 | bp_party_count | Before-period parties per crash | number | parties per crash | >= 1 | 1.30093 to 2.45848 | 0.00 | PARTY_COUNT (n_parties) | Mean over the county's before-period school months of the monthly mean n_parties among school-month drivers, all hours and ages (step 26). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Model (b) predictor. |
+
+## model_county_year.rds: one row per county (19 smallest pooled) x Before/After school year (both models, scripts/09_model_variables.R)
+
+240 rows x 13 columns; 13 codebook rows.
+
+| # | Variable | Label | Type | Units | Allowed values or range (stated) | Observed in processed file | % missing | From raw column(s) | How it was transformed | Definition and where | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | unit | County or pooled small counties | text |  | 39 counties + Small counties (19) | 40 distinct; most common: Alameda (6); Butte (6); Contra Costa (6); El Dorado (6); Fresno (6) | 0.00 | COUNTY | County name, or 'Small counties (19)' for the 19 counties in size_group Under 1 pooled (steps 27-28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Key. Pooling rule uses before-period data only. |
+| 2 | period | Study period | factor |  | Before, After | After (120); Before (120) | 0.00 | COLLISION_DATE | Key (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 3 | school_year | School year | text | school year | 2016-17 to 2018-19, 2022-23 to 2024-25 | 2016-17 (40); 2017-18 (40); 2018-19 (40); 2022-23 (40); 2023-24 (40); 2024-25 (40) | 0.00 | COLLISION_DATE | Key (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 4 | n_teen_morning | Morning teen drivers | whole number | drivers | >= 0 | 0 to 251 | 0.00 | county_month.rds | Sum over the school year's school months of n_teen_morning (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Publish only as '<5' when below 5. |
+| 5 | n_drivers_morning | Morning drivers aged 16-18 or 25-64 | whole number | drivers | >= 0 | 17 to 8,586 | 0.00 | county_month.rds | Sum of n_drivers_morning (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 6 | n_teen_afternoon | Afternoon teen drivers | whole number | drivers | >= 0 | 1 to 558 | 0.00 | county_month.rds | Sum of n_teen_afternoon (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Publish only as '<5' when below 5. |
+| 7 | n_drivers_afternoon | Afternoon drivers aged 16-18 or 25-64 | whole number | drivers | >= 0 | 43 to 14,028 | 0.00 | county_month.rds | Sum of n_drivers_afternoon (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). |  |
+| 8 | teen_share_morning | Morning teen share | number | percent | 0-100 | 0 to 16.2162 | 0.00 | county_month.rds | 100 x n_teen_morning / n_drivers_morning for the school year (step 28). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Numeric target, model (a). |
+| 9 | baseline_share_year | Baseline share, own year left out | number | percent | 0-100 | 1.02302 to 12.9032 | 0.00 | teen_share_morning | The unit's before-period morning teen share pooled over the before-period school years other than the row's own (step 29). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor; leave one year out. |
+| 10 | size_group | County size group | factor |  | Under 1, 1-10, Over 10 | 1-10 (156); Over 10 (78); Under 1 (6) | 0.00 | county_size | The unit's size_group; the pooled unit is Under 1 (step 30). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor. |
+| 11 | bp_share_afternoon | Before-period afternoon teen share | number | percent | 0-100 | 2.53456 to 11.0506 | 0.00 | county_month.rds | The unit's before-period afternoon teen share pooled over all before-period school months (step 30). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor. |
+| 12 | bp_party_count | Before-period parties per crash | number | parties per crash | >= 1 | 1.69978 to 2.45837 | 0.00 | PARTY_COUNT (n_parties) | Mean n_parties over the unit's before-period school-month drivers, all hours and ages (step 30). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Predictor, model (b). |
+| 13 | below_baseline_year | Below baseline (yes/no target) | whole number |  | 0, 1 | 0 to 1 | 50.00 | teen_share_morning, baseline_share_year | After-period rows: 1 if teen_share_morning < baseline_share_year, else 0 (ties 0); missing on before-period rows (step 31). | UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md). | Yes-or-no target, model (b). |
+
 ## Variables coded 0 and 1
 
 These enter correlations as numbers: R counts TRUE as 1 and FALSE as 0. Missing stays missing.
@@ -169,8 +203,8 @@ These enter correlations as numbers: R counts TRUE as 1 and FALSE as 0. Missing 
 
 ## Check
 
-- Codebook rows: drivers 104, county_month 15, county 3; total 122.
-- Columns in the processed files: drivers 104, county_month 15, county 3; total 122. They match.
+- Codebook rows: drivers 104, county_month 15, county 3, model_variables 7, model_county_year 13; total 142.
+- Columns in the processed files: drivers 104, county_month 15, county 3, model_variables 7, model_county_year 13; total 142. They match.
 
 ## Variables with observed values outside the stated values or range
 

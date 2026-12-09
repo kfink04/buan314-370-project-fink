@@ -2,6 +2,36 @@
 
 Katie chose these predictors on 2026-12-09, before any model was fitted. The evidence behind each candidate is in `output/tables/predictor_candidates_*.csv`, which `scripts/06_explore.R` makes. Models are OLS only (CLAUDE.md).
 
+## Revision, 2026-12-09: one row per county-school-year, small counties pooled
+
+This revision replaces the rows and some of the predictors in the sections below. Katie decided it on 2026-12-09.
+
+**Table.** Both models now use `data/processed/model_county_year.rds`, which `scripts/09_model_variables.R` builds in steps 27-31.
+- The 19 counties in size group Under 1 are pooled into one unit, "Small counties (19)". The rule uses before-period data only.
+- That leaves 40 units over 6 school years, so 240 rows.
+- Each row's counts are summed over the school year's school months.
+
+**Model (a).**
+- Rows: all 240 (CLAUDE.md: all rows, no split, ordinary least squares, no weights).
+- Target: `teen_share_morning` for the school year.
+- Predictors:
+  - `baseline_share_year`: the unit's before-period share, own school year left out.
+  - `size_group`
+  - `bp_share_afternoon`
+- **Month is dropped**, because each row is a whole school year.
+
+**Model (b).**
+- Rows: the 120 after-period rows (40 units over 3 years; 77 yes, 43 no).
+- Target: `below_baseline_year`.
+- Predictors:
+  - `baseline_share_year` (all three before-period years)
+  - `size_group`
+  - `bp_party_count`
+  - `bp_share_afternoon`
+- **Month is dropped.** The test on unseen counties is also removed, to match "no split".
+
+The expected directions below still apply to the predictors that remain.
+
 ## (a) Regression: `teen_share_morning`
 
 **Statement.** As of July 1, 2022, using only before-period data, what would the morning teen share have been in each county-month of the after period without SB 328?

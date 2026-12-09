@@ -20,10 +20,13 @@
 suppressPackageStartupMessages(library(data.table))
 proc <- list(drivers = readRDS("data/processed/drivers.rds"),
              county_month = readRDS("data/processed/county_month.rds"),
-             county = readRDS("data/processed/county.rds"))
+             county = readRDS("data/processed/county.rds"),
+             model_variables = readRDS("data/processed/model_variables.rds"),
+             model_county_year = readRDS("data/processed/model_county_year.rds"))
 rules <- fread("documentation/codebook_rules.csv", colClasses = "character", na.strings = NULL)
-N_expected <- c(drivers = 2099850, county_month = 3132, county = 58)
-keys <- list(drivers = c("crash_id", "party_id"), county_month = c("county", "school_year", "month"), county = "county")
+N_expected <- c(drivers = 2099850, county_month = 3132, county = 58, model_variables = 3132, model_county_year = 240)
+keys <- list(drivers = c("crash_id", "party_id"), county_month = c("county", "school_year", "month"), county = "county",
+             model_variables = c("county", "school_year", "month"), model_county_year = c("unit", "school_year"))
 
 results <- data.table(test = character(), result = character(), detail = character())
 add <- function(test, ok, detail = "") results <<- rbind(results, data.table(test = test, result = if (ok) "PASS" else "FAIL", detail = detail))
@@ -71,7 +74,8 @@ not_tested <- rules[kind == "none", paste(file, variable, sep = "$")]
 # ---- 5. Row accounting in the wrangling log -------------------------------------------
 wl <- readLines("documentation/wrangling_log.md", warn = FALSE)
 start <- max(grep("^### Run of scripts/03_clean_data.R", wl))
-tab <- grep("^\\| [0-9]+ \\|", wl[start:length(wl)], value = TRUE)
+heads <- grep("^### Run of ", wl); stop_at <- c(heads[heads > start], length(wl) + 1)[1] - 1   # this run's block only
+tab <- grep("^\\| [0-9]+ \\|", wl[start:stop_at], value = TRUE)
 num <- function(s) as.numeric(gsub(",", "", trimws(s)))
 lg <- rbindlist(lapply(strsplit(tab, " | ", fixed = TRUE), function(p)
   data.table(step = as.integer(sub("^\\| ", "", p[1])), before = num(p[length(p) - 2]), after = num(p[length(p) - 1]))))
@@ -90,6 +94,20 @@ add("wrangling log: county-month rows (steps 16, 17, 19) = county_month.rds rows
     sprintf("log %s; file %s", paste(fmt(lg[step %in% c(16, 17, 19), after]), collapse = "/"), fmt(nrow(proc$county_month))))
 add("wrangling log: county rows (step 18) = county.rds rows", lg[step == 18, after] == nrow(proc$county),
     sprintf("log %s; file %s", fmt(lg[step == 18, after]), fmt(nrow(proc$county))))
+
+# Steps 23-31 (scripts/09_model_variables.R): new files, no rows dropped
+start9 <- grep("^### Run of scripts/09_model_variables.R", wl)
+if (length(start9)) {
+  start9 <- max(start9); stop9 <- c(heads[heads > start9], length(wl) + 1)[1] - 1
+  t9 <- grep("^\\| [0-9]+ \\|", wl[start9:stop9], value = TRUE)
+  l9 <- rbindlist(lapply(strsplit(t9, " | ", fixed = TRUE), function(p)
+    data.table(step = as.integer(sub("^\\| ", "", p[1])), before = num(p[length(p) - 2]), after = num(p[length(p) - 1]))))
+  NM <- nrow(proc$model_variables); NY <- nrow(proc$model_county_year)
+  ok9 <- identical(l9$step, 23:31) && all(l9[step <= 27, before == NM & after == NM]) &&
+         l9[step == 28, before == 0 & after == NY] && all(l9[step >= 29, before == NY & after == NY])
+  add("wrangling log: steps 23-31 recorded; 23-27 keep model_variables.rds rows, 28 builds model_county_year.rds, 29-31 keep its rows",
+      ok9, sprintf("steps %s; model_variables %s, model_county_year %s", paste(l9$step, collapse = ","), NM, NY))
+} else add("wrangling log: steps 23-31 recorded", FALSE, "no run of scripts/09_model_variables.R in the log")
 
 # ---- Report ----------------------------------------------------------------------------
 results[, n := .I]

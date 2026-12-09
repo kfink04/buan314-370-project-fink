@@ -15,3 +15,6 @@ data/**
 
 # Quick trials (CLAUDE.md): never committed
 scratch/
+
+# Model objects that hold county-month rows (CLAUDE.md privacy): never committed
+output/check/*.rds

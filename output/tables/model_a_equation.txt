@@ -1,0 +1,9 @@
+Predicted teen_share_morning (percent) =
+  1.3118
+  + 0.3589 x baseline_share_year
+  - 0.2392 x [size_group = 1-10]
+  - 0.6645 x [size_group = Over 10]
+  + 0.3637 x bp_share_afternoon
+
+where [size_group = ...] is 1 when the row is in that category and 0 otherwise.
+Reference category (both indicators 0): size_group = Under 1 (the pooled 19 small counties).
