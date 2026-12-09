@@ -269,9 +269,11 @@ subtitle15 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in 
 xlab15 <- sprintf("%s, Before 2016-17 to 2018-19 (%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
 ylab15 <- sprintf("%s, After 2022-23 to 2024-25\n(%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
 size15 <- function(n) 0.6 + 3.4 * sqrt(n / max(f15$drivers))                              # dot area grows with drivers
+faint15 <- f15$drivers < 1000 & f15$group != grp_name                             # Katie 2026-12-08: fade groups under 1,000 drivers
+grp_label15 <- sprintf("%d small counties\ncombined", length(small15))
 lab15 <- unique(c("Los Angeles", "San Diego", f15[order(change_pp)][c(1:2, .N - 1, .N), group]))  # the two in the title and the most extreme four
 draw15 <- function() {
-  par(oma = c(4.6, 0.4, 5.6, 0.4), mar = c(3.4, 5.2, 0.6, 1.0))
+  par(oma = c(6.4, 0.4, 5.6, 0.4), mar = c(3.4, 5.2, 0.6, 1.0), pty = "s")   # square plot area: true 45-degree line
   lim <- c(0, 14)
   fig_frame(xlim = lim, ylim = lim, yat = seq(0, 14, 2), xat = seq(0, 14, 2), xgrid = TRUE, xlabels = FALSE)
   axis(1, at = seq(0, 14, 2), lwd = 0, line = -0.6)
@@ -282,18 +284,37 @@ draw15 <- function() {
   text(0.4, 13.4, "Above the line: rose", adj = 0, cex = 11 / 16, col = fig_neutral[["axis_text"]])
   text(13.6, 1.0, "Below the line (shaded): fell", adj = 1, cex = 11 / 16, col = fig_neutral[["axis_text"]])
   o <- order(-f15$drivers)
+  o <- o[f15$group[o] != grp_name]
+  fa <- faint15[o]
   points(f15$share_Before[o], f15$share_After[o], pch = 21, cex = size15(f15$drivers[o]), lwd = 1,
-         bg = adjustcolor(fig_neutral[["axis_text"]], 0.35), col = fig_neutral[["axis_text"]])
-  L <- f15[group %in% lab15]
-  L <- L[group != "San Diego"]
-  pos15 <- ifelse(L$change_pp >= 0, 2, 4)
-  text(L$share_Before, L$share_After, L$group, pos = pos15, offset = 0.9, cex = 9 / 16, col = fig_neutral[["text"]])
-  sd15 <- f15[group == "San Diego"]                                   # San Diego sits in the cluster: label with a leader line
-  segments(sd15$share_Before, sd15$share_After, 6.2, 2.4, col = fig_neutral[["axis_text"]], lwd = 0.8)
-  text(6.25, 2.4, "San Diego", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
+         bg = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.12), adjustcolor(fig_neutral[["axis_text"]], 0.35)),
+         col = ifelse(fa, adjustcolor(fig_neutral[["axis_text"]], 0.45), adjustcolor(fig_neutral[["axis_text"]], 1)))
+  g <- f15[group == grp_name]                                           # grouped counties: hollow diamond
+  points(g$share_Before, g$share_After, pch = 23, cex = size15(g$drivers) * 1.1, lwd = 1.6,
+         bg = "white", col = fig_neutral[["text"]])
+  # labels: each label sits a fixed short distance from its dot, joined by a thin leader line,
+  # and gives the change in percentage points (Katie 2026-12-08: keep labels, make them neater)
+  chg <- function(g) { v <- f15[group == g, change_pp]; sub("-", "\u2212", sprintf("%+.2f", v)) }
+  lab_at <- list(                                   # group, text x, text y, adj
+    list("Los Angeles", 3.7, 1.7, 0), list("San Diego", 6.3, 2.4, 0),
+    list(grp_name, 9.0, 4.25, 0), list("Shasta", 10.8, 6.35, 0.5, 0),
+    list("Marin", 4.7, 7.98, 1), list("Tuolumne", 10.0, 13.1, 1))
+  for (l in lab_at) {
+    g <- l[[1]]; if (!g %in% lab15) next
+    d <- f15[group == g]
+    txt <- sprintf("%s (%s)", if (g == grp_name) grp_label15 else g, chg(g))
+    dx <- l[[2]] - d$share_Before; dy <- l[[3]] - d$share_After; r <- sqrt(dx^2 + dy^2)
+    r0 <- 0.12 + 0.11 * size15(d$drivers)                                   # start the leader at the dot's edge
+    segments(d$share_Before + dx * r0 / r, d$share_After + dy * r0 / r,
+             l[[2]] - dx * 0.12 / r, l[[3]] - dy * 0.12 / r, col = fig_neutral[["axis_text"]], lwd = 0.8)
+    text(l[[2]], l[[3]], txt, adj = c(l[[4]], if (length(l) > 4) l[[5]] else if (l[[4]] == 0.5) 1 else 0.5), cex = 9 / 16, col = fig_neutral[["text"]], xpd = NA)
+  }
   # size key
-  ks <- c(500, 5000, 40000); kx <- c(1.0, 2.4, 4.4); ky <- 10.2
-  points(kx, rep(ky, 3), pch = 21, cex = size15(ks), bg = adjustcolor(fig_neutral[["axis_text"]], 0.35), col = fig_neutral[["axis_text"]])
+  ks <- c(500, 5000, 40000); kx <- c(1.0, 2.4, 4.4); ky <- 11.0
+  kf <- ks < 1000
+  points(kx, rep(ky, 3), pch = 21, cex = size15(ks), bg = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.12), adjustcolor(fig_neutral[["axis_text"]], 0.35)),
+         col = ifelse(kf, adjustcolor(fig_neutral[["axis_text"]], 0.45), adjustcolor(fig_neutral[["axis_text"]], 1)))
+  text(kx[1] - 0.6, ky - 1.9, "Fainter dots: under 1,000 drivers", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
   text(kx, rep(ky - 1.1, 3), format(ks, big.mark = ","), cex = 9 / 16, col = fig_neutral[["text"]])
   text(kx[1] - 0.6, ky + 1.5, "Dot size: drivers aged 16-18 or 25-64, both periods", adj = 0, cex = 9 / 16, col = fig_neutral[["text"]])
   mtext(ylab15, side = 2, line = 2.4, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
@@ -302,9 +323,9 @@ draw15 <- function() {
         cex = 15 / 16, col = fig_neutral[["text"]])
   mtext(paste(strwrap(subtitle15, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
         cex = 10 / 16, col = fig_neutral[["axis_text"]])
-  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After, in %d counties or groups. %d counties with fewer than 5 teen drivers in a period are combined into one dot. Labelled: the two counties in the title and the two largest falls and rises.",
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After, in %d counties or groups. %d counties with fewer than 5 teen drivers in a period are combined into one dot (hollow diamond). Fainter dots: counties with under 1,000 drivers. Labelled: the two counties in the title and the two largest falls and rises; the number in brackets is the change in percentage points.",
                               source_note, format(nrow(m5), big.mark = ","), nrow(f15), length(small15)), width = 95), collapse = "\n"),
         side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
 }
-files15 <- fig_save("fig15_county_scatter", draw15, width = 6.5, height = 7.4)
+files15 <- fig_save("fig15_county_scatter", draw15, width = 6.5, height = 8.3)
 cat("Saved", paste(files15, collapse = " and "), "\n")
