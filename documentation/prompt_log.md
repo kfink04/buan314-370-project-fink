@@ -406,3 +406,26 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 98. Prompt: "okay make these changes to the plan"
     Done: Updated documentation/interactive_plan.md: heat map row now interactive (hover shows both variable labels, r and the county-months behind the pair from correlation_matrix_rows.csv; click a variable to sort by it); Figure 7 row now hover only, marked as an extra not counted toward the three, with the year stepping dropped and why; reasons section and final check updated (counted views: Figure 15, Figure 13 with the explorer, heat map).
     Files changed: documentation/interactive_plan.md, documentation/prompt_log.md.
+
+99. Prompt: "make sure i meet all of these checkpoints: [six prototyped visualizations saved by a script, each tied to a sub-question; every figure meets the standards and checked against its summary table; four mapping questions answered for every figure; plan lists every report figure with its HTML version, three interactive with reasons, explorer described; one-sentence takeaway per figure]"
+    Done: Audited read-only. Met for Figures 5, 7, 9, 11, 13, 15, 16 and the interactive plan. Gaps: the correlation heat map has had no critical review (no finding title, no source in its caption, cell text too small at report width, not tied to a sub-question in eda_plan.md), and no one-sentence takeaway is written down for any figure. Nothing changed.
+    Files changed: documentation/prompt_log.md.
+
+100. Prompt: "fix the heatmat: Context: saved in output/figures. My course's standards for figures, and the four questions it asks of every figure, are: [standards] Ask: Look at the saved image and review it as a critical reader. ... Constraints: Change nothing yet. Say whether a different chart form would make my intended comparison easier, and why. Verify: After I choose which problems to fix, show the old and new versions side by side."
+    Done: Reviewed the correlation heat map: answered the four questions and listed five problems (most serious: 35 x 35 cells are unreadable at report width and bury the two targets' few correlations of 0.2 or more among 595 pairs, most of them near zero or mechanical). Recommended keeping a heat map but trimming it to the two targets' columns sorted by strength. Nothing changed.
+    Files changed: documentation/prompt_log.md.
+
+101. Prompt: "let fix #4" (correlation heat map: no finding title, no source, misleading row count).
+    Done: In scripts/06_explore.R, added a title computed from the matrix ("Few variables move with the two targets: only 3 of 34 reach a correlation of 0.2 or more with the morning teen share, and 3 with below baseline") and a caption naming the source (TIMS SWITRS, data/processed/county_month.rds), the 35 variables, the 3,132 county-months, the true rows per pair (1,040 to 3,132; at most 1,055 for pairs with below baseline) and what NA means. Re-ran the script; tables unchanged; validation 107/107. Problems 1-3 and 5 left as they were. Showed old and new side by side.
+    Files changed: scripts/06_explore.R, output/figures/correlation_heatmap.png, documentation/prompt_log.md.
+
+102. Prompt: "the hover will fix teh readability of labels so it shouldn't be an issue"
+    Done: Explained that hover helps only the HTML version; the LaTeX report and slides are PDFs, where the 1,225 printed values were too small to read. Proposed a small static fix.
+
+103. Prompt: "apply the fix for the static version so it meets grading requirements: [print values only where |r| >= 0.2; bigger labels; caption line 'Exact values for every pair are in the HTML version.']"
+    Done: Redrew the heat map in scripts/06_explore.R with the project figure style (fig_save: PDF and PNG). Values printed only where |r| >= 0.2 (not on the diagonal), as -.52 style, 5.5 pt; NA cell kept. At 6.5 in wide the cells were too narrow for the values, so the figure is now landscape, 9 x 6.5 in (a sideways page in LaTeX, a full slide), and columns are numbered 1-35 to match numbered row labels (6.5 pt) instead of 35 rotated names. Caption adds "Column numbers match the numbered rows", "Values printed only where the correlation is 0.2 or more in size" and "Exact values for every pair are in the HTML version." Now also saved as PDF. Tables unchanged; validation 107/107. Showed old and new side by side.
+    Files changed: scripts/06_explore.R, output/figures/correlation_heatmap.png, output/figures/correlation_heatmap.pdf (new), documentation/prompt_log.md.
+
+104. Prompt: "make sure i still have both version of the heat map"
+    Done: The full version had been overwritten by the legible one (the original survives only in Git history, commit 10ca1c3). Added it back to scripts/06_explore.R as a second output, so the script now saves both: output/figures/correlation_heatmap.png/.pdf (legible static version for the report and slides) and output/figures/correlation_heatmap_full.png (every value printed, all 35 names, same title and source caption; checked pixel-for-pixel identical to the version approved in entry 101). Tables unchanged.
+    Files changed: scripts/06_explore.R, output/figures/correlation_heatmap_full.png (new), documentation/prompt_log.md.

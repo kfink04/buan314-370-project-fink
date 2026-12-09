@@ -273,23 +273,64 @@ save(pairs, "correlation_pairs_abs_0.2.csv")
 # Heat map: blue (negative) - light gray (0) - red (positive), value printed in each cell
 pal <- colorRampPalette(c("#257de0", "#efefef", "#ec4647"))(201)
 k <- length(vars)
-png("output/figures/correlation_heatmap.png", width = 2600, height = 2400, res = 150)
-par(mar = c(1, 22, 22, 6), family = "sans")
+# Katie 2026-12-09 (review problem 4): finding title, data source and true rows per pair.
+offd <- Nn; diag(offd) <- NA
+tg <- labs[match(c("teen_share_morning", "below_baseline"), vars)]
+n02 <- vapply(tg, function(t) sum(abs(R[t, setdiff(labs, t)]) >= 0.2, na.rm = TRUE), 0)
+title_hm <- sprintf("Few variables move with the two targets: only %d of %d reach a correlation of 0.2 or more with the morning teen share, and %d with below baseline",
+                    n02[1], k_all <- length(vars) - 1, n02[2])
+# Katie 2026-12-09: static version must be legible at report size (landscape, 9 x 6.5 in).
+# Values printed only where |r| >= 0.2 (off the diagonal); labels larger; exact values in the HTML version.
+source("scripts/figure_style.R")
+pt <- function(p) p / fig_pointsize                                   # cex for a size in points
+mfmt <- function(x) sub("^(-?)0\\.", "\\1.", sprintf("%.2f", x))       # -0.52 -> -.52
+draw_hm <- function() {
+  par(omi = c(0.75, 0.05, 0.55, 0.05), mai = c(0.05, 2.35, 0.25, 0.55), xpd = FALSE)
+  image(1:k, 1:k, t(R[k:1, ]), col = pal, zlim = c(-1, 1), axes = FALSE, xlab = "", ylab = "")
+  abline(h = 0.5:(k + 0.5), v = 0.5:(k + 0.5), col = "white", lwd = 0.6)
+  txt <- t(R[k:1, ]); show <- !is.na(txt) & abs(txt) >= 0.2 & row(txt) + col(txt) != k + 1   # skip the diagonal
+  xx <- rep(1:k, k)[show]; yy <- rep(1:k, each = k)[show]
+  text(xx, yy, sub("-", "\u2212", mfmt(txt[show])), cex = pt(5.5), col = ifelse(abs(txt[show]) > 0.7, "white", "#222222"))
+  text(rep(1:k, k)[is.na(txt)], rep(1:k, each = k)[is.na(txt)], "NA", cex = pt(5), col = "#555555")
+  # columns are numbered; the numbers match the numbered row labels (keeps the cells wide enough for printed values)
+  axis(3, at = 1:k, labels = 1:k, las = 1, cex.axis = pt(6), tick = FALSE, line = -0.9, col.axis = "#222222")
+  axis(2, at = 1:k, labels = rev(sprintf("%s  %2d", labs, 1:k)), las = 1, cex.axis = pt(6.5), tick = FALSE, line = -0.6, col.axis = "#222222")
+  usr <- par("usr"); kx <- usr[2] + 0.6; ys <- seq(usr[3] + 4, usr[4] - 4, length.out = 202)
+  par(xpd = NA)
+  rect(kx, ys[-202], kx + 0.9, ys[-1], col = pal, border = NA)
+  text(kx + 1.2, c(ys[1], mean(ys), ys[202]), c("\u22121", "0", "+1"), adj = 0, cex = pt(7), col = "#222222")
+  text(kx + 0.45, ys[202] + 1.3, "r", cex = pt(8), col = "#222222")
+  mtext(paste(strwrap(title_hm, width = 110), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0,
+        cex = pt(10.5), col = "#222222")
+  mtext(paste(strwrap(sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/county_month.rds. Pearson correlations between %d county-month variables. Rows: %s county-months; each pair uses only the rows where both values are present, from %s to %s rows (at most %s for pairs with below baseline, which is labelled for %s county-months only). Column numbers match the numbered rows. Values printed only where the correlation is 0.2 or more in size; NA: correlation not defined because one variable does not vary in the rows shared. Exact values for every pair are in the HTML version.",
+                              length(vars), format(nrow(X), big.mark = ","), format(min(offd, na.rm = TRUE), big.mark = ","),
+                              format(max(offd, na.rm = TRUE), big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ",")), width = 190), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = pt(7), col = "#555555")
+}
+fig_save("correlation_heatmap", draw_hm, width = 9, height = 6.5)   # landscape: a sideways page in the LaTeX report, a full slide
+
+# Full version kept alongside (Katie 2026-12-09): every value printed, all 35 names on both axes,
+# same title and source caption. Too small to read in the PDF report; kept for reference.
+png("output/figures/correlation_heatmap_full.png", width = 2600, height = 2560, res = 150)
+par(oma = c(4.5, 1.5, 4.5, 1), mar = c(1, 22, 22, 6), family = "sans")
 image(1:k, 1:k, t(R[k:1, ]), col = pal, zlim = c(-1, 1), axes = FALSE, xlab = "", ylab = "")
 abline(h = 0.5:(k + 0.5), v = 0.5:(k + 0.5), col = "white", lwd = 1)
 txt <- t(R[k:1, ]); vv <- formatC(txt, format = "f", digits = 2)
 text(rep(1:k, k), rep(1:k, each = k), vv, cex = 0.55, col = ifelse(abs(txt) > 0.7, "white", "#222222"))
 axis(3, at = 1:k, labels = labs, las = 2, cex.axis = 0.7, tick = FALSE, line = -0.5)
 axis(2, at = 1:k, labels = rev(labs), las = 1, cex.axis = 0.7, tick = FALSE, line = -0.5)
-# colour key
 usr <- par("usr"); kx <- usr[2] + 0.6; ys <- seq(usr[3] + 2, usr[4] - 2, length.out = 202)
 par(xpd = TRUE)
 rect(kx, ys[-202], kx + 0.8, ys[-1], col = pal, border = NA)
 text(kx + 1.0, c(ys[1], mean(ys), ys[202]), c("-1", "0", "+1"), adj = 0, cex = 0.8)
 text(kx + 0.4, ys[202] + 1, "r", cex = 0.9)
-mtext(sprintf("Pearson correlations between county-month variables (%s county-months; each pair uses rows where both values are present)",
-              format(nrow(X), big.mark = ",")), side = 1, line = -0.2, cex = 0.8)
+mtext(title_hm, side = 3, outer = TRUE, adj = 0, line = 1.2, cex = 1.35, col = "#222222")
+mtext(paste(strwrap(sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/county_month.rds. Pearson correlations between %d county-month variables. Rows: %s county-months; each pair uses only the rows where both values are present, from %s to %s rows (at most %s for pairs with below baseline, which is labelled for %s county-months only). NA: correlation not defined because one variable does not vary in the rows shared.",
+                            length(vars), format(nrow(X), big.mark = ","), format(min(offd, na.rm = TRUE), big.mark = ","),
+                            format(max(offd, na.rm = TRUE), big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ",")), width = 190), collapse = "\n"),
+      side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = 0.85, col = "#555555")
 invisible(dev.off())
+cat("Saved output/figures/correlation_heatmap_full.png\n")
 cat("Saved output/figures/correlation_heatmap.png\n")
 saveRDS(list(R = R, N = Nn, vars = vars, labs = labs), "output/check/correlation_objects.rds")
 
