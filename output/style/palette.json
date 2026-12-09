@@ -1,0 +1,9 @@
+{
+  "colors": {
+    "period": {"Before": "#257de0", "After": "#f47230"},
+    "age_group": {"16-18": "#6a4ce2", "25-64": "#00b894"},
+    "severity_group": {"Fatal or severe injury": "#ee7fac", "Other injury": "#008a17"}
+  },
+  "display": {"Before": "Before (2016-17 to 2018-19)", "After": "After (2022-23 to 2024-25)", "16-18": "Aged 16-18", "25-64": "Aged 25-64", "Fatal or severe injury": "Fatal or severe injury", "Other injury": "Other injury"},
+  "neutral": {"background": "#ffffff", "text": "#222222", "axis_text": "#444444", "gridline": "#e6e6e6", "reference_band": "#efefef", "reference_line": "#8a8a8a"}
+}
