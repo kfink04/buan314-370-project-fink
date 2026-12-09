@@ -58,10 +58,13 @@ fig_pointsize <- 16   # base text size in points; axis text 14 pt, titles 20 pt
 # draw is a function with no arguments that draws the figure using the helpers below.
 fig_save <- function(name, draw, width = fig_width, height = fig_height, dir = "output/figures") {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  pdf(file.path(dir, paste0(name, ".pdf")), width = width, height = height, pointsize = fig_pointsize)
+  # cairo devices embed the fonts and draw Unicode characters such as the minus sign
+  if (capabilities("cairo")) cairo_pdf(file.path(dir, paste0(name, ".pdf")), width = width, height = height, pointsize = fig_pointsize)
+  else pdf(file.path(dir, paste0(name, ".pdf")), width = width, height = height, pointsize = fig_pointsize)
   fig_par(); draw(); dev.off()
   png(file.path(dir, paste0(name, ".png")), width = width * fig_res, height = height * fig_res,
-      res = fig_res, pointsize = fig_pointsize, bg = fig_neutral[["background"]])
+      res = fig_res, pointsize = fig_pointsize, bg = fig_neutral[["background"]],
+      type = if (capabilities("cairo")) "cairo" else getOption("bitmapType"))
   fig_par(); draw(); dev.off()
   invisible(file.path(dir, paste0(name, c(".pdf", ".png"))))
 }

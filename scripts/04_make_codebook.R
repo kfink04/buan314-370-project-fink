@@ -152,6 +152,24 @@ proj_range <- list(teen_share_morning = c(0, 100), teen_share_afternoon = c(0, 1
                    n_drivers_afternoon = c(0, Inf), n_teen_afternoon = c(0, Inf), n_drivers_all_day = c(0, Inf),
                    n_teen_all_day = c(0, Inf), n_crashes_before = c(0, Inf), county_size = c(0, Inf))
 
+# ---- Labels Katie wrote where the dictionary is silent (approved 2026-12-08) ----------
+katie_labels <- c(
+  "drivers:county" = "County", "drivers:CITY" = "City", "drivers:month" = "Crash month",
+  "drivers:school_month" = "On a school-month day", "drivers:school_year" = "School year",
+  "drivers:period" = "Study period", "drivers:law_on" = "SB 328 in effect", "drivers:age_group" = "Driver age group",
+  "drivers:teen" = "Teen driver (16-18)", "drivers:hour" = "Crash hour", "drivers:window" = "Time-of-day window",
+  "county_month:county" = "County", "county_month:period" = "Study period", "county_month:school_year" = "School year",
+  "county_month:month" = "Month", "county_month:n_drivers_morning" = "Morning drivers aged 16-18 or 25-64",
+  "county_month:n_teen_morning" = "Morning teen drivers", "county_month:teen_share_morning" = "Morning teen share",
+  "county_month:n_drivers_afternoon" = "Afternoon drivers aged 16-18 or 25-64",
+  "county_month:n_teen_afternoon" = "Afternoon teen drivers", "county_month:teen_share_afternoon" = "Afternoon teen share",
+  "county_month:n_drivers_all_day" = "All-day drivers aged 16-18 or 25-64", "county_month:n_teen_all_day" = "All-day teen drivers",
+  "county_month:teen_share_all_day" = "All-day teen share",
+  "county_month:baseline_share" = "Before-period baseline morning teen share",
+  "county_month:below_baseline" = "Below baseline (yes/no target)",
+  "county:county" = "County", "county:n_crashes_before" = "Before-period crashes", "county:county_size" = "County size")
+katie_label <- function(f, nm) { x <- katie_labels[paste0(f, ":", nm)]; if (is.na(x)) "" else unname(x) }
+
 # ---- 4. Build one row per column ------------------------------------------------------
 esc <- function(x) gsub("|", "\\|", gsub("\n", " ", x), fixed = TRUE)
 fmtn <- function(x) trimws(formatC(x, format = "fg", digits = 6, big.mark = ","))
@@ -190,7 +208,7 @@ for (f in names(proc)) {
     if (f == "drivers" && !is.na(raw)) {
       tbl <- raw_table[[raw]]; d <- find_dict(raw, tbl)
       undoc <- is.null(d) || d$desc == ""
-      label <- if (undoc) "" else d$item
+      label <- if (undoc) katie_label(f, nm) else d$item
       defn <- if (undoc) "UNDOCUMENTED (the dictionary gives no description)." else
         sprintf("\"%s\" (SWITRS codebook, %s, row %s)", d$desc, d$section, d$var)
       stated <- if (is.null(d)) "Not stated in the dictionary" else label_codes(d$vals[[1]])
@@ -227,7 +245,7 @@ for (f in names(proc)) {
       if (nm == "month" && f == "county_month") codes <- as.character(c(9:12, 1:5))
       if (nm == "period" && f == "county_month") codes <- c("Before", "After")
       bad <- outside(x, codes, rng)
-      row <- data.table(file = f, name = nm, label = "", type = typ(x), units = pj$units, stated = pj$allowed,
+      row <- data.table(file = f, name = nm, label = katie_label(f, nm), type = typ(x), units = pj$units, stated = pj$allowed,
                         observed = observed(x, nm), pct_missing = pm, from = pj$from, transform = pj$transform,
                         definition = "UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md).",
                         notes = pj$notes)
@@ -265,7 +283,7 @@ out <- c("# Codebook",
   "",
   "How to read it:",
   "",
-  "- **Label** is the dictionary's \"Item Name\". It is left blank, for Katie to fill in, wherever the dictionary is silent: raw columns with no description and project variables the dictionary does not define.",
+  "- **Label** is the dictionary's \"Item Name\". Where the dictionary is silent (raw columns with no description and project variables the dictionary does not define), the label is Katie's, approved 2026-12-08.",
   "- **Definition and where** quotes the dictionary's description and names the table (Crash, Party or Victim Table) and the row. UNDOCUMENTED means the dictionary has no description.",
   "- **Allowed values or range (stated)** is what the dictionary (or, for project variables, the proposal) says the values can be. For long code lists, only the first 12 entries are shown.",
   "- **Observed** and **% missing** are computed from the processed file. Missing means empty (NA, or blank text). Codes that mean 'not stated', such as `-`, count as values, not as missing.",

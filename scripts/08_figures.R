@@ -35,27 +35,45 @@ f5[, teen_share_pct := 100 * teen_drivers / drivers]
 fwrite(f5, "output/tables/fig05_share_before_after_data.csv")
 cat("\nFigure 5 data (", format(nrow(m5), big.mark = ","), " rows):\n", sep = ""); print(f5)
 
-title5 <- paste("The morning teen share went from 4.22% to 4.13%, -0.09 percentage points",
+# Before-period monthly shares: the yardstick (mean +/- 1 SD of the 27 monthly shares)
+mon5 <- m5[period == "Before", .(share = 100 * mean(teen)), by = .(school_year, month)]
+band5 <- c(mean = mean(mon5$share), sd = sd(mon5$share), months = nrow(mon5))
+cat(sprintf("Before-period monthly shares: mean %.3f%%, SD %.3f pp, %d months; band %.3f%% to %.3f%%\n",
+            band5[["mean"]], band5[["sd"]], band5[["months"]], band5[["mean"]] - band5[["sd"]], band5[["mean"]] + band5[["sd"]]))
+
+title5 <- paste("The morning teen share went from 4.22% to 4.13%, \u22120.09 percentage points",
                 "(3,369 of 79,852 drivers before vs 2,455 of 59,451 after)")
+subtitle5 <- paste("Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes",
+                   "at 6:00-8:59 a.m. on school-month weekdays")
 ylab5 <- sprintf("%s\n(%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
 xlab5 <- cb_label("period")
 draw5 <- function() {
-  par(oma = c(3.6, 0.4, 4.4, 0.4), mar = c(6.2, 5.2, 0.6, 0.8))
-  fig_frame(xlim = c(0.4, 2.6), ylim = c(0, 5.6), yat = 0:5, xlabels = FALSE)
-  mtext(ylab5, side = 2, line = 2.0, las = 0, cex = 13 / 16, col = fig_neutral[["text"]])
-  cols <- fig_col("period", f5$period)
-  rect(1:2 - 0.32, 0, 1:2 + 0.32, f5$teen_share_pct, col = cols, border = NA)
-  text(1:2, f5$teen_share_pct, sprintf("%.2f%%", f5$teen_share_pct), pos = 3, col = fig_neutral[["text"]])
+  par(oma = c(4.2, 0.4, 5.6, 0.4), mar = c(7.1, 5.2, 0.6, 0.8))
+  ylim <- c(3, 5.5)
+  fig_frame(xlim = c(0.4, 2.6), ylim = ylim, yat = seq(3, 5.5, 0.5), xlabels = FALSE)
+  lo <- band5[["mean"]] - band5[["sd"]]; hi <- band5[["mean"]] + band5[["sd"]]
+  rect(0.4, lo, 2.6, hi, col = fig_neutral[["reference_band"]], border = NA)
+  abline(h = seq(3, 5.5, 0.5), col = fig_neutral[["gridline"]], lwd = 1)
+  segments(0.4, band5[["mean"]], 2.6, band5[["mean"]], col = fig_neutral[["reference_line"]], lty = 2)
+  text(2.6, hi, sprintf("Before-period monthly mean \u00b1 1 SD\n(%.2f%% \u00b1 %.3f pp, %d months)",
+                        band5[["mean"]], band5[["sd"]], band5[["months"]]),
+       adj = c(1, -0.25), cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  segments(1, f5$teen_share_pct[1], 2, f5$teen_share_pct[2], col = fig_neutral[["reference_line"]], lwd = 1.5)
+  points(1:2, f5$teen_share_pct, pch = 21, cex = 2.6, lwd = 2, col = "white", bg = fig_col("period", f5$period))
+  text(1:2, f5$teen_share_pct, sprintf("%.2f%%", f5$teen_share_pct), pos = 1, offset = 1.1, col = fig_neutral[["text"]])
+  mtext(ylab5, side = 2, line = 2.6, las = 0, cex = 13 / 16, col = fig_neutral[["text"]])
   mtext(c("Before\n(2016-17 to 2018-19)", "After\n(2022-23 to 2024-25)"), side = 1, at = 1:2, line = 1.6,
         col = fig_neutral[["text"]], cex = 14 / 16)
-  mtext(sprintf("%s teen drivers\nof %s drivers", format(f5$teen_drivers, big.mark = ","), format(f5$drivers, big.mark = ",")),
-        side = 1, at = 1:2, line = 3.7, cex = 12 / 16, col = fig_neutral[["axis_text"]])
-  mtext(xlab5, side = 1, line = 5.4, col = fig_neutral[["text"]], cex = 14 / 16)
-  mtext(paste(strwrap(title5, width = 58), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.6,
+  mtext(sprintf("%s drivers aged 16-18\nof %s drivers\naged 16-18 or 25-64", format(f5$teen_drivers, big.mark = ","),
+                format(f5$drivers, big.mark = ",")), side = 1, at = 1:2, line = 3.8, cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  mtext(xlab5, side = 1, line = 5.9, col = fig_neutral[["text"]], cex = 14 / 16)
+  mtext(paste(strwrap(title5, width = 58), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.0,
         cex = 15 / 16, col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 on school-month weekdays, Before or After period.",
+  mtext(paste(strwrap(subtitle5, width = 80), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 11 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 on school-month weekdays, Before or After period. Band: mean \u00b1 1 standard deviation of the 27 before-period monthly shares.",
                               source_note, format(nrow(m5), big.mark = ",")), width = 92), collapse = "\n"),
-        side = 1, outer = TRUE, adj = 0, line = 1.4, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+        side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
 }
-files5 <- fig_save("fig05_share_before_after", draw5, width = 6.5, height = 5.8)
+files5 <- fig_save("fig05_share_before_after", draw5, width = 6.5, height = 6.6)
 cat("Saved", paste(files5, collapse = " and "), "\n")
