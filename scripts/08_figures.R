@@ -156,3 +156,55 @@ draw7 <- function() {
 }
 files7 <- fig_save("fig07_monthly_shares", draw7, width = 6.5, height = 6)
 cat("Saved", paste(files7, collapse = " and "), "\n")
+
+# =====================================================================================
+# Figure 13 (SQ13): teen share by hour, 5-10 a.m., Before vs After
+# Rows: school-month weekdays, Before or After, drivers aged 16-18 or 25-64, crash hour 5-10
+# (hour 5 = 5:00-5:59 ... hour 10 = 10:00-10:59).
+# =====================================================================================
+m13 <- dr[school_month == TRUE & period %in% c("Before", "After") & age_group %in% c("16-18", "25-64") & hour %in% 5:10]
+f13 <- m13[, .(teen_drivers = sum(teen), drivers = .N), by = .(period = as.character(period), hour)]
+setorder(f13, hour); f13[, teen_share_pct := 100 * teen_drivers / drivers]
+fwrite(f13[order(period != "Before", hour)], "output/tables/fig13_share_by_hour_data.csv")
+cat("\nFigure 13 data (", format(nrow(m13), big.mark = ","), " rows):\n", sep = "")
+print(dcast(f13, hour ~ period, value.var = c("teen_drivers", "drivers", "teen_share_pct"))[, .(hour,
+      teen_drivers_Before, drivers_Before, share_Before = round(teen_share_pct_Before, 2),
+      teen_drivers_After, drivers_After, share_After = round(teen_share_pct_After, 2))])
+
+title13 <- "The teen share's morning peak moved from 7 a.m. (5.60% before, 3.93% after) to 8 a.m. (3.69% before, 5.33% after)"
+subtitle13 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes in each hour, school-month weekdays. Under SB 328 high schools start no earlier than 8:30 a.m."
+ylab13 <- sprintf("%s share\n(percent)", cb_label("teen"))
+xlab13 <- sprintf("%s (each point covers the whole hour, e.g. 7 a.m. = 7:00-7:59)", cb_label("hour"))
+draw13 <- function() {
+  par(oma = c(3.8, 0.4, 5.0, 0.4), mar = c(3.6, 5.2, 0.6, 1.0))
+  xr <- c(4.6, 10.4); yr <- c(0, 7)
+  fig_frame(xlim = xr, ylim = yr, yat = 0:6, xlabels = FALSE)
+  rect(5.5, yr[1], 8.5, yr[2], col = fig_neutral[["reference_band"]], border = NA)        # study window 6:00-8:59
+  abline(h = 0:6, col = fig_neutral[["gridline"]], lwd = 1)
+  text(7, 0.15, "Study window 6:00-8:59", adj = c(0.5, 0), cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  for (p in c("Before", "After")) {
+    d <- f13[period == p]; cl <- fig_col("period", p)
+    lines(d$hour, d$teen_share_pct, col = cl, lwd = 2.5)
+    points(d$hour, d$teen_share_pct, pch = 21, bg = cl, col = "white", cex = 1.4, lwd = 1.5)
+  }
+  # values at the two hours the title names
+  for (h in 7:8) for (p in c("Before", "After")) {
+    v <- f13[period == p & hour == h, teen_share_pct]
+    up <- v == max(f13[hour == h, teen_share_pct])
+    text(h, v, sprintf("%.2f%%", v), pos = if (up) 3 else 1, offset = 0.7, cex = 11 / 16, col = fig_neutral[["text"]])
+  }
+  text(7, f13[period == "Before" & hour == 7, teen_share_pct], "Before", pos = 2, offset = 0.9, font = 2, cex = 13 / 16, col = fig_neutral[["text"]])
+  text(9, f13[period == "After" & hour == 9, teen_share_pct], "After", pos = 3, offset = 0.8, font = 2, cex = 13 / 16, col = fig_neutral[["text"]])
+  mtext(sprintf("%d a.m.", 5:10), side = 1, at = 5:10, line = 0.3, cex = 12 / 16, col = fig_neutral[["axis_text"]])
+  mtext(ylab13, side = 2, line = 2.6, las = 0, cex = 13 / 16, col = fig_neutral[["text"]])
+  mtext(xlab13, side = 1, line = 1.9, cex = 11 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(title13, width = 60), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.1,
+        cex = 15 / 16, col = fig_neutral[["text"]])
+  mtext(paste(strwrap(subtitle13, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
+        cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes from 5:00 to 10:59 a.m. on school-month weekdays, Before (2016-17 to 2018-19) or After (2022-23 to 2024-25); 7,583 to 32,077 drivers per point.",
+                              source_note, format(nrow(m13), big.mark = ",")), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+}
+files13 <- fig_save("fig13_share_by_hour", draw13, width = 6.5, height = 5.6)
+cat("Saved", paste(files13, collapse = " and "), "\n")
