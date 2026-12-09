@@ -429,3 +429,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 104. Prompt: "make sure i still have both version of the heat map"
     Done: The full version had been overwritten by the legible one (the original survives only in Git history, commit 10ca1c3). Added it back to scripts/06_explore.R as a second output, so the script now saves both: output/figures/correlation_heatmap.png/.pdf (legible static version for the report and slides) and output/figures/correlation_heatmap_full.png (every value printed, all 35 names, same title and source caption; checked pixel-for-pixel identical to the version approved in entry 101). Tables unchanged.
     Files changed: scripts/06_explore.R, output/figures/correlation_heatmap_full.png (new), documentation/prompt_log.md.
+
+105. Prompt: "1. Write one takeaway sentence per figure, 8 in total. I can draft them from each figure's numbers for you to edit. They could go in a new "Takeaway" column in `interactive_plan.md` ... Since they're interpretations, you'd need to approve or rewrite each one."
+    Done: Drafted 8 takeaway sentences from the figures' own numbers (association wording only) and showed them to Katie for approval or rewriting. Nothing written to interactive_plan.md yet.
+    Files changed: documentation/prompt_log.md.
+
+106. Prompt: "approve all"
+    Done: Added a "Takeaway (Katie, approved 2026-12-09)" column to the figure table in documentation/interactive_plan.md with the 8 approved sentences (explorer row: none, the reader sets it), plus a note that they describe association, not cause.
+    Files changed: documentation/interactive_plan.md, documentation/prompt_log.md.
