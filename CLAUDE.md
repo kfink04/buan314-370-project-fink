@@ -30,8 +30,11 @@ This is a course project in exploratory data analysis. I am the analyst and deci
 - School month and school year: weekdays from September 1 to May 31, excluding December 18 to 31.
 - Before period: school years 2016-17 to 2018-19. After period: school years 2022-23 to 2024-25. The law is "on" for crash dates from July 1, 2022.
 - Teen share: among drivers aged 16 to 18 or 25 to 64 in fatal and injury crashes in a time window, the percentage aged 16 to 18. Windows: 6:00 to 8:59 a.m. (morning), 3:00 to 6:59 p.m. (afternoon), and all day.
-- Yes-or-no target: an after-period county-month's morning teen share is below that county's before-period average share for the same calendar month; only county-months whose baseline is above zero. Below = 1; ties = 0.
-- County size for predictive (b): crashes per weekday in the before period only.
+- Model rows (changed 2026-12-09): one row per county-school-year. The 19 counties with fewer than one before-period crash per school-month weekday (size group Under 1) are pooled into one unit, "Small counties (19)": 40 units x 6 school years = 240 rows (data/processed/model_county_year.rds).
+- Numeric target (model a): the unit's morning teen share for the school year.
+- Yes-or-no target (model b): an after-period county-school-year's morning teen share is below the unit's before-period share. Below = 1; ties = 0. 120 rows, 77 yes, 43 no. (Until 2026-12-09 this was defined on county-months against the same calendar month.)
+- Baseline for a before-period row leaves out the row's own school year, so a predictor never contains its own outcome.
+- County size: crashes per weekday in the before period only.
 
 ## Privacy (planned steps, each needs my approval before it runs)
 - Do not read OFFICER_ID, LATITUDE, LONGITUDE, POINT_X, POINT_Y, PRIMARY_RD, SECONDARY_RD, BEAT_NUMBER, REPORTING_DISTRICT, RACE, PARTY_SOBRIETY or PARTY_DRUG_PHYSICAL into the analysis.

@@ -532,3 +532,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 128. Prompt: "approve them"
     Done: Recorded Katie's approval of the labels for the model_variables and model_county_year variables in scripts/04_make_codebook.R; regenerated the codebook (142 rows = 142 columns); validation 129/129.
     Files changed: scripts/04_make_codebook.R, documentation/codebook.md, documentation/codebook_rules.csv, documentation/prompt_log.md.
+
+129. Prompt: "is everything update throughout with my latest changes"
+    Done: Searched the documentation for anything still describing the county-month models. Fixed: CLAUDE.md definitions (model rows, both targets, leave-one-year-out baseline); model_plan.md (old row counts, weighting, unseen-county test and month marked superseded); interactive_plan.md (export script renumbered to 12, since 09-11 are now model scripts); README.md folder layout (all scripts 00-11 and the documentation files). Left as they are and reported: proposal.md section 3 and scorecard (Milestone 1 record, already noted), Milestone_1_Proposal.docx, cleaning-plan rows 16-19 and the exploration tables (they describe the descriptive work, which still uses county-months), and the model figures not yet in interactive_plan.md (waiting for Katie).
+    Files changed: CLAUDE.md, README.md, documentation/model_plan.md, documentation/interactive_plan.md, documentation/prompt_log.md.

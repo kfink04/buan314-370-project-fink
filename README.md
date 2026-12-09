@@ -11,18 +11,40 @@ Milestone_1_Proposal.docx  proposal (Word version)
 data/
   downloads/               TIMS downloads go here (not on GitHub)
   raw/                     the 58 county files merged by Claude (not on GitHub; never edited)
+  processed/               cleaned tables made by the scripts (not on GitHub)
 documentation/
-  proposal.md              proposal from Parts 1 and 2
+  proposal.md              proposal from Parts 1 and 2 (statements (a) and (b) revised 2026-12-09)
   data_provenance.md       sources, checksums, rows and columns of the raw files (written by 01_get_raw_data.R)
   provenance_fields.md     version, license, coverage and limits, with publisher sources (edited by hand)
+  data_audit.md            profile of every raw column (02)
+  cleaning_plan.md         every cleaning step with Katie's decision
   wrangling_log.md         every step that changes rows or columns
-  codebook.md              variable definitions
+  codebook.md              variable definitions (04); codebook_rules.csv is its machine-readable copy
+  eda_plan.md              sub-questions, expectations and findings
+  figure_style.md          project figure style and palette
+  interactive_plan.md      HTML report plan: every figure, interactions, explorer, takeaways
+  model_plan.md            predictors, expected directions and modelling decisions
   prompt_log.md            every prompt and what was done
 scripts/
   00_merge_tims_county.R   R version of Claude's merge, to rebuild the county files
   00_check_raw_data.R      checks the county files against the expected totals
   01_get_raw_data.R        gets the data dictionary and writes data_provenance.md
-scratch/                   quick trials
+  02_audit_raw_data.R      read-only audit of the raw files
+  03_clean_data.R          cleaning steps 1-22 -> data/processed/drivers.rds, county_month.rds, county.rds
+  04_make_codebook.R       writes documentation/codebook.md
+  05_validate.R            checks the processed data against the codebook and the wrangling log
+  06_explore.R             exploration tables, correlation matrix and heat map, predictor candidates
+  07_figure_style_sample.R palette files and the style sample figure
+  08_figures.R             report figures 5, 7, 9, 11, 13, 15 and 16
+  09_model_variables.R     model steps 23-31 -> model_variables.rds, model_county_year.rds
+  10_model_regression.R    model (a), pooled ordinary least squares on 240 county-school-years
+  11_model_panel.R         model (a), the same rows with fixed effects for the 40 units
+  figure_style.R           shared figure style (sourced by the figure scripts)
+output/
+  figures/                 figures (PDF and PNG)
+  tables/                  tables (CSV files are not on GitHub)
+  style/                   palette for the HTML report
+scratch/                   quick trials (not on GitHub)
 ```
 
 ## Raw data: not in this repository

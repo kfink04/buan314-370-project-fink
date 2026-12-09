@@ -36,13 +36,13 @@ The expected directions below still apply to the predictors that remain.
 
 **Statement.** As of July 1, 2022, using only before-period data, what would the morning teen share have been in each county-month of the after period without SB 328?
 
-**Rows.** Trained on before-period county-months and predicted for after-period county-months: 2,605 county-months in all, weighted by morning drivers.
+**Rows.** *Superseded 2026-12-09 by the revision above:* originally, the model was trained on before-period county-months and predicted after-period county-months, 2,605 county-months weighted by morning drivers. It now uses all 240 county-school-years, unweighted, with no split (CLAUDE.md).
 
 | Predictor | Type | Expected direction and why | Evidence (rows) |
 |---|---|---|---|
 | `baseline_share` (training rows: `baseline_share_loyo`) | numeric | **Positive.** Counties where teens made up more of the morning crashes in that calendar month before the law should keep a higher share afterwards, because a county's mix of teen and adult commuters changes slowly. | r = 0.03 with the leave-one-year-out baseline (1,263 before-period rows); r = 0.05 with the full baseline (1,259 after-period rows) |
 | County size group (under 1 / 1–10 / over 10 before-period crashes per weekday) | categorical | **Small counties higher.** Rural counties have fewer adult commuters and more teens driving themselves to school, so teens make up a larger share of their morning crashes. | Means 7.40% under 1 vs 4.08% over 10; η² = 0.011 (2,605) |
-| Month (Sep–May) | categorical | **Little effect expected.** Teen driving to school is similar across the school year. Any difference would come from holiday or exam weeks changing who drives, for example a higher share in December. | Means 5.19% (Jan) to 7.19% (Dec); η² = 0.002 (2,605) |
+| Month (Sep–May), *dropped 2026-12-09: rows are whole school years* | categorical | **Little effect expected.** Teen driving to school is similar across the school year. Any difference would come from holiday or exam weeks changing who drives, for example a higher share in December. | Means 5.19% (Jan) to 7.19% (Dec); η² = 0.002 (2,605) |
 | `bp_share_afternoon` | numeric | **Weakly positive.** A county where teens are a large share of afternoon crashes probably has many teen drivers overall. That carries over to the morning only partly, because afternoon trips aren't tied to school start times. | r = 0.09 (2,605) |
 
 **Left out:**
@@ -74,18 +74,18 @@ Model (a) therefore uses `baseline_share`, county size group, month and `bp_shar
 
 **Statement.** On December 7, 2026, will a county's morning teen share in an after-period school month fall below its before-period average for that calendar month?
 
-**Rows.** 1,055 after-period county-months (681 yes, 374 no) in 55 counties. The model is tested on counties it was not trained on.
+**Rows.** *Superseded 2026-12-09 by the revision above:* originally 1,055 after-period county-months (681 yes, 374 no) in 55 counties, tested on unseen counties. It now uses 120 after-period county-school-years (77 yes, 43 no), all rows, no split.
 
 | Predictor | Type | Expected direction and why | Evidence (rows) |
 |---|---|---|---|
 | `baseline_share` | numeric | **Positive.** A county with a high baseline has more room to fall, and an unusually high before-period average tends to be followed by lower months (regression to the mean). Part of this link is built in, because the label is defined against this baseline. | Mean 9.68 if yes vs 5.29 if no; r = 0.22 (1,055) |
 | County size group | categorical | **Small counties more often "yes".** With only a few morning drivers, a small county's monthly share is often 0% (no teen at all), and any month at 0% counts as below a positive baseline. | 87.4% yes under 1 vs 56.4% over 10 (1,055; smallest group 95) |
-| Month | categorical | **Little effect expected.** Nothing in the law treats months differently. Any gap would reflect which months had unusual before-period baselines. | 58.5% yes (Dec) to 70.4% (Apr) (1,055; smallest month 106) |
+| Month, *dropped 2026-12-09* | categorical | **Little effect expected.** Nothing in the law treats months differently. Any gap would reflect which months had unusual before-period baselines. | 58.5% yes (Dec) to 70.4% (Apr) (1,055; smallest month 106) |
 | `bp_party_count` | numeric | **Negative.** Counties whose crashes involve more parties have more multi-vehicle commuter crashes on busy roads. Their shares rest on more drivers and swing less, so they fall below baseline less often. | Mean 2.17 if yes vs 2.26 if no; r = −0.22 (1,055) |
 | `bp_share_afternoon` | numeric | **Weakly positive.** Counties with many teen drivers have more teen crashes that a later start time could move out of the morning window. | Mean 6.79 if yes vs 6.30 if no; r = 0.11 (1,055) |
 
 **Left out:**
-- `county`: the model is tested on counties it hasn't seen.
+- `county`: one indicator per county would leave too few rows per indicator. The original reason, testing on unseen counties, no longer applies.
 - `school_year`: future years won't match its levels.
 - Same-month variables such as `n_parties` and `n_teen_morning`: they would leak the outcome month.
 

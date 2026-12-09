@@ -18,7 +18,7 @@ Written 2026-12-09. Plan only: nothing here is built yet.
 - Small counties are grouped, and any cell with fewer than 5 teen drivers shows "<5".
 - There are no single county-month tables.
 
-A new numbered script (proposed: `scripts/09_export_html_data.R`) will write each table below as a small JSON file. The table names below are the ones that script would write; most already exist as `output/tables/figNN_*_data.csv`.
+A new numbered script (proposed: `scripts/12_export_html_data.R`; 09-11 are now the model scripts) will write each table below as a small JSON file. The table names below are the ones that script would write; most already exist as `output/tables/figNN_*_data.csv`.
 
 The limit is about 5,000 data points per view. Every view here needs far fewer, so no view needs a sample, and nothing is lost to the limit.
 
