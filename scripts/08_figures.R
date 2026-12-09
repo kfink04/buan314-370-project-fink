@@ -171,13 +171,28 @@ print(dcast(f13, hour ~ period, value.var = c("teen_drivers", "drivers", "teen_s
       teen_drivers_Before, drivers_Before, share_Before = round(teen_share_pct_Before, 2),
       teen_drivers_After, drivers_After, share_After = round(teen_share_pct_After, 2))])
 
+# School-month weekdays in each period, for teen drivers per school day (bottom panel)
+days13 <- data.table(d = seq(as.IDate("2016-07-01"), as.IDate("2025-06-30"), by = 1))
+days13 <- days13[wday(d) %in% 2:6 & month(d) %in% c(9:12, 1:5) & !(month(d) == 12L & mday(d) >= 18L)]
+days13[, sy := fifelse(month(d) >= 7L, year(d), year(d) - 1L)]
+n_days13 <- c(Before = days13[sy %in% 2016:2018, .N], After = days13[sy %in% 2022:2024, .N])
+f13[, school_days := n_days13[period]][, teen_per_day := teen_drivers / school_days]
+fwrite(f13[order(period != "Before", hour)], "output/tables/fig13_share_by_hour_data.csv")
+cat("Teen drivers per school-month weekday (", n_days13[["Before"]], " Before days, ", n_days13[["After"]], " After days):\n", sep = "")
+print(dcast(f13, hour ~ period, value.var = "teen_per_day")[, .(hour, Before = round(Before, 2), After = round(After, 2))])
+
 title13 <- "The teen share's morning peak moved from 7 a.m. (5.60% before, 3.93% after) to 8 a.m. (3.69% before, 5.33% after)"
 subtitle13 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes in each hour, school-month weekdays. Under SB 328 high schools start no earlier than 8:30 a.m."
-ylab13 <- sprintf("%s share\n(percent)", cb_label("teen"))
+ylab13 <- "Teen share of drivers\n(percent)"
+ylab13b <- "Teen drivers (16-18)\nper school day"
 xlab13 <- sprintf("%s (each point covers the whole hour, e.g. 7 a.m. = 7:00-7:59)", cb_label("hour"))
 draw13 <- function() {
-  par(oma = c(3.8, 0.4, 5.0, 0.4), mar = c(3.6, 5.2, 0.6, 1.0))
-  xr <- c(4.6, 10.4); yr <- c(0, 7)
+  par(oma = c(4.4, 0.4, 5.0, 0.4))
+  layout(matrix(1:2, ncol = 1), heights = c(3, 2.6))
+  xr <- c(4.6, 10.4)
+  # --- top panel: share ---
+  par(mar = c(0.8, 5.2, 0.6, 1.0))
+  yr <- c(0, 7)
   fig_frame(xlim = xr, ylim = yr, yat = 0:6, xlabels = FALSE)
   rect(5.5, yr[1], 8.5, yr[2], col = fig_neutral[["reference_band"]], border = NA)        # study window 6:00-8:59
   abline(h = 0:6, col = fig_neutral[["gridline"]], lwd = 1)
@@ -187,7 +202,6 @@ draw13 <- function() {
     lines(d$hour, d$teen_share_pct, col = cl, lwd = 2.5)
     points(d$hour, d$teen_share_pct, pch = 21, bg = cl, col = "white", cex = 1.4, lwd = 1.5)
   }
-  # values at the two hours the title names
   for (h in 7:8) for (p in c("Before", "After")) {
     v <- f13[period == p & hour == h, teen_share_pct]
     up <- v == max(f13[hour == h, teen_share_pct])
@@ -195,16 +209,34 @@ draw13 <- function() {
   }
   text(7, f13[period == "Before" & hour == 7, teen_share_pct], "Before", pos = 2, offset = 0.9, font = 2, cex = 13 / 16, col = fig_neutral[["text"]])
   text(9, f13[period == "After" & hour == 9, teen_share_pct], "After", pos = 3, offset = 0.8, font = 2, cex = 13 / 16, col = fig_neutral[["text"]])
-  mtext(sprintf("%d a.m.", 5:10), side = 1, at = 5:10, line = 0.3, cex = 12 / 16, col = fig_neutral[["axis_text"]])
   mtext(ylab13, side = 2, line = 2.6, las = 0, cex = 13 / 16, col = fig_neutral[["text"]])
+  # --- bottom panel: teen drivers per school day ---
+  par(mar = c(3.6, 5.2, 1.6, 1.0))
+  yr2 <- c(0, 4.3)
+  fig_frame(xlim = xr, ylim = yr2, yat = 0:4, xlabels = FALSE)
+  rect(5.5, yr2[1], 8.5, yr2[2], col = fig_neutral[["reference_band"]], border = NA)
+  abline(h = 0:4, col = fig_neutral[["gridline"]], lwd = 1)
+  for (p in c("Before", "After")) {
+    d <- f13[period == p]; cl <- fig_col("period", p)
+    lines(d$hour, d$teen_per_day, col = cl, lwd = 2.5)
+    points(d$hour, d$teen_per_day, pch = 21, bg = cl, col = "white", cex = 1.4, lwd = 1.5)
+  }
+  for (h in 7:8) for (p in c("Before", "After")) {
+    v <- f13[period == p & hour == h, teen_per_day]
+    up <- v == max(f13[hour == h, teen_per_day])
+    text(h, v, sprintf("%.2f", v), pos = if (up) 3 else 1, offset = 0.6, cex = 10 / 16, col = fig_neutral[["text"]])
+  }
+  mtext(ylab13b, side = 2, line = 2.6, las = 0, cex = 12 / 16, col = fig_neutral[["text"]])
+  mtext(sprintf("%d a.m.", 5:10), side = 1, at = 5:10, line = 0.3, cex = 12 / 16, col = fig_neutral[["axis_text"]])
   mtext(xlab13, side = 1, line = 1.9, cex = 11 / 16, col = fig_neutral[["text"]])
+  # --- title, subtitle, caption ---
   mtext(paste(strwrap(title13, width = 60), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 2.1,
         cex = 15 / 16, col = fig_neutral[["text"]])
   mtext(paste(strwrap(subtitle13, width = 92), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.1,
         cex = 10 / 16, col = fig_neutral[["axis_text"]])
-  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes from 5:00 to 10:59 a.m. on school-month weekdays, Before (2016-17 to 2018-19) or After (2022-23 to 2024-25); 7,583 to 32,077 drivers per point.",
-                              source_note, format(nrow(m13), big.mark = ",")), width = 95), collapse = "\n"),
-        side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
+  mtext(paste(strwrap(sprintf("%s Rows: %s drivers aged 16-18 or 25-64 in crashes from 5:00 to 10:59 a.m. on school-month weekdays, Before (2016-17 to 2018-19, %d school days) or After (2022-23 to 2024-25, %d school days); 7,583 to 32,077 drivers per point in the top panel. Both peaks (7 a.m. before, 8 a.m. after) fall inside the 6:00-8:59 study window.",
+                              source_note, format(nrow(m13), big.mark = ","), n_days13[["Before"]], n_days13[["After"]]), width = 95), collapse = "\n"),
+        side = 1, outer = TRUE, adj = 0, line = 0.4, padj = 1, cex = 10 / 16, col = fig_neutral[["axis_text"]])
 }
-files13 <- fig_save("fig13_share_by_hour", draw13, width = 6.5, height = 5.6)
+files13 <- fig_save("fig13_share_by_hour", draw13, width = 6.5, height = 8)
 cat("Saved", paste(files13, collapse = " and "), "\n")
