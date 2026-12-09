@@ -615,3 +615,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 151. Prompt: "figure 15 it is really hard to see the dots because they are so faint please fix that"
     Done: Darkened the dots in Figure 15 (scripts/08_figures.R): county dots fill 35% -> 70% opacity, fainter small-county dots 12% -> 30% (outline 45% -> 75%), the same in the size key; small counties stay lighter than the others, as Katie chose. Interactive version (scripts/14_interactive_figures.R) dots 45% -> 75%. Both re-run; showed old and new side by side.
     Files changed: scripts/08_figures.R, scripts/14_interactive_figures.R, output/figures/fig15_county_scatter.png/.pdf, output/interactive/fig15_interactive.html, documentation/prompt_log.md.
+
+152. Prompt: "commit this"
+    Done: Committed the interactive script, the four interactive pages and the darker Figure 15 (e8b1932). Then committed Katie's own RStudio re-run: scripts/03_clean_data.R appended a new run block to the wrangling log (2026-12-09 15:16 PST, R 4.6.1), and every step's rows before and after match the previous run (22 steps); scripts/06_explore.R redrew correlation_heatmap_full.png on her Mac.
+    Files changed: documentation/wrangling_log.md, output/figures/correlation_heatmap_full.png, documentation/prompt_log.md.
