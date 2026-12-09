@@ -12,3 +12,6 @@ data/**
 # Mac and Office clutter
 .DS_Store
 ~$*
+
+# Quick trials (CLAUDE.md): never committed
+scratch/
