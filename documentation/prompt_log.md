@@ -437,3 +437,28 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 106. Prompt: "approve all"
     Done: Added a "Takeaway (Katie, approved 2026-12-09)" column to the figure table in documentation/interactive_plan.md with the 8 approved sentences (explorer row: none, the reader sets it), plus a note that they describe association, not cause.
     Files changed: documentation/interactive_plan.md, documentation/prompt_log.md.
+
+107. Prompt: "tell me what these blanks are for my project: My predictive problem statement is: [PASTE]. The prediction is made at this moment: [WHEN]. My numeric target is [VARIABLE]. My yes-or-no target is [VARIABLE], with [CATEGORY] counted as yes. The correlation matrix is in output/tables."
+    Done: Filled the blanks from documentation/proposal.md and the codebook: two predictive statements, (a) regression at July 1, 2022 with teen_share_morning, and (b) classification at December 7, 2026 with below_baseline (1 = after-period month below the county's before-period baseline for the same calendar month; 681 yes, 374 no).
+
+108. Prompt: "Context: My predictive problem statement is: listed above ... Ask: For each target, propose up to six candidate predictors from the processed data, with the correlation or the difference in group averages that supports each. Flag any candidate that would not be known at the moment of prediction, any that is another version of the target, and any two candidates correlated with each other above 0.8. Constraints: Fit nothing yet. Include categorical candidates as well as numeric ones. The choice of predictors is mine. Verify: Show the evidence for each candidate as a number, with the count of rows behind it."
+    Done: Computed read-only from data/processed/county_month.rds and county.rds: correlations with teen_share_morning (2,605 rows; also after-period rows only) and yes/no group averages for below_baseline (1,055 rows), eta-squared for month and county, and candidate-candidate correlations. Key flag: baseline_share's r = 0.43 falls to 0.06 on after-period rows, because in before-period rows the baseline averages in the target month itself. Nothing fitted, nothing saved.
+    Files changed: documentation/prompt_log.md.
+
+109. Prompt: "which predictors would make the most sense for each model"
+    Done: Recommended (Katie's choice): (a) month + county size + a leave-one-out baseline share (rebuilt without the month being predicted; needs an approved cleaning step), weighted by morning drivers, with county itself as the alternative to county size and baseline (not both, since county size is fixed within a county); (b) the proposal's county size + baseline share + month, with no county and no same-month counts. Nothing fitted or changed.
+    Files changed: documentation/prompt_log.md.
+
+107. Prompt: "tell me what these blanks are for my project: My predictive problem statement is: [PASTE]. The prediction is made at this moment: [WHEN]. My numeric target is [VARIABLE]. My yes-or-no target is [VARIABLE], with [CATEGORY] counted as yes. ..."
+    Done: Filled the blanks from documentation/proposal.md and the codebook: two statements, (a) regression as of July 1, 2022 (teen_share_morning) and (b) classification on December 7, 2026 (below_baseline, 1 = below the county's before-period baseline for that calendar month; 681 yes, 374 no).
+
+108. Prompt: "Context: My predictive problem statement is: listed above. ... Ask: For each target, propose up to 10 candidate predictors from the processed data, with the correlation or the difference in group averages that supports each. Flag any candidate that would not be known at the moment of prediction, any that is another version of the target, and any two candidates correlated with each other above 0.8. Constraints: Fit nothing yet. Include categorical candidates as well as numeric ones. The choice of predictors is mine. Verify: Show the evidence for each candidate as a number, with the count of rows behind it."
+    Done: Added a read-only "Predictor candidates" section to scripts/06_explore.R (fits nothing): 10 candidates per target with Pearson r, eta-squared and group-mean spread, or yes-vs-no means, each with its rows; flags for not known at the moment, version of the target, and pairs above 0.8. Added before-period county averages (afternoon share, all-day share, parties per crash) as known-at-the-moment versions of same-month variables. Tables: output/tables/predictor_candidates_*.csv. Validation 107/107. No data changed.
+    Files changed: scripts/06_explore.R, output/tables/predictor_candidates_numeric_target.csv, predictor_candidates_yes_no_target.csv, predictor_candidates_pairs_above_0.8.csv (tables not committed: *.csv ignored), documentation/prompt_log.md.
+
+109. Prompt: "1. Choose the predictors for each model. 2. For every predictor, write one sentence saying why you expect it to matter and in which direction. Do this before fitting anything."
+    Done: Proposed predictors for each model with an expected direction and reason (drafts for Katie to approve), and flagged that baseline_share includes the row's own month in before-period training rows.
+
+110. Prompt: "approve"
+    Done: Wrote documentation/model_plan.md with Katie's chosen predictors, expected directions, the evidence and rows behind each, what was left out and why, the open decision on a leave-one-year-out baseline (not approved yet), and the three new variables that must be added by a numbered script before fitting. Nothing fitted.
+    Files changed: documentation/model_plan.md, documentation/prompt_log.md.

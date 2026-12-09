@@ -368,3 +368,83 @@ cmp[, `Changed by more than 0.05` := fifelse(abs(`Change, numeric`) > 0.05 | (!i
 save(cmp, "correlation_vs_prompt_2_3.csv")
 gone <- ap[is.na(new), .(`2.3 variable` = old)]
 save(gone, "correlation_vs_prompt_2_3_not_comparable.csv")
+
+# =====================================================================================
+# Predictor candidates for the two predictive statements (Katie 2026-12-09). Read-only:
+# fits nothing. Evidence = Pearson r (numeric), eta-squared and spread of group means
+# (categorical), or yes-vs-no group means (for the yes-or-no target); each with its rows.
+# Known at the moment = built from before-period data or the calendar only.
+# =====================================================================================
+P <- copy(X)
+# Before-period county averages (known on July 1, 2022): same idea as baseline_share, by county only
+bp <- P[period == "Before", .(bp_share_afternoon = mean(teen_share_afternoon, na.rm = TRUE),
+                              bp_share_all_day   = mean(teen_share_all_day, na.rm = TRUE),
+                              bp_party_count     = mean(n_parties, na.rm = TRUE),
+                              bp_at_fault        = mean(at_fault, na.rm = TRUE)), by = county]
+P <- merge(P, bp, by = "county", all.x = TRUE)
+P[, month_f := factor(month.abb[month], levels = month.abb[c(9:12, 1:5)])]
+P[, size_group := cut(county_size, c(-Inf, 1, 10, Inf), labels = c("Under 1 crash/weekday", "1-10", "Over 10"))]
+rnum <- function(y, x) { ok <- !is.na(x) & !is.na(y); list(n = sum(ok), r = round(cor(x[ok], y[ok]), 2)) }
+eta  <- function(y, g) { ok <- !is.na(y) & !is.na(g); y <- y[ok]; g <- droplevels(as.factor(g[ok]))
+  m <- tapply(y, g, mean); nn <- tapply(y, g, length)
+  list(n = length(y), eta2 = round(sum(nn * (m - mean(y))^2) / sum((y - mean(y))^2), 3),
+       lo = names(m)[which.min(m)], lo_v = round(min(m), 2), hi = names(m)[which.max(m)], hi_v = round(max(m), 2),
+       groups = length(m), min_n = min(nn)) }
+
+# ---- (a) numeric target: teen_share_morning (2,605 county-months) ----
+A <- P[!is.na(teen_share_morning)]
+na_ <- function(v, type, known, version, note) {
+  if (type == "numeric") { e <- rnum(A$teen_share_morning, A[[v]]); data.table(candidate = v, type = type, evidence = sprintf("r = %.2f", e$r), rows = e$n,
+      known_at_July_1_2022 = known, version_of_target = version, note = note) }
+  else { e <- eta(A$teen_share_morning, A[[v]]); data.table(candidate = v, type = sprintf("categorical (%d groups)", e$groups),
+      evidence = sprintf("eta2 = %.3f; group means %.2f%% (%s) to %.2f%% (%s); smallest group %d rows", e$eta2, e$lo_v, e$lo, e$hi_v, e$hi, e$min_n),
+      rows = e$n, known_at_July_1_2022 = known, version_of_target = version, note = note) } }
+cand_a <- rbindlist(list(
+  na_("baseline_share", "numeric", "yes", "no", "Before-period average for the county and calendar month"),
+  na_("county", "cat", "yes", "no", "58 counties"),
+  na_("month_f", "cat", "yes", "no", "Calendar month (school months Sep-May)"),
+  na_("size_group", "cat", "yes", "no", "county_size cut at 1 and 10 before-period crashes per weekday"),
+  na_("county_size", "numeric", "yes", "no", "Before-period crashes per school-month weekday"),
+  na_("bp_share_afternoon", "numeric", "yes", "no", "County's before-period average afternoon teen share"),
+  na_("bp_share_all_day", "numeric", "yes", "partly", "County's before-period average all-day teen share; includes the morning drivers behind the baseline"),
+  na_("period_after", "numeric", "yes", "no", "The law itself (After = 1). In a model trained on before-period rows it is constant 0, so it cannot be a predictor there; it is the lever being estimated"),
+  na_("teen_share_all_day", "numeric", "NO (same month)", "YES", "Same month's all-day share contains the morning teen drivers"),
+  na_("teen_share_afternoon", "numeric", "NO (same month)", "no", "Same month's afternoon share")))
+save(cand_a, "predictor_candidates_numeric_target.csv")
+
+# ---- (b) yes-or-no target: below_baseline (1,055 after-period county-months; 1 = below) ----
+B <- P[!is.na(below_baseline)]
+nb_ <- function(v, type, known, version, note) {
+  if (type == "numeric") { ok <- !is.na(B[[v]]); y <- B$below_baseline[ok]; x <- B[[v]][ok]
+    data.table(candidate = v, type = type,
+      evidence = sprintf("mean %.2f if yes vs %.2f if no (r = %.2f)", mean(x[y == 1]), mean(x[y == 0]), cor(x, y)),
+      rows = sprintf("%d (%d yes, %d no)", length(y), sum(y == 1), sum(y == 0)),
+      known_at_Dec_7_2026_without_the_outcome_month = known, version_of_target = version, note = note) }
+  else { e <- eta(100 * B$below_baseline, B[[v]])
+    data.table(candidate = v, type = sprintf("categorical (%d groups)", e$groups),
+      evidence = sprintf("%% yes from %.1f%% (%s) to %.1f%% (%s); smallest group %d rows", e$lo_v, e$lo, e$hi_v, e$hi, e$min_n),
+      rows = sprintf("%d (%d yes, %d no)", e$n, sum(B$below_baseline == 1), sum(B$below_baseline == 0)),
+      known_at_Dec_7_2026_without_the_outcome_month = known, version_of_target = version, note = note) } }
+cand_b <- rbindlist(list(
+  nb_("baseline_share", "numeric", "yes", "partly", "The label is defined against this baseline, so part of the link is built in"),
+  nb_("county_size", "numeric", "yes", "no", "Before-period crashes per school-month weekday (CLAUDE.md: county size for (b))"),
+  nb_("size_group", "cat", "yes", "no", "county_size cut at 1 and 10 crashes per weekday"),
+  nb_("month_f", "cat", "yes", "no", "Calendar month"),
+  nb_("school_year", "cat", "yes", "no", "2022-23, 2023-24, 2024-25"),
+  nb_("bp_share_afternoon", "numeric", "yes", "no", "County's before-period average afternoon teen share"),
+  nb_("bp_party_count", "numeric", "yes", "no", "County's before-period average parties per crash"),
+  nb_("county", "cat", "yes", "no", "The model is tested on counties it has not seen, so county cannot be used for new counties"),
+  nb_("n_parties", "numeric", "NO (same month)", "no", "Same month's average parties per crash (the proposal's PARTY_COUNT)"),
+  nb_("n_teen_morning", "numeric", "NO (same month)", "YES", "Same month's morning teen drivers: the numerator of the share the label is built from")))
+save(cand_b, "predictor_candidates_yes_no_target.csv")
+
+# ---- pairs of candidates correlated above 0.8 ----
+numc <- unique(c("baseline_share", "county_size", "bp_share_afternoon", "bp_share_all_day", "period_after", "teen_share_all_day",
+                 "teen_share_afternoon", "bp_party_count", "n_parties", "n_teen_morning"))
+Rc <- cor(as.matrix(P[, ..numc]), use = "pairwise.complete.obs"); Nc <- crossprod(!is.na(as.matrix(P[, ..numc])))
+ut <- which(upper.tri(Rc) & abs(Rc) > 0.8, arr.ind = TRUE)
+hi_pairs <- data.table(a = numc[ut[, 1]], b = numc[ut[, 2]], r = round(Rc[ut], 2), rows = Nc[ut])
+cat("\nCandidate pairs with |r| > 0.8:\n"); print(hi_pairs)
+cat("Largest |r| among candidates:", round(max(abs(Rc[upper.tri(Rc)]), na.rm = TRUE), 2), "\n")
+print(round(Rc, 2))
+save(hi_pairs, "predictor_candidates_pairs_above_0.8.csv")
