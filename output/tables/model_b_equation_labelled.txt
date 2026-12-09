@@ -1,0 +1,21 @@
+Predicted probability that Below baseline (yes/no target) = 1 =
+  0.6905
+  + 0.0986 x Baseline share, own year left out
+  - 0.1994 x [County size group = 1-10]
+  + 0.1210 x [County size group = Over 10]
+  - 0.1586 x Before-period parties per crash
+  - 0.0273 x Before-period afternoon teen share
+
+[County size group = ...] is 1 for a row in that group and 0 otherwise; reference group: Under 1 (the 19 smallest counties, pooled).
+
+Model (b): one sentence per slope, in percentage points of probability (association, not cause).
+- Baseline share, own year left out: each 1 percentage point higher goes with a predicted probability of falling below baseline 9.9 percentage points higher (slope 0.0986), holding the other predictors fixed.
+- County size group 1-10: a county-school-year in this group has a predicted probability of falling below baseline 19.9 percentage points lower than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.
+- County size group Over 10: a county-school-year in this group has a predicted probability of falling below baseline 12.1 percentage points higher than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.
+- Before-period parties per crash: each 1 party per crash higher goes with a predicted probability of falling below baseline 15.9 percentage points lower (slope -0.1586), holding the other predictors fixed.
+- Before-period afternoon teen share: each 1 percentage point higher goes with a predicted probability of falling below baseline 2.7 percentage points lower (slope -0.0273), holding the other predictors fixed.
+Note: Before-period parties per crash ranges only from 1.70 to 2.46 in these rows, so a 1-party difference is larger than any seen in the data; a 0.1 difference goes with 1.6 percentage points.
+
+Fit: R-squared 0.186; 120 rows used (77 yes, 43 no).
+At a cutoff of 0.5: actual yes predicted yes 67, actual yes predicted no 10, actual no predicted yes 26, actual no predicted no 17. Share correct 70.0%; always guessing the more common category (yes (1)) 64.2%.
+Known limits: 0 rows left out for missing values. Predicted probabilities from 0.246 to 1.015; 0 below 0 and 9 above 1 (7.5% of rows), not trimmed or capped.

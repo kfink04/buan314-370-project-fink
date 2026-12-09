@@ -69,6 +69,31 @@ eq <- c("Predicted teen_share_morning (percent) =",
 writeLines(eq, "output/tables/model_a_equation.txt")
 cat("\n"); cat(eq, sep = "\n")
 
+
+# ---- Codebook labels, labelled equation and one sentence per slope (Katie, 2026-12-09) ----------
+cb <- readLines("documentation/codebook.md", warn = FALSE)
+st <- grep("^## model_county_year", cb); en <- c(grep("^## ", cb), length(cb) + 1); en <- min(en[en > st]) - 1
+rowsx <- grep("^\\| [0-9]+ \\|", cb[st:en], value = TRUE)
+lab <- setNames(trimws(vapply(strsplit(rowsx, "|", fixed = TRUE), `[`, "", 4)), trimws(vapply(strsplit(rowsx, "|", fixed = TRUE), `[`, "", 3)))
+unit_of <- c(baseline_share_year = "percentage point", bp_share_afternoon = "percentage point", bp_party_count = "party per crash")
+term_lab <- function(nm) {
+  if (startsWith(nm, "size_group")) return(sprintf("[%s = %s]", lab[["size_group"]], sub("size_group", "", nm)))
+  lab[[nm]] }
+eq_lab <- c(sprintf("Predicted %s (percent) =", lab[["teen_share_morning"]]), sprintf("  %.4f", b[["(Intercept)"]]),
+            vapply(names(b)[-1], function(nm) sprintf("  %s %.4f x %s", if (b[[nm]] < 0) "-" else "+", abs(b[[nm]]), term_lab(nm)), ""),
+            "", sprintf("[%s = ...] is 1 for a row in that group and 0 otherwise; reference group: Under 1 (the 19 smallest counties, pooled).", lab[["size_group"]]))
+slope <- function(nm) {
+  v <- b[[nm]]; dir <- if (v < 0) "lower" else "higher"
+  if (startsWith(nm, "size_group"))
+    return(sprintf("- %s %s: a county-school-year in this group has a predicted %s %.2f percentage points %s than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.",
+                   lab[["size_group"]], sub("size_group", "", nm), tolower(lab[["teen_share_morning"]]), abs(v), dir))
+  sprintf("- %s: each 1 %s higher goes with a predicted %s %.2f percentage points %s, holding the other predictors fixed.",
+          lab[[nm]], unit_of[[nm]], tolower(lab[["teen_share_morning"]]), abs(v), dir)
+}
+slopes <- c("Model (a): one sentence per slope (association, not cause).", vapply(names(b)[-1], slope, ""))
+writeLines(c(eq_lab, "", slopes), "output/tables/model_a_equation_labelled.txt")
+cat("\n"); cat(eq_lab, sep = "\n"); cat("\n"); cat(slopes, sep = "\n")
+
 # ---- Figures -------------------------------------------------------------------------------
 lab_y <- "Morning teen share (percent)"
 cap <- sprintf("%s Rows: %s county-school-years (39 counties and the 19 smallest pooled, 6 school years; %s Before, %s After); %s left out for a missing value. Ordinary least squares, all rows, no split. R-squared %.3f; RMSE %.2f percentage points.",
@@ -113,3 +138,9 @@ fig_save("model_a_pred_vs_actual", draw_pa, width = 6.5, height = 7.2)
 fig_save("model_a_residuals", draw_res, width = 6.5, height = 5.6)
 saveRDS(list(fit = fit, data = d, used = cc), "output/check/model_a_fit.rds")   # for checks; not published (ignored by Git)
 cat("\nSaved tables and figures.\n")
+
+# Fit and known limits, added to the labelled equation file (committed; the CSV tables are not)
+cat(c("", sprintf("Fit: R-squared %.3f; root mean squared error %.2f percentage points; %d rows used.", r2, rmse, nobs(fit)),
+      sprintf("Known limits: %d rows left out for missing values (%d with no morning teen share, %d with no baseline). Predictions can fall outside 0-100%%: %d below 0, %d above 100.",
+              nrow(d) - nobs(fit), sum(is.na(d$teen_share_morning)), only$predictor_only, sum(pred < 0), sum(pred > 100))),
+    file = "output/tables/model_a_equation_labelled.txt", sep = "\n", append = TRUE)

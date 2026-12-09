@@ -558,3 +558,38 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 135. Prompt: "what do the results of each of the models say"
     Done: Interpreted the three fitted models in plain words (association, not cause), at Katie's request. Read-only check: in the pooled model (a), the mean prediction error is +0.431 points for the 120 before-period rows and -0.431 for the 120 after-period rows. Noted that model (a) was fitted on all rows, so it is not the "before-only, no-law" prediction described in statement (a). Nothing saved.
     Files changed: documentation/prompt_log.md.
+
+136. Prompt: "so do car crashes change before and after the law"
+    Done: Summarised the descriptive results (morning crashes per weekday fell about 26-27% for teens and adults; teen share 4.22% -> 4.13%; teen crashes shifted from 7 to 8 a.m.; severity and county notes), association not cause.
+
+137. Prompt: "Both models a and b are fitted. Three cases my decision-maker would ask about ... what should case 1,2,3 be"
+    Done: Proposed three cases by size group (large urban, mid-size, small rural) using each group's median predictor values, with an alternative high-baseline case.
+
+138. Prompt: "Context: Both models are fitted. Three cases my decision-maker would ask about, each with a value for every predictor: large urban county, mid-size county, small rural county. Ask: Give the prediction from each model for each case in one table ... Save the table in output/tables. Constraints: Flag any case in which a predictor value lies outside the range seen in the data ... Do not adjust any prediction. Verify: For one case, show the arithmetic from the fitted equation."
+    Done: New scripts/13_model_cases.R predicts from the pooled model (a) and model (b) for the three cases (median predictor values of each size group; the small rural case is the pooled unit itself) and checks each value against the ranges in the fitted rows: none outside. Model (a): 4.19%, 5.97%, 7.33%; model (b): 0.735, 0.574, 1.000. Noted that the Under 1 size group is a single unit, so the small rural predictions reproduce that unit's own averages (model b: all 3 of its after years were yes). Table saved to output/tables/model_cases.csv. HTML export script renumbered to 14; README lists script 13.
+    Files changed: scripts/13_model_cases.R (new), output/tables/model_cases.csv (not committed), documentation/interactive_plan.md, README.md, documentation/prompt_log.md.
+
+139. Prompt: "how can i fix that for small rural cases for the purpose of this step"
+    Done: Offered three options (use the smallest separately modelled counties; keep the pooled unit and label it; redraw the size groups and refit), with a read-only preview of the first.
+
+140. Prompt: "Use the smallest separate counties"
+    Done: scripts/13_model_cases.R: the small rural case now uses the median values of the 8 smallest counties modelled separately (1 to under 2 before-period crashes per weekday: El Dorado, Humboldt, Imperial, Kings, Mendocino, Nevada, Sutter, Yuba; size group 1-10): baseline 8.09%, afternoon 7.64%, parties per crash 2.03 -> model (a) 6.76%, model (b) 0.759; no value outside the data's range. The table now lists the units behind each case.
+    Files changed: scripts/13_model_cases.R, output/tables/model_cases.csv (not committed), documentation/prompt_log.md.
+
+141. Prompt: "what do these results mean" / "what do these results say about car crashes before and after the law"
+    Done: Explained the three case predictions and what they can and cannot say about before vs after the law (model a has no before/after term; model b compares after with before).
+
+142. Prompt: "Context: The estimates for both models are in output/tables. My interpretation is: [paragraph and three bullets] Ask: Check each of my sentences against the estimates. List every place where I state a slope in the wrong units, read a percentage-point change as a percent change, forget "holding the other predictors fixed," treat an association as a cause, or claim the model will predict new cases as well as it fits these. Constraints: List problems only. Do not rewrite my sentences. Verify: Quote the estimate each of my sentences depends on."
+    Done: Checked each sentence against the model estimates and the descriptive tables; listed problems only, with the estimate each sentence depends on. No files changed.
+    Files changed: documentation/prompt_log.md.
+
+143. Prompt: "help me fix these problems"
+    Done: Drafted a corrected version of Katie's interpretation with a table of what changed and why.
+
+144. Prompt: [Katie's revised interpretation, pasted]
+    Done: Checked the revision against the estimates; listed the few remaining wording problems. No files changed.
+    Files changed: documentation/prompt_log.md.
+
+145. Prompt: [course checklist "What each model must include": target and predictors, fitted equation with codebook labels, one sentence per slope, fit, figures, known limits, scenario predictions, at least one categorical and one numeric predictor]
+    Done: Checked both models against the checklist. Two items were missing and are now added: (1) the fitted equations written with the codebook labels, and (2) one sentence per slope, holding the other predictors fixed (model a in percentage points of the share; model b in percentage points of probability, with a note that parties per crash only ranges 1.70-2.46). Scripts 10 and 12 now also write the fit and known limits into output/tables/model_a_equation_labelled.txt and model_b_equation_labelled.txt, which are committed (the CSV tables are not). Model results unchanged.
+    Files changed: scripts/10_model_regression.R, scripts/12_model_classification.R, output/tables/model_a_equation_labelled.txt (new), output/tables/model_b_equation_labelled.txt (new), documentation/prompt_log.md.

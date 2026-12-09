@@ -1,0 +1,17 @@
+Predicted Morning teen share (percent) =
+  1.3118
+  + 0.3589 x Baseline share, own year left out
+  - 0.2392 x [County size group = 1-10]
+  - 0.6645 x [County size group = Over 10]
+  + 0.3637 x Before-period afternoon teen share
+
+[County size group = ...] is 1 for a row in that group and 0 otherwise; reference group: Under 1 (the 19 smallest counties, pooled).
+
+Model (a): one sentence per slope (association, not cause).
+- Baseline share, own year left out: each 1 percentage point higher goes with a predicted morning teen share 0.36 percentage points higher, holding the other predictors fixed.
+- County size group 1-10: a county-school-year in this group has a predicted morning teen share 0.24 percentage points lower than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.
+- County size group Over 10: a county-school-year in this group has a predicted morning teen share 0.66 percentage points lower than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.
+- Before-period afternoon teen share: each 1 percentage point higher goes with a predicted morning teen share 0.36 percentage points higher, holding the other predictors fixed.
+
+Fit: R-squared 0.277; root mean squared error 2.40 percentage points; 240 rows used.
+Known limits: 0 rows left out for missing values (0 with no morning teen share, 0 with no baseline). Predictions can fall outside 0-100%: 0 below 0, 0 above 100.

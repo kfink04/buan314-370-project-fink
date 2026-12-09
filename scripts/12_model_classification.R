@@ -46,6 +46,33 @@ eq <- c("Predicted probability that below = 1 =",
         "Predictions are not trimmed or capped, so they can fall below 0 or above 1.")
 writeLines(eq, "output/tables/model_b_equation.txt"); cat("\n"); cat(eq, sep = "\n")
 
+
+# ---- Codebook labels, labelled equation and one sentence per slope (Katie, 2026-12-09) ----------
+cb <- readLines("documentation/codebook.md", warn = FALSE)
+st <- grep("^## model_county_year", cb); en <- c(grep("^## ", cb), length(cb) + 1); en <- min(en[en > st]) - 1
+rowsx <- grep("^\\| [0-9]+ \\|", cb[st:en], value = TRUE)
+lab <- setNames(trimws(vapply(strsplit(rowsx, "|", fixed = TRUE), `[`, "", 4)), trimws(vapply(strsplit(rowsx, "|", fixed = TRUE), `[`, "", 3)))
+unit_of <- c(baseline_share_year = "percentage point", bp_share_afternoon = "percentage point", bp_party_count = "party per crash")
+term_lab <- function(nm) if (startsWith(nm, "size_group")) sprintf("[%s = %s]", lab[["size_group"]], sub("size_group", "", nm)) else lab[[nm]]
+eq_lab <- c(sprintf("Predicted probability that %s = 1 =", lab[["below_baseline_year"]]), sprintf("  %.4f", b[["(Intercept)"]]),
+            vapply(names(b)[-1], function(nm) sprintf("  %s %.4f x %s", if (b[[nm]] < 0) "-" else "+", abs(b[[nm]]), term_lab(nm)), ""),
+            "", sprintf("[%s = ...] is 1 for a row in that group and 0 otherwise; reference group: Under 1 (the 19 smallest counties, pooled).", lab[["size_group"]]))
+preds <- c("baseline_share_year", "size_group", "bp_party_count", "bp_share_afternoon")
+slope <- function(nm) {
+  v <- b[[nm]]; dir <- if (v < 0) "lower" else "higher"
+  if (startsWith(nm, "size_group"))
+    return(sprintf("- %s %s: a county-school-year in this group has a predicted probability of falling below baseline %.1f percentage points %s than one in the Under 1 group (the 19 smallest counties, pooled), holding the other predictors fixed.",
+                   lab[["size_group"]], sub("size_group", "", nm), 100 * abs(v), dir))
+  sprintf("- %s: each 1 %s higher goes with a predicted probability of falling below baseline %.1f percentage points %s (slope %.4f), holding the other predictors fixed.",
+          lab[[nm]], unit_of[[nm]], 100 * abs(v), dir, v)
+}
+slopes <- c("Model (b): one sentence per slope, in percentage points of probability (association, not cause).", vapply(names(b)[-1], slope, ""))
+rp <- range(d$bp_party_count)
+slopes <- c(slopes, sprintf("Note: %s ranges only from %.2f to %.2f in these rows, so a 1-party difference is larger than any seen in the data; a 0.1 difference goes with %.1f percentage points.",
+                            lab[["bp_party_count"]], rp[1], rp[2], 10 * abs(b[["bp_party_count"]])))
+writeLines(c(eq_lab, "", slopes), "output/tables/model_b_equation_labelled.txt")
+cat("\n"); cat(eq_lab, sep = "\n"); cat("\n"); cat(slopes, sep = "\n")
+
 p <- fitted(fit); y <- d$below[cc]
 pred_yes <- as.integer(p >= 0.5)
 conf <- data.table(actual = c("yes (1)", "no (0)"),
@@ -96,3 +123,11 @@ draw <- function() {
 fig_save("model_b_predicted_by_actual", draw, width = 6.5, height = 6.6)
 saveRDS(list(fit = fit, data = d, used = cc), "output/check/model_b_fit.rds")   # for checks; not published (ignored by Git)
 cat("\nSaved tables and figure.\n")
+
+# Fit and known limits, added to the labelled equation file (committed; the CSV tables are not)
+cat(c("", sprintf("Fit: R-squared %.3f; %d rows used (%d yes, %d no).", summary(fit)$r.squared, nobs(fit), sum(y), sum(1 - y)),
+      sprintf("At a cutoff of 0.5: actual yes predicted yes %d, actual yes predicted no %d, actual no predicted yes %d, actual no predicted no %d. Share correct %.1f%%; always guessing the more common category (%s) %.1f%%.",
+              conf$predicted_yes[1], conf$predicted_no[1], conf$predicted_yes[2], conf$predicted_no[2], 100 * acc, fitstats$majority_category, 100 * base),
+      sprintf("Known limits: %d rows left out for missing values. Predicted probabilities from %.3f to %.3f; %d below 0 and %d above 1 (%.1f%% of rows), not trimmed or capped.",
+              sum(!cc), min(p), max(p), sum(p < 0), sum(p > 1), 100 * mean(p < 0 | p > 1))),
+    file = "output/tables/model_b_equation_labelled.txt", sep = "\n", append = TRUE)
