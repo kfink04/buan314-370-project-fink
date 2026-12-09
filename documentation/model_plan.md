@@ -10,18 +10,35 @@ Katie chose these predictors on 2026-12-09, before any model was fitted. The evi
 
 | Predictor | Type | Expected direction and why | Evidence (rows) |
 |---|---|---|---|
-| `baseline_share` | numeric | **Positive.** Counties where teens made up more of the morning crashes in that calendar month before the law should keep a higher share afterwards, because a county's mix of teen and adult commuters changes slowly. | r = 0.43 (2,563) |
+| `baseline_share` (training rows: `baseline_share_loyo`) | numeric | **Positive.** Counties where teens made up more of the morning crashes in that calendar month before the law should keep a higher share afterwards, because a county's mix of teen and adult commuters changes slowly. | r = 0.03 with the leave-one-year-out baseline (1,263 before-period rows); r = 0.05 with the full baseline (1,259 after-period rows) |
 | County size group (under 1 / 1–10 / over 10 before-period crashes per weekday) | categorical | **Small counties higher.** Rural counties have fewer adult commuters and more teens driving themselves to school, so teens make up a larger share of their morning crashes. | Means 7.40% under 1 vs 4.08% over 10; η² = 0.011 (2,605) |
 | Month (Sep–May) | categorical | **Little effect expected.** Teen driving to school is similar across the school year. Any difference would come from holiday or exam weeks changing who drives, for example a higher share in December. | Means 5.19% (Jan) to 7.19% (Dec); η² = 0.002 (2,605) |
 | `bp_share_afternoon` | numeric | **Weakly positive.** A county where teens are a large share of afternoon crashes probably has many teen drivers overall. That carries over to the morning only partly, because afternoon trips aren't tied to school start times. | r = 0.09 (2,605) |
 
 **Left out:**
-- `county`: `baseline_share` already captures each county's level.
+- `county`: 58 categories, and many small counties have only a few drivers each month.
 - `county_size` as a number: the size group replaces it.
 - `period_after`: it is always 0 in the training rows.
 - Every same-month variable: none of them is known on July 1, 2022.
 
-**Open decision, not yet approved.** For before-period rows, `baseline_share` includes the row's own month, so in training the predictor partly contains the target. One proposed fix is to compute each training row's baseline from the other two before-period years only. That would be a new cleaning step and needs Katie's approval and a wrangling-log row.
+**Decision (Katie, 2026-12-09, replacing her earlier decision the same day to drop `baseline_share`): keep `baseline_share` and use a leave-one-year-out baseline.**
+
+In the before-period training rows, the full baseline includes the row's own month, so it partly contains the target:
+
+| Rows | Baseline used | r with the target | Rows |
+|---|---|---|---|
+| Before-period | Full baseline, which includes the row itself | 0.72 | 1,304 |
+| Before-period | Leave-one-year-out baseline | 0.03 | 1,263 |
+| 2018-19 only | Past-only baseline | 0.06 | 427 |
+| After-period | Full baseline | 0.05 | 1,259 |
+
+The fix:
+- **Training rows (before period):** each row uses `baseline_share_loyo`, the average of the other two before-period years for the same county and calendar month. That keeps 1,263 of 1,304 training rows.
+- **Prediction rows (after period):** these keep the full three-year `baseline_share`.
+
+Model (a) therefore uses `baseline_share`, county size group, month and `bp_share_afternoon`.
+
+**Note for the write-up.** Measured fairly, no predictor known on July 1, 2022 reaches r = 0.2 with the numeric target. The proposal's r = 0.43 (2,563 rows) came almost entirely from the overlap.
 
 ## (b) Classification: `below_baseline` (1 = below the county's before-period baseline for that calendar month)
 
@@ -50,5 +67,29 @@ These are not yet in `data/processed`:
 - County size group
 - `bp_share_afternoon`
 - `bp_party_count`
+- `baseline_share_loyo` (model (a) training rows only)
 
 Each is a before-period county average or a cut of `county_size`, and so far each is computed only inside `scripts/06_explore.R`. Before fitting, each must be added by a numbered script, with a wrangling-log row and a codebook entry, as CLAUDE.md requires.
+
+## Check: is every predictor known at the moment of prediction?
+
+Checked on 2026-12-09 at Katie's request. The rule: a value known only after the outcome is not a predictor.
+
+| Model | Predictor | Where its value comes from | Known at the moment? | Contains the outcome? |
+|---|---|---|---|---|
+| (a), predicted 1 July 2022 | `baseline_share`, full three-year version, in before-period training rows | The row's own month plus two other years | Known on 1 July 2022, but **it contains the row's own outcome**. This is the 0.72 problem. | **Yes**, so it is not used |
+| (a) | `baseline_share_loyo` (training rows) | The other two before-period years only | ✅ All before-period data were known on 1 July 2022 | ✅ No |
+| (a) | `baseline_share` (after-period prediction rows) | Before-period years only | ✅ | ✅ No: the outcome is an after-period month |
+| (a) | County size group | Before-period crashes per weekday | ✅ | No. Minor: for a training row it counts that month's crashes among about 27 months. That is a crash count, not the teen share. |
+| (a) | Month | Calendar | ✅ | No |
+| (a) | `bp_share_afternoon` | Before-period average afternoon teen share for the county | ✅ | No. Minor: for a training row it includes that month's afternoon share (1 of about 27 months). The same-month afternoon share correlates 0.00 with the morning share (2,511 rows). |
+| (b), predicted 7 Dec 2026 | `baseline_share` | Before-period years only | ✅ | No, though the label is defined against it, so part of the link is built in. This is already noted above. |
+| (b) | County size group, month, `bp_party_count`, `bp_share_afternoon` | Before period or calendar | ✅ | No: every outcome is an after-period month |
+
+**Excluded because they are known only after the outcome:**
+- every same-month variable: `teen_share_all_day`, `teen_share_afternoon`, `n_parties`, `n_teen_morning`, `n_drivers_morning`
+- `below_baseline` as a predictor for (a)
+
+**Two points for the write-up.**
+1. The leave-one-year-out baseline for a 2016-17 training row uses 2017-18 and 2018-19, which are later years. That is allowed, because the prediction moment is 1 July 2022 and all three years were known then. A stricter reading, in which each row may use only earlier years, would mean training on 2018-19 alone with a past-only baseline (427 rows, r = 0.06).
+2. Statement (b) is made on 7 December 2026, after its outcome months (2022-23 to 2024-25) have already happened. Its predictors are all from before the outcomes, so none leaks. But it is a test on counties the model has not seen, not a forecast of future months.

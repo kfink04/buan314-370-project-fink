@@ -462,3 +462,19 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 110. Prompt: "approve"
     Done: Wrote documentation/model_plan.md with Katie's chosen predictors, expected directions, the evidence and rows behind each, what was left out and why, the open decision on a leave-one-year-out baseline (not approved yet), and the three new variables that must be added by a numbered script before fitting. Nothing fitted.
     Files changed: documentation/model_plan.md, documentation/prompt_log.md.
+
+111. Prompt: "what do i need to decide"
+    Done: Explained the open decision on the baseline for model (a)'s training rows, with three options. Ran a read-only check: in the 1,304 before-period county-months, teen_share_morning correlates 0.72 with the full baseline (which contains the row itself) but only 0.03 with a leave-one-year-out baseline (1,263 rows) and 0.06 with a past-only baseline for 2018-19 (427 rows); in the 1,259 after-period rows it is 0.05. So the proposal's r = 0.43 (2,563 rows) comes almost entirely from the overlap. Nothing changed.
+    Files changed: documentation/prompt_log.md.
+
+112. Prompt: "don't use it"
+    Done: Read as: drop baseline_share from model (a). Updated documentation/model_plan.md: removed it from model (a)'s predictors, recorded why with the read-only correlations (0.72 with the full baseline vs 0.03-0.06 measured fairly), replaced the open decision with the decision. Model (a) now uses county size group, month and bp_share_afternoon. Model (b) unchanged (it keeps baseline_share, whose rows are all after-period).
+    Files changed: documentation/model_plan.md, documentation/prompt_log.md.
+
+112. Prompt: "leave one year out actaully"
+    Done: Found that model_plan.md had been edited since my last write: it recorded a same-day decision to drop baseline_share from model (a) with no leave-one-year-out baseline. Read Katie's message as replacing that decision. Restored baseline_share as a model (a) predictor and recorded the decision: training rows (before period) use baseline_share_loyo, the average of the other two before-period years for the same county and calendar month; after-period prediction rows keep the full baseline_share. Kept the read-only check numbers (0.72 with overlap vs 0.03 without, 1,263 rows) and a note for the write-up. baseline_share_loyo is listed among the variables still to build. Nothing built or fitted.
+    Files changed: documentation/model_plan.md, documentation/prompt_log.md.
+
+113. Prompt: "A predictor that is known only after the outcome is not a predictor. ... Check every predictor against the moment of prediction in your problem statement. make sure i am not violating this for any of my predictors. does the 0.72 when the baseline includes the row's own month violate this"
+    Done: Checked every chosen predictor against the moment of prediction for (a) 1 July 2022 and (b) 7 December 2026, and added a table to documentation/model_plan.md. Answer: yes, the full baseline in before-period training rows violates the rule (it contains the row's own outcome; that is the 0.72), which is why the leave-one-year-out baseline is used. All other chosen predictors come from the before period or the calendar; two minor same-month overlaps (county size, bp_share_afternoon; about 1 of 27 months) do not contain the outcome. Noted the stricter past-only reading and that (b) is a test on unseen counties, not a forecast of future months.
+    Files changed: documentation/model_plan.md, documentation/prompt_log.md.
