@@ -6,6 +6,8 @@ Baseline: 58 raw files in data/raw, 2,684,376 rows, 121 columns (one row = one v
 
 Before 2026-12-08, all work (profiling, the audit in data_audit.md, the proposal's correlation checks) was read-only and in memory; nothing was saved as processed data.
 
+Scripts that read the processed data without changing it are not logged step by step. scripts/15_paper_outputs.R (added 2026-12-11) is one of them: it reads data/processed, output/tables, the model fits, the codebook and this log, and writes only the paper's numbers, tables and figure copies to paper-project/replication/output. No row, column or value in data/processed changes.
+
 The steps below follow the decisions in documentation/cleaning_plan.md (step numbers match the plan). Outputs are in data/processed (not posted): drivers.rds, county_month.rds, county.rds.
 
 
