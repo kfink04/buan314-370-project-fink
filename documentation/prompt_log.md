@@ -639,3 +639,19 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 157. Prompt: "can you help me make the titles more concise" / "change it for model (b), figure 7"
     Done: Proposed shorter versions of the nine titles rewritten in entry 156. Katie chose to shorten only two. Model (b) is now "Model (b) rates below-baseline rows higher (0.71 vs 0.52), but the groups overlap" (the note that 9 predictions exceed 1 stays in the caption and interpretation). The interactive Figure 7 is now "Only 15 of 27 after-law months fell below the before-law mean". Both titles are still computed from the data. Reduced the top space to fit the shorter titles. The other seven titles are unchanged. Re-ran scripts 12, 14 and 05 (validation all PASS).
     Files changed: scripts/12_model_classification.R, scripts/14_interactive_figures.R, output/figures/model_b_predicted_by_actual.png/.pdf, output/interactive/*.html, documentation/prompt_log.md.
+
+158. Prompt: "Standards every figure must meet: ..." (axes labeled in plain words with units; meaningful category order; color with meaning, colorblind-safe and consistent; one style; caption with source and rows; legible text)
+    Done: Checked all 14 static figures and the 4 interactive pages against the five standards and listed 10 problems (no changes made). Ran the palette validator on the period, age-group, severity and heat-map color pairs: all pass the colorblind checks; orange, aqua and pink are faint on white, which is acceptable because every colored mark has a text label.
+    Files changed: documentation/prompt_log.md.
+
+159. Prompt: "commit and walk me though fixes one by one"
+    Done: Committed entry 157 (a09a589). Walked through the 10 fixes one at a time. Katie's decisions:
+    1 heat-map labels: skip. 2 Model (b) axis labels: skip. 4 heat-map colors: leave blue-red. 5 Figure 9 bar colors: leave.
+    3 Interactive Figure 7 x-axis: added "School month (Sep 2016 - May 2025; 2019-20 to 2021-22 not in the study)". Also found its caption (source and rows) was drawn below the visible page; added bottom room so it shows.
+    6 Percent tick labels: added % to Figure 5, Figure 7, Figure 13 (top panel) and Figure 15 (both axes), via a new ylabels option in fig_frame (scripts/figure_style.R; default unchanged, so no other figure changed - checked pixel by pixel). Forced every Figure 15 x label to show.
+    7 Hour labels: the Figure 13 explorer now uses "5 a.m. ... 10 a.m." on the axis and in hover, with the static Figure 13 axis title.
+    8 Font: all four interactive pages set to Helvetica, Arial, sans-serif (titles, axes, hover).
+    9 Captions: the interactive Figure 15 and heat-map captions were also below the visible page; made room. Figure 15's caption now gives the rows (139,303 drivers in 40 counties or county groups, computed from the data).
+    10 Legibility: Katie chose only part d. The interactive Figure 15 dots drew at about 3-7 px instead of the chosen 8-55 px (plotly area scaling); now set directly to 8-55 px diameter with area growing with drivers, as in the static figure. Parts a-c (heat-map, Model (a) caption and interactive text sizes) skipped.
+    Re-ran scripts 07, 08, 14 and 05 (validation all PASS); checked each changed figure and page.
+    Files changed: scripts/figure_style.R, scripts/08_figures.R, scripts/14_interactive_figures.R, output/figures/fig05/fig07/fig13/fig15 .png/.pdf, output/interactive/*.html, documentation/prompt_log.md.

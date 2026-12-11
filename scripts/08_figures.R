@@ -50,7 +50,7 @@ xlab5 <- cb_label("period")
 draw5 <- function() {
   par(oma = c(4.2, 0.4, 5.6, 0.4), mar = c(7.1, 5.2, 0.6, 0.8))
   ylim <- c(3, 5.5)
-  fig_frame(xlim = c(0.4, 2.6), ylim = ylim, yat = seq(3, 5.5, 0.5), xlabels = FALSE)
+  fig_frame(xlim = c(0.4, 2.6), ylim = ylim, yat = seq(3, 5.5, 0.5), xlabels = FALSE, ylabels = sprintf("%.1f%%", seq(3, 5.5, 0.5)))   # Katie 2026-12-10: % on percent ticks
   lo <- band5[["mean"]] - band5[["sd"]]; hi <- band5[["mean"]] + band5[["sd"]]
   rect(0.4, lo, 2.6, hi, col = fig_neutral[["reference_band"]], border = NA)
   abline(h = seq(3, 5.5, 0.5), col = fig_neutral[["gridline"]], lwd = 1)
@@ -107,7 +107,7 @@ size7 <- function(n) 0.55 + 0.75 * (sqrt(n) - sqrt(1000)) / (sqrt(4000) - sqrt(1
 draw7 <- function() {
   par(oma = c(3.6, 0.4, 5.0, 0.4), mar = c(4.2, 5.2, 0.6, 0.6))
   xr <- range(f7$x) + c(-1, 1); yr <- c(2.3, 6.3)
-  fig_frame(xlim = xr, ylim = yr, yat = seq(3, 5.5, 0.5), xlabels = FALSE)
+  fig_frame(xlim = xr, ylim = yr, yat = seq(3, 5.5, 0.5), xlabels = FALSE, ylabels = sprintf("%.1f%%", seq(3, 5.5, 0.5)))   # Katie 2026-12-10: % on percent ticks
   lo <- band7[["mean"]] - band7[["sd"]]; hi <- band7[["mean"]] + band7[["sd"]]
   rect(xr[1], lo, xr[2], hi, col = fig_neutral[["reference_band"]], border = NA)
   abline(h = seq(3, 5.5, 0.5), col = fig_neutral[["gridline"]], lwd = 1)
@@ -193,7 +193,7 @@ draw13 <- function() {
   # --- top panel: share ---
   par(mar = c(0.8, 5.2, 0.6, 1.0))
   yr <- c(0, 7)
-  fig_frame(xlim = xr, ylim = yr, yat = 0:6, xlabels = FALSE)
+  fig_frame(xlim = xr, ylim = yr, yat = 0:6, xlabels = FALSE, ylabels = paste0(0:6, "%"))   # Katie 2026-12-10: % on percent ticks
   rect(5.5, yr[1], 8.5, yr[2], col = fig_neutral[["reference_band"]], border = NA)        # study window 6:00-8:59
   abline(h = 0:6, col = fig_neutral[["gridline"]], lwd = 1)
   text(7, 0.15, "Study window 6:00-8:59", adj = c(0.5, 0), cex = 10 / 16, col = fig_neutral[["axis_text"]])
@@ -275,8 +275,8 @@ lab15 <- unique(c("Los Angeles", "San Diego", f15[order(change_pp)][c(1:2, .N - 
 draw15 <- function() {
   par(oma = c(6.4, 0.4, 5.6, 0.4), mar = c(3.4, 5.2, 0.6, 1.0), pty = "s")   # square plot area: true 45-degree line
   lim <- c(0, 14)
-  fig_frame(xlim = lim, ylim = lim, yat = seq(0, 14, 2), xat = seq(0, 14, 2), xgrid = TRUE, xlabels = FALSE)
-  axis(1, at = seq(0, 14, 2), lwd = 0, line = -0.6)
+  fig_frame(xlim = lim, ylim = lim, yat = seq(0, 14, 2), xat = seq(0, 14, 2), xgrid = TRUE, xlabels = FALSE, ylabels = paste0(seq(0, 14, 2), "%"))   # Katie 2026-12-10: % on percent ticks
+  axis(1, at = seq(0, 14, 2), labels = paste0(seq(0, 14, 2), "%"), lwd = 0, line = -0.6, gap.axis = -1)   # show every label
   polygon(c(0, 14, 14), c(0, 0, 14), col = adjustcolor(fig_neutral[["reference_band"]], 0.9), border = NA)   # below the line = fell
   abline(h = seq(0, 14, 2), v = seq(0, 14, 2), col = fig_neutral[["gridline"]], lwd = 1)
   abline(0, 1, col = fig_neutral[["reference_line"]], lty = 2, lwd = 1.5)

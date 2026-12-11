@@ -77,13 +77,13 @@ fig_par <- function() {
       mar = c(4, 5, 3.5, 1.5), mgp = c(2.6, 0.6, 0), las = 1, tcl = 0, bty = "n", xaxs = "r", yaxs = "r")
 }
 # Empty plot with light horizontal gridlines (and vertical ones if asked) and plain axes
-fig_frame <- function(xlim, ylim, xlab = "", ylab = "", main = "", xgrid = FALSE, yat = NULL, xat = NULL, xlabels = TRUE) {
+fig_frame <- function(xlim, ylim, xlab = "", ylab = "", main = "", xgrid = FALSE, yat = NULL, xat = NULL, xlabels = TRUE, ylabels = TRUE) {
   plot(NA, xlim = xlim, ylim = ylim, xlab = xlab, ylab = ylab, main = "", axes = FALSE)
   if (nzchar(main)) title(main = main, adj = 0, line = 1.6)
   yat <- if (is.null(yat)) axTicks(2) else yat
   abline(h = yat, col = fig_neutral[["gridline"]], lwd = 1)
   if (xgrid) abline(v = if (is.null(xat)) axTicks(1) else xat, col = fig_neutral[["gridline"]], lwd = 1)
-  axis(2, at = yat, lwd = 0)
+  axis(2, at = yat, labels = ylabels, lwd = 0)   # ylabels: TRUE = plain numbers, or a character vector (e.g. "4.5%")
   if (!identical(xlabels, FALSE)) axis(1, at = if (is.null(xat)) axTicks(1) else xat, labels = xlabels, lwd = 0)
 }
 # Legend in the project style: no box, display names, colored squares
