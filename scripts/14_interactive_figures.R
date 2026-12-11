@@ -62,8 +62,8 @@ for (pp in c("Before", "After")) {
   p7 <- add_trace(p7, data = x, x = ~date, y = ~teen_share_pct, type = "scatter", mode = "lines+markers", name = pp,
                   line = list(color = col[[pp]], width = 1.5), marker = list(color = col[[pp]], size = 7), text = ~tip, hoverinfo = "text")
 }
-p7 <- layout(p7, title = list(text = paste0(sum(f7[period == "After", teen_share_pct] < mb), " of the 27 after-period months fell below the before-period mean of ", sprintf("%.2f", mb), "%,<br>a slim majority rather than a clear, consistent drop<br><sup>Hover for each month</sup>"), x = 0, font = list(size = 15)),
-             yaxis = list(title = "Morning teen share (percent)", ticksuffix = "%"), xaxis = list(title = ""), margin = list(t = 110),
+p7 <- layout(p7, title = list(text = paste0("Only ", sum(f7[period == "After", teen_share_pct] < mb), " of ", sum(f7$period == "After"), " after-law months fell below the before-law mean<br><sup>Hover for each month</sup>"), x = 0, font = list(size = 15)),
+             yaxis = list(title = "Morning teen share (percent)", ticksuffix = "%"), xaxis = list(title = ""), margin = list(t = 80),
              shapes = list(list(type = "rect", xref = "paper", x0 = 0, x1 = 1, y0 = mb - sb, y1 = mb + sb, fillcolor = "#efefef", line = list(width = 0), layer = "below"),
                            list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = mb, y1 = mb, line = list(color = "#8a8a8a", dash = "dash")),
                            list(type = "line", x0 = as.IDate("2022-07-01"), x1 = as.IDate("2022-07-01"), yref = "paper", y0 = 0, y1 = 1, line = list(color = "#8a8a8a"))),

@@ -98,7 +98,7 @@ xg <- ifelse(y == 1, 2, 1)
 cap <- sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/model_county_year.rds. Rows: %d after-period county-school-years (39 counties and the 19 smallest pooled, 3 school years); %d actual yes, %d actual no. Linear probability model (ordinary least squares), all rows; predictions not trimmed or capped. Dashed line: cutoff 0.5; gray band: probabilities 0 to 1. Dots are spread sideways only so they do not overlap.",
                nobs(fit), sum(y), sum(1 - y))
 draw <- function() {
-  par(omi = c(1.15, 0.1, 1.05, 0.1), mai = c(0.9, 1.1, 0.1, 0.2))
+  par(omi = c(1.15, 0.1, 0.85, 0.1), mai = c(0.9, 1.1, 0.1, 0.2))
   yr <- range(pretty(range(c(0, 1, p))))
   plot(NA, xlim = c(0.4, 2.6), ylim = yr, xlab = "", ylab = "", axes = FALSE)
   abline(h = pretty(yr), col = fig_neutral[["gridline"]], lwd = 1)
@@ -116,11 +116,11 @@ draw <- function() {
         cex = pt(11), col = fig_neutral[["text"]])
   mtext("Below baseline, actual (yes/no target)", side = 1, line = 3.2, cex = pt(12), col = fig_neutral[["text"]])
   mtext("Predicted probability of below baseline", side = 2, line = 2.8, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (b): rows that fell below baseline get higher predicted probabilities (mean %.2f) than rows that did not (%.2f), but the two groups overlap and %d predictions exceed 1", mean(p[y == 1]), mean(p[y == 0]), sum(p > 1)), 68), collapse = "\n"),
+  mtext(paste(strwrap(sprintf("Model (b) rates below-baseline rows higher (%.2f vs %.2f), but the groups overlap", mean(p[y == 1]), mean(p[y == 0])), 68), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 100), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(10), col = fig_neutral[["axis_text"]])
 }
-fig_save("model_b_predicted_by_actual", draw, width = 6.5, height = 6.9)
+fig_save("model_b_predicted_by_actual", draw, width = 6.5, height = 6.7)
 saveRDS(list(fit = fit, data = d, used = cc), "output/check/model_b_fit.rds")   # for checks; not published (ignored by Git)
 cat("\nSaved tables and figure.\n")
 
