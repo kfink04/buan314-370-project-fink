@@ -37,8 +37,8 @@ Keys match `paper-project/references.bib`. Meltzer et al. (2022) was removed at 
 ### 4. binhasan2020
 - **Reference:** Bin-Hasan, S., Kapur, K., Rakesh, K., & Owens, J. (2020). School start time change and motor vehicle crashes in adolescent drivers. *Journal of Clinical Sleep Medicine*, 16(3), 371–376.
 - **DOI:** 10.5664/jcsm.8208 · **Address:** https://www.researchgate.net/publication/338634895_School_start_time_change_and_motor_vehicle_crashes_in_adolescent_drivers
-- **Read:** abstract only (ResearchGate; no full text available).
-- **Summary:** After Fairfax County, Virginia, delayed high school start times by 50 minutes (7:20 to 8:10 a.m.), the crash rate among licensed drivers aged 16–18 fell from 31.63 to 29.59 per 1,000, while the rest of the state showed no significant change. The authors conclude that the start time delay is associated with decreased adolescent crash risk.
+- **Read:** full paper (the published PDF, which Katie supplied on 2026-12-11; text read in full, Figure 1 not viewed). Before that, abstract only (ResearchGate).
+- **Summary:** After Fairfax County, Virginia, delayed high school start times by 50 minutes (7:20 to 8:10 a.m.) in fall 2015, the crash rate among licensed drivers aged 16–18 fell from 31.63 to 29.59 per 1,000 between the two school years before and the two after (P = .03), while the rest of the state showed no significant change (56.25 to 57.06). Distraction-related crashes also fell in Fairfax (7.01 to 6.13, P = .05); the authors conclude that the delay is associated with decreased adolescent crash risk but note that a causal mechanism cannot be inferred from their data.
 - **Bears on my question:** It is the most recent single-district before-and-after crash study with a statewide comparison, the closest design to my before/after comparison under a statewide law.
 
 ### 5. aap2014
@@ -77,11 +77,11 @@ Keys match `paper-project/references.bib`. Meltzer et al. (2022) was removed at 
 - **Bears on my question:** It shows the sleep gain lasts beyond the first year, which matters because my after period covers the second to fourth years of SB 328.
 
 ### 10. dou2026
-- **Reference:** Dou, J. (G.), Gihleb, R., Giuntella, O., & Lonsky, J. (2026). *Breaking the early bell: Lessons from the first statewide mandate on school start times* (NBER Working Paper No. 35184). National Bureau of Economic Research.
+- **Reference:** Dou, J. (G.), Gihleb, R., Giuntella, O., & Lonsky, J. (2026). *Breaking the early bell: Lessons from the first statewide mandate on school start times* (NBER Working Paper No. 35184; May 2026, revised October 2026). National Bureau of Economic Research.
 - **Address:** https://ideas.repec.org/p/nbr/nberwo/35184.html. The NBER page itself showed an outage notice when opened, so no DOI from an opened page is recorded.
-- **Read:** abstract only (IDEAS/RePEc listing).
-- **Summary:** Using difference-in-differences designs, the paper finds that California's SB 328 increased the share of students sleeping at least 8 hours by 13%. It also reports effects on test results, sports participation and parents' work hours, with average mental-health effects imprecisely estimated.
-- **Bears on my question:** It is the first evaluation of SB 328 itself and confirms the law changed teen sleep, but it does not study crashes, the gap my paper addresses.
+- **Read:** full paper available (the 89-page NBER PDF, revised October 2026, which Katie supplied on 2026-12-11). Read the abstract, introduction and the sleep results; searched the whole text for crash, traffic, accident and motor vehicle (no matches). Before that, abstract only (IDEAS/RePEc).
+- **Summary:** Using difference-in-differences designs across four data sources, the paper finds that California's SB 328, which it calls the first statewide mandate on school start times, increased the share of students sleeping at least 8 hours by 13% (3.6 percentage points in the Youth Risk Behavior Survey). It also finds gains of 1.7–1.8 percentage points in the share of high school students meeting state standards in counties with earlier pre-policy start times, suggestive shifts in sports participation and parents' work hours, and mental-health effects that point toward improvement but are imprecise; it does not study traffic crashes.
+- **Bears on my question:** It is the first evaluation of SB 328 itself and confirms the law changed teen sleep, but it does not study crashes, the gap my paper addresses. Its introduction also notes that earlier evidence comes from voluntary local (district-level) adoption, and that estimates from local adoptions need not predict the effect of a statewide mandate.
 
 ### 11. barnett2005
 - **Reference:** Barnett, A. G., van der Pols, J. C., & Dobson, A. J. (2005). Regression to the mean: What it is and how to deal with it. *International Journal of Epidemiology*, 34(1), 215–220.
@@ -104,25 +104,23 @@ Keys match `paper-project/references.bib`. Meltzer et al. (2022) was removed at 
 - **Summary:** The book presents the core tools of applied econometrics (regression for statistical control, instrumental variables and differences-in-differences for policy changes), arguing that simpler methods are usually sufficient. Its Chapter 5 covers individual fixed effects, differences-in-differences and panel data.
 - **Bears on my question:** It is the methods reference for the county fixed-effects panel version of model (a). The contents do not mention linear probability models, so it does not cover model (b).
 
-### 14. bostwick2018
-- **Reference:** Bostwick, V. (2018). Saved by the morning bell: School start time and teen car accidents. *Contemporary Economic Policy*, 36(4), 591–606.
-- **DOI:** 10.1111/coep.12277 · **Address:** https://econpapers.repec.org/RePEc:bla:coecpo:v:36:y:2018:i:4:p:591-606
-- **Read:** abstract only (EconPapers). Added at Katie's request on 2026-12-10 from a list she supplied; opened in this session.
-- **Summary:** Using a difference-in-differences design with adult drivers as the control group, the paper finds that later high school start times reduce late-night teen car accidents, consistent with a lasting sleep-deprivation effect (about 23% fewer per 15-minute delay). It also finds an opposing effect in the morning commute hours, where a 15-minute delay is associated with roughly 21% more teen crashes, because teens shift when and in what conditions they drive.
-- **Bears on my question:** It uses the same teen-versus-adult comparison as my teen share and shows that a later start can move teen driving into the 6–9 a.m. window, so a flat or rising morning teen share does not by itself mean the law failed.
+### 14. foss2019
+- **Reference:** Foss, R. D., Smith, R. L., & O'Brien, N. P. (2019). School start times and teenage driver motor vehicle crashes. *Accident Analysis and Prevention*, 126, 54–63.
+- **DOI:** 10.1016/j.aap.2018.03.031 · **Address:** https://www.sciencedirect.com/science/article/abs/pii/S0001457518301350
+- **Read:** full paper (the publisher's PDF, which Katie supplied on 2026-12-11 through her library). The text was read in full; the figures were not viewed. Published online 26 April 2018 in volume 126 (2019). Until 2026-12-11 this source was listed as UNVERIFIED because the PubMed and ScienceDirect pages could not be opened.
+- **Summary:** After Forsyth County, North Carolina, moved high school start times from 7:30 to 8:45 a.m., interrupted time-series analyses found a 14% downward shift in school-day crash rates of 16- and 17-year-old drivers (p = .076), with no change approaching statistical significance in three comparison counties. Hourly crash rates shifted with when teens drove: crashes from 7 to 7:59 a.m. fell 25% while those from 8 to 8:59 a.m. rose 21%, and there was no meaningful change in the 6–9 a.m. block or at night, so the authors conclude that the pattern reflects altered driving exposure more than reduced drowsiness.
+- **Bears on my question:** It is the closest precedent for my finding, a 7 a.m. to 8 a.m. shift in teen morning crashes with little change across the 6–9 a.m. window, and it shows that such a shift can reflect when teens drive rather than safer driving.
+- **Note:** removed at Katie's request on 2026-12-11, then restored the same day once it was confirmed to be in references.bib only once.
 
 ## UNVERIFIED (not in references.bib)
 
-### Foss, Smith & O'Brien (2019), "School start times and teenage driver motor vehicle crashes," *Accident Analysis & Prevention*
-- **Why unverified:** the PubMed page (https://pubmed.ncbi.nlm.nih.gov/29706226/) returned an empty page twice, ScienceDirect refused automated access, and the ResearchGate profile showed only a truncated abstract with no volume, pages or DOI. The full abstract could not be opened.
-- **What the search results showed (not verified):** May 2019, volume 126, pages 54–63. A 14% downward shift in 16–17-year-old crash rates after a 75-minute delay in Forsyth County, North Carolina (p = .076). It is the most rigorous single-county time-series study and is directly relevant.
-- **How to add it:** open the article through a library login and confirm the details. It could then be added.
+None. Foss, Smith & O'Brien (2019) was verified on 2026-12-11 and is now source 14.
 
 ## Found but outside the requested source types (not in references.bib)
 - **Foss, Smith, Shi & O'Brien (2015), *School Start Times and Teenage Driver Motor Vehicle Crashes*:** NHTSA technical report DOT HS 812 221. It is the report version of the study above and was seen only in search results, not opened.
 - **Tefft (2014), *Prevalence of Motor Vehicle Crashes Involving Drowsy Drivers, United States, 2009–2013*:** AAA Foundation for Traffic Safety technical report. It was seen only in search results, not opened.
 
-## Removed at Katie's request (2026-12-10; not in references.bib)
+## Removed at Katie's request (not in references.bib)
 
 ### meltzer2022
 - **Reference:** Meltzer, L. J., Plog, A. E., Swenka, D., Reeves, D., & Wahlstrom, K. L. (2022). Drowsy driving and teen motor vehicle crashes: Impact of changing school start times. *Journal of Adolescence*.
@@ -130,3 +128,11 @@ Keys match `paper-project/references.bib`. Meltzer et al. (2022) was removed at 
 - **Read:** full text available (author-hosted copy; the Wiley page could not be opened). The volume and issue were not shown, and the page numbers 1–6 on the PDF look like early-view numbering, so neither is recorded.
 - **Summary:** After a 70-minute delay in secondary school start times in Arapahoe County, Colorado, the share of students reporting frequent drowsy driving fell from 32.6% to 21.9%. Weekday teen crash rates fell in Arapahoe County, while neighboring counties without the change showed no change or increases.
 - **Bears on my question:** It links a start-time delay to both less drowsy driving and fewer weekday teen crashes, which is the mechanism behind expecting a lower teen share of morning crashes after SB 328.
+
+### bostwick2018
+- **Reference:** Bostwick, V. (2018). Saved by the morning bell: School start time and teen car accidents. *Contemporary Economic Policy*, 36(4), 591–606.
+- **DOI:** 10.1111/coep.12277 · **Address:** https://econpapers.repec.org/RePEc:bla:coecpo:v:36:y:2018:i:4:p:591-606
+- **Read:** abstract only (EconPapers). Added at Katie's request on 2026-12-10 from a list she supplied; opened in this session.
+- **Summary:** Using a difference-in-differences design with adult drivers as the control group, the paper finds that later high school start times reduce late-night teen car accidents, consistent with a lasting sleep-deprivation effect (about 23% fewer per 15-minute delay). It also finds an opposing effect in the morning commute hours, where a 15-minute delay is associated with roughly 21% more teen crashes, because teens shift when and in what conditions they drive.
+- **Bears on my question:** It uses the same teen-versus-adult comparison as my teen share and shows that a later start can move teen driving into the 6–9 a.m. window, so a flat or rising morning teen share does not by itself mean the law failed.
+- **Removed:** at Katie's request on 2026-12-11 (not to be used in the paper).
