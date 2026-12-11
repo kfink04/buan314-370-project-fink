@@ -79,14 +79,14 @@ The statements below are copied from `documentation/proposal.md`.
 
 | Software | Version | Notes |
 |---|---|---|
-| R | 4.6.1 (used for the project); the full run was also checked with 4.3.3 | https://cran.r-project.org |
+| R | 4.3.3 (the committed results and the check run); script 01 was also run with 4.6.1 | https://cran.r-project.org |
 | RStudio Desktop | any recent version | https://posit.co/download/rstudio-desktop. It includes pandoc, which saves each interactive page as a single HTML file; without pandoc the page is saved with a `lib` folder beside it. |
-| data.table | 1.14.10 or later | all scripts |
-| plotly | 4.10.4 or later | interactive pages (script 14) |
-| htmlwidgets, htmltools, jsonlite | 1.6.4, 0.5.7, 1.8.8 or later | interactive pages (script 14) |
-| dplyr, purrr, readr, stringr | any recent version | only for merging TIMS downloads (script 00_merge) |
+| data.table | 1.14.10 | all scripts |
+| plotly | 4.10.4 | interactive pages (script 14) |
+| htmlwidgets, htmltools, jsonlite | 1.6.4, 0.5.7, 1.8.8 | interactive pages (script 14) |
+| dplyr, purrr, readr, stringr | 1.1.4, 1.0.2, 2.1.5, 1.5.1 | only for merging TIMS downloads (script 00_merge) |
 
-The version numbers are the ones used in the check run. You don't need to install anything by hand: `run_all.R` installs any missing package from CRAN the first time. The run writes the exact R and package versions it used to `output/logs/session_info.txt`.
+The version numbers are the ones that produced the committed results and the check run. They are recorded in `renv.lock` (which R can reinstall from) and in `documentation/package_versions.txt` (plain text). You don't need to install anything by hand: `run_all.R` installs any missing package from CRAN the first time, at the current version. To use exactly the recorded versions instead, run `install.packages("renv")` and then `renv::restore()` in the Console before running everything. Each run writes the R and package versions it used to `output/logs/session_info.txt`.
 
 ## How to run everything
 
@@ -112,6 +112,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
 
 ```
 README.md                     this page
+renv.lock                     R and package versions, for renv::restore()
 run_all.R                     master script: runs every step in order (see "How to run everything")
 sb328_teen_crashes.Rproj      RStudio project file: open this first
 CLAUDE.md                     project rules followed by the AI assistant
@@ -133,6 +134,7 @@ documentation/
   interactive_plan.md         interactive report plan and takeaways
   model_plan.md               predictors, expected directions and modelling decisions
   model_interpretation.md     interpretation of the models
+  package_versions.txt        R and package versions (plain-text copy of renv.lock)
   prompt_log.md               every prompt given to the AI assistant and what was done
 scripts/                      numbered R scripts (see the table below) and figure_style.R
 output/

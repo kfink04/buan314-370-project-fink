@@ -1,0 +1,39 @@
+R and package versions used by this project
+============================================
+
+These are the versions that produced the committed results. They are also the versions
+used for the full clean run of run_all.R on 2026-12-10, which rebuilt every processed
+file, figure and table identically.
+
+R          4.3.3 (2024-02-29)
+
+Package       Version    Used by
+-----------   --------   -------------------------------------------------------------
+data.table    1.14.10    run_all.R and every numbered script except 00_merge and 07
+plotly        4.10.4     14_interactive_figures.R
+htmlwidgets   1.6.4      14_interactive_figures.R
+htmltools     0.5.7      14_interactive_figures.R
+jsonlite      1.8.8      14_interactive_figures.R
+dplyr         1.1.4      00_merge_tims_county.R (only needed to merge TIMS downloads)
+purrr         1.0.2      00_merge_tims_county.R (only needed to merge TIMS downloads)
+readr         2.1.5      00_merge_tims_county.R (only needed to merge TIMS downloads)
+stringr       1.5.1      00_merge_tims_county.R (only needed to merge TIMS downloads)
+
+The scripts also use tools, utils, stats and grDevices, which come with R itself and
+have the same version as R.
+
+Source of all packages: CRAN (https://cloud.r-project.org). The same list, in a form R
+can reinstall from, is in renv.lock in the project folder.
+
+How to restore these versions
+-----------------------------
+Install R 4.3.3 (older versions are at https://cran.r-project.org/bin/), open
+sb328_teen_crashes.Rproj in RStudio, and run install.packages("renv") and then
+renv::restore() in the Console. renv reads renv.lock and installs each package at
+exactly the version listed above (if it asks, choose to activate the project), and
+run_all.R then runs with those versions.
+
+Note: script 01_get_raw_data.R was run on Katie's Mac with R 4.6.1
+(documentation/data_provenance.md), and Katie re-ran 03_clean_data.R there with the
+same row counts at every step (documentation/wrangling_log.md). Her Mac's package
+versions were not recorded.
