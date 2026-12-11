@@ -38,10 +38,10 @@ mk <- function(o) list(z = list(Rm[rev(o), o]), x = list(labs[o]), y = list(rev(
 hm <- plot_ly(x = labs, y = rev(labs), z = Rm[rev(ord0), ord0], text = hover(ord0)[rev(ord0), ], type = "heatmap", hoverinfo = "text",
               colorscale = list(c(0, "#257de0"), c(0.5, "#efefef"), c(1, "#ec4647")), zmin = -1, zmax = 1,
               colorbar = list(title = "r")) |>
-  layout(title = list(text = "Correlations between 35 county-month variables (hover for values; sort with the buttons)", x = 0, font = list(size = 15)),
+  layout(title = list(text = paste0("Few variables move with the two targets: only ", sum(abs(Rm[1, -1]) >= 0.2, na.rm = TRUE), " of ", ncol(Rm) - 1, " reach a correlation of 0.2 or more<br>with the morning teen share, and ", sum(abs(Rm[2, -2]) >= 0.2, na.rm = TRUE), " with below baseline<br><sup>Hover for values; sort with the buttons</sup>"), x = 0, font = list(size = 15)),
          xaxis = list(tickangle = -60, tickfont = list(size = 9), title = ""), yaxis = list(tickfont = list(size = 9), title = ""),
-         margin = list(l = 230, b = 230, t = 120),
-         updatemenus = list(list(type = "buttons", direction = "right", x = 0, y = 1.13, xanchor = "left", buttons = list(
+         margin = list(l = 230, b = 230, t = 150),
+         updatemenus = list(list(type = "buttons", direction = "right", x = 0, y = 1.01, xanchor = "left", yanchor = "bottom", buttons = list(
            list(label = "Original order", method = "restyle", args = list(mk(ord0))),
            list(label = paste("Sort by", labs[1]), method = "restyle", args = list(mk(o1))),
            list(label = paste("Sort by", labs[2]), method = "restyle", args = list(mk(o2)))))),
@@ -62,8 +62,8 @@ for (pp in c("Before", "After")) {
   p7 <- add_trace(p7, data = x, x = ~date, y = ~teen_share_pct, type = "scatter", mode = "lines+markers", name = pp,
                   line = list(color = col[[pp]], width = 1.5), marker = list(color = col[[pp]], size = 7), text = ~tip, hoverinfo = "text")
 }
-p7 <- layout(p7, title = list(text = "Monthly morning teen share, 54 school months (hover for each month)", x = 0, font = list(size = 15)),
-             yaxis = list(title = "Morning teen share (percent)", ticksuffix = "%"), xaxis = list(title = ""),
+p7 <- layout(p7, title = list(text = paste0(sum(f7[period == "After", teen_share_pct] < mb), " of the 27 after-period months fell below the before-period mean of ", sprintf("%.2f", mb), "%,<br>a slim majority rather than a clear, consistent drop<br><sup>Hover for each month</sup>"), x = 0, font = list(size = 15)),
+             yaxis = list(title = "Morning teen share (percent)", ticksuffix = "%"), xaxis = list(title = ""), margin = list(t = 110),
              shapes = list(list(type = "rect", xref = "paper", x0 = 0, x1 = 1, y0 = mb - sb, y1 = mb + sb, fillcolor = "#efefef", line = list(width = 0), layer = "below"),
                            list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = mb, y1 = mb, line = list(color = "#8a8a8a", dash = "dash")),
                            list(type = "line", x0 = as.IDate("2022-07-01"), x1 = as.IDate("2022-07-01"), yref = "paper", y0 = 0, y1 = 1, line = list(color = "#8a8a8a"))),
@@ -82,9 +82,9 @@ p15 <- plot_ly(f15, x = ~share_Before, y = ~share_After, type = "scatter", mode 
                size = ~drivers, sizes = c(8, 55), marker = list(color = "rgba(85,85,85,0.75)", line = list(color = "white", width = 1)),
                showlegend = FALSE) |>
   add_lines(x = lim, y = lim, inherit = FALSE, line = list(color = "#8a8a8a", dash = "dash"), hoverinfo = "none", showlegend = FALSE) |>
-  layout(title = list(text = "Morning teen share by county, after against before (hover for a county; drag to zoom, double-click to reset)", x = 0, font = list(size = 15)),
+  layout(title = list(text = paste0(sum(f15$change_pp < 0), " of ", nrow(f15), " counties or county groups fell,<br>but the largest sat close to no change (Los Angeles ", sprintf("%.2f%% to %.2f%%", f15[group == "Los Angeles", share_Before], f15[group == "Los Angeles", share_After]), ")<br><sup>Hover for a county; drag to zoom, double-click to reset</sup>"), x = 0, font = list(size = 15)),
          xaxis = list(title = "Before-period morning teen share (percent)", range = lim, ticksuffix = "%"),
-         yaxis = list(title = "After-period morning teen share (percent)", range = lim, ticksuffix = "%", scaleanchor = "x"),
+         yaxis = list(title = "After-period morning teen share (percent)", range = lim, ticksuffix = "%", scaleanchor = "x"), margin = list(t = 110),
          annotations = list(list(text = paste(src, "Dashed line: no change; below it the share fell. Dot size: drivers aged 16-18 or 25-64 in 6:00-8:59 crashes, both periods. Counties with fewer than 5 teen drivers in a period are grouped."),
                                  xref = "paper", yref = "paper", x = 0, y = -0.15, showarrow = FALSE, xanchor = "left", font = list(size = 10, color = "#555"))))
 save_page(p15, "output/interactive/fig15_interactive.html", "Figure 15: county shares")
@@ -101,6 +101,7 @@ days[, sy := fifelse(month(d) >= 7L, year(d), year(d) - 1L)]
 ndays <- list(Before = days[sy %in% 2016:2018, .N], After = days[sy %in% 2022:2024, .N])
 stopifnot(ndays$Before == 555)
 # start view: all injury crashes, window 6:00-8:59
+start_share <- cells[hour %in% 6:8, .(s = 100 * sum(teen) / sum(n)), by = period][, setNames(s, period)]
 start <- cells[, .(teen = sum(teen), n = sum(n)), by = .(period, hour)][, share := 100 * teen / n]
 p13 <- plot_ly()
 for (pp in c("Before", "After")) {
@@ -109,11 +110,11 @@ for (pp in c("Before", "After")) {
                    line = list(color = col[[pp]], width = 2.5), marker = list(color = col[[pp]], size = 8),
                    hovertemplate = paste0(pp, " %{x}:00<br>Teen share %{y:.2f}%<extra></extra>"))
 }
-p13 <- layout(p13, title = list(text = "Explorer: morning teen share by hour, for the window and crash severity you choose", x = 0, font = list(size = 15)),
+p13 <- layout(p13, title = list(text = paste0("At 6:00-8:59 a.m. in all injury crashes the morning teen share went from ", sprintf("%.2f%% to %.2f%%", start_share[["Before"]], start_share[["After"]]), ";<br>choose another window or severity to see whether that holds"), x = 0, font = list(size = 15)),
               xaxis = list(title = "Crash hour", tickvals = 5:10, ticktext = paste0(5:10, ":00")),
               yaxis = list(title = "Morning teen share (percent)", ticksuffix = "%", rangemode = "tozero"),
               shapes = list(list(type = "rect", x0 = 5.5, x1 = 8.5, yref = "paper", y0 = 0, y1 = 1, fillcolor = "#efefef", line = list(width = 0), layer = "below")),
-              margin = list(t = 70))
+              margin = list(t = 100))
 p13 <- htmlwidgets::prependContent(p13, htmltools::HTML(
   '<div style="margin:6px 0 10px 0;font-size:14px">
      <label>Morning window: <select id="win">

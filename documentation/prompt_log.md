@@ -619,3 +619,19 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 152. Prompt: "commit this"
     Done: Committed the interactive script, the four interactive pages and the darker Figure 15 (e8b1932). Then committed Katie's own RStudio re-run: scripts/03_clean_data.R appended a new run block to the wrangling log (2026-12-09 15:16 PST, R 4.6.1), and every step's rows before and after match the previous run (22 steps); scripts/06_explore.R redrew correlation_heatmap_full.png on her Mac.
     Files changed: documentation/wrangling_log.md, output/figures/correlation_heatmap_full.png, documentation/prompt_log.md.
+
+153. Prompt: "what is in my folder is still hard to read and the dots are miniscule"
+    Done: Made Figure 15's dots larger: dot size 0.6 + 3.4 x sqrt(share of the largest) -> 1.4 + 3.6 x sqrt(...) in scripts/08_figures.R (the size key follows); interactive version sizes 8-55 px -> 16-70 px in scripts/14_interactive_figures.R. Both re-run; showed old and new side by side.
+    Files changed: scripts/08_figures.R, scripts/14_interactive_figures.R, output/figures/fig15_county_scatter.png/.pdf, output/interactive/fig15_interactive.html, documentation/prompt_log.md.
+
+154. Prompt: "those are way too big the first version is what i want"
+    Done: Put Figure 15's dot sizes back to the version before entry 153 (0.6 + 3.4 x sqrt(...); interactive 8-55 px), keeping the darker dots from entry 151. The PNG is pixel-identical to that version.
+    Files changed: scripts/08_figures.R, scripts/14_interactive_figures.R, output/figures/fig15_county_scatter.png/.pdf, output/interactive/fig15_interactive.html, documentation/prompt_log.md.
+
+155. Prompt: "is there anyway color can add to this graph" / "show me what that would look like put don't save it anywhere" / "never mind that makes it way more confusing"
+    Done: Suggested coloring Figure 15 by county size group. Made a preview only, in a temporary folder outside the project (nothing saved to the project or the Mac). Katie decided against color; Figure 15 stays gray (darker dots, original sizes).
+    Files changed: documentation/prompt_log.md.
+
+156. Prompt: "for all of my figures make sure The title states the finding, not the variable names."
+    Done: Checked every figure title. Figures 5, 7, 9, 11, 13, 15, 16 and both heat-map versions already stated findings, so they were left alone. Rewrote the nine titles that only named variables: the five model figures (pooled and panel model (a) predicted-vs-actual and residuals; model (b) predicted probability by outcome) and the four interactive pages (heat map, Figure 7, Figure 15, Figure 13 explorer). Each new title is built from the model's or the data's own numbers, so it updates if the data change. Raised the top margin of the model figures so the longer titles fit, and re-ran scripts 10-14 and 05 (validation still all PASS).
+    Files changed: scripts/10_model_regression.R, scripts/11_model_panel.R, scripts/12_model_classification.R, scripts/14_interactive_figures.R, output/figures/model_*.png/.pdf, output/interactive/*.html, documentation/prompt_log.md.

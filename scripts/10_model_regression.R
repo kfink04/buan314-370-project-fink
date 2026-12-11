@@ -103,7 +103,7 @@ pt <- function(p) p / fig_pointsize
 dot <- adjustcolor(fig_neutral[["axis_text"]], 0.5)
 
 draw_pa <- function() {
-  par(omi = c(0.95, 0.1, 0.75, 0.1), mai = c(0.75, 1.1, 0.1, 0.2), pty = "s")
+  par(omi = c(0.95, 0.1, 1.05, 0.1), mai = c(0.75, 1.1, 0.1, 0.2), pty = "s")
   lim <- range(pretty(range(c(pred, act))))
   plot(NA, xlim = lim, ylim = lim, xlab = "", ylab = "", axes = FALSE)
   tk <- pretty(lim)
@@ -115,12 +115,12 @@ draw_pa <- function() {
   text(lim[2] - 0.04 * diff(lim), lim[2] - 0.08 * diff(lim), "Predicted = actual", adj = c(1, 1), cex = pt(9), col = fig_neutral[["axis_text"]], srt = 45)
   mtext(paste0("Predicted ", tolower(lab_y)), side = 1, line = 2.3, cex = pt(12), col = fig_neutral[["text"]])
   mtext(paste0("Actual ", tolower(lab_y)), side = 2, line = 2.8, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (a): predicted against actual morning teen share, %s county-school-years", fmt(nobs(fit))), 60), collapse = "\n"),
+  mtext(paste(strwrap(sprintf("Model (a): predictions are typically off by %.1f percentage points, and the predictors explain %.0f%% of the variation across %s county-school-years", rmse, 100 * r2, fmt(nobs(fit))), 60), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 110), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(8), col = fig_neutral[["axis_text"]])
 }
 draw_res <- function() {
-  par(omi = c(0.95, 0.1, 0.75, 0.1), mai = c(0.75, 1.1, 0.1, 0.2))
+  par(omi = c(0.95, 0.1, 1.05, 0.1), mai = c(0.75, 1.1, 0.1, 0.2))
   xr <- range(pretty(range(pred))); yr <- range(pretty(range(res)))
   plot(NA, xlim = xr, ylim = yr, xlab = "", ylab = "", axes = FALSE)
   abline(h = pretty(yr), v = pretty(xr), col = fig_neutral[["gridline"]], lwd = 1)
@@ -130,12 +130,12 @@ draw_res <- function() {
   points(pred, res, pch = 16, col = dot, cex = 0.9)
   mtext(paste0("Predicted ", tolower(lab_y)), side = 1, line = 2.3, cex = pt(12), col = fig_neutral[["text"]])
   mtext("Prediction error, actual − predicted\n(percentage points)", side = 2, line = 2.6, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (a): prediction errors against predicted morning teen share, %s county-school-years", fmt(nobs(fit))), 60), collapse = "\n"),
+  mtext(paste(strwrap(sprintf("Model (a): errors show no trend across predicted values; %.0f%% fall within 3 percentage points, the largest is %+.1f", 100 * mean(abs(res) <= 3), res[which.max(abs(res))]), 60), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 110), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(8), col = fig_neutral[["axis_text"]])
 }
-fig_save("model_a_pred_vs_actual", draw_pa, width = 6.5, height = 7.2)
-fig_save("model_a_residuals", draw_res, width = 6.5, height = 5.6)
+fig_save("model_a_pred_vs_actual", draw_pa, width = 6.5, height = 7.5)
+fig_save("model_a_residuals", draw_res, width = 6.5, height = 5.9)
 saveRDS(list(fit = fit, data = d, used = cc), "output/check/model_a_fit.rds")   # for checks; not published (ignored by Git)
 cat("\nSaved tables and figures.\n")
 

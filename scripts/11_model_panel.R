@@ -68,7 +68,7 @@ dot <- adjustcolor(fig_neutral[["axis_text"]], 0.5)
 cap <- sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/model_county_year.rds. Rows: %s county-school-years (39 counties and the 19 smallest pooled, 6 school years; %s Before, %s After); %d left out. Ordinary least squares with fixed effects for the 40 units (reference %s), all rows, no split. R-squared %.3f; RMSE %.2f percentage points.",
                fmt(nobs(fit)), fmt(p[cc & period == "Before", .N]), fmt(p[cc & period == "After", .N]), sum(!cc), levels(p$county)[1], r2, rmse)
 draw_pa <- function() {
-  par(omi = c(1.05, 0.1, 0.75, 0.1), mai = c(0.75, 1.1, 0.1, 0.2), pty = "s")
+  par(omi = c(1.05, 0.1, 1.05, 0.1), mai = c(0.75, 1.1, 0.1, 0.2), pty = "s")
   lim <- range(pretty(range(c(0, pred, act)))); tk <- pretty(lim)
   plot(NA, xlim = lim, ylim = lim, xlab = "", ylab = "", axes = FALSE)
   abline(h = tk, v = tk, col = fig_neutral[["gridline"]], lwd = 1)
@@ -78,12 +78,12 @@ draw_pa <- function() {
   text(lim[2] - 0.04 * diff(lim), lim[2] - 0.08 * diff(lim), "Predicted = actual", adj = c(1, 1), cex = pt(9), col = fig_neutral[["axis_text"]], srt = 45)
   mtext("Predicted morning teen share (percent)", side = 1, line = 2.3, cex = pt(12), col = fig_neutral[["text"]])
   mtext("Actual morning teen share (percent)", side = 2, line = 2.8, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (a), unit fixed effects: predicted against actual morning teen share, %s county-school-years", fmt(nobs(fit))), 60), collapse = "\n"),
+  mtext(paste(strwrap(sprintf("Model (a) with a separate level for each place: predictions are typically off by %.1f percentage points, and the model explains %.0f%% of the variation", rmse, 100 * r2), 60), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 110), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(8), col = fig_neutral[["axis_text"]])
 }
 draw_res <- function() {
-  par(omi = c(1.05, 0.1, 0.75, 0.1), mai = c(0.75, 1.1, 0.1, 0.2))
+  par(omi = c(1.05, 0.1, 1.05, 0.1), mai = c(0.75, 1.1, 0.1, 0.2))
   xr <- range(pretty(range(pred))); yr <- range(pretty(range(res)))
   plot(NA, xlim = xr, ylim = yr, xlab = "", ylab = "", axes = FALSE)
   abline(h = pretty(yr), v = pretty(xr), col = fig_neutral[["gridline"]], lwd = 1)
@@ -93,10 +93,10 @@ draw_res <- function() {
   points(pred, res, pch = 16, col = dot, cex = 0.9)
   mtext("Predicted morning teen share (percent)", side = 1, line = 2.3, cex = pt(12), col = fig_neutral[["text"]])
   mtext("Prediction error, actual − predicted\n(percentage points)", side = 2, line = 2.6, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (a), unit fixed effects: prediction errors against predicted morning teen share, %s county-school-years", fmt(nobs(fit))), 60), collapse = "\n"),
+  mtext(paste(strwrap(sprintf("Model (a) with unit effects: %.0f%% of errors fall within 3 percentage points, and none is larger than %.1f", 100 * mean(abs(res) <= 3), max(abs(res))), 60), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 110), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(8), col = fig_neutral[["axis_text"]])
 }
-fig_save("model_a_panel_pred_vs_actual", draw_pa, width = 6.5, height = 7.4)
-fig_save("model_a_panel_residuals", draw_res, width = 6.5, height = 5.9)
+fig_save("model_a_panel_pred_vs_actual", draw_pa, width = 6.5, height = 7.7)
+fig_save("model_a_panel_residuals", draw_res, width = 6.5, height = 6.2)
 cat("Saved figures.\n")
