@@ -1,0 +1,56 @@
+% 1. Business problem
+\section{Business Problem}
+\label{sec:problem}
+
+\subsection{Setting and decision-maker}
+\label{sec:setting}
+
+California's Senate Bill~328 added section~46148 to the Education Code: from \LawDate, high schools
+may not begin the regular school day before \LawStartTime~a.m. \citep{sb328}. Optional early
+classes (``zero periods'') remain allowed, and rural school districts are exempt. The argument for
+the law rests on adolescent sleep: teenagers' body clocks run late, and early starts cut their sleep
+(Appendix~\ref{sec:literature_review}). Drowsy teen drivers commuting to school are one place that
+lost sleep could show up.
+
+The decision-makers are the California Legislature, deciding whether to keep or repeal the
+\LawStartTime~a.m. minimum, and legislatures in other states deciding whether to adopt one. What
+they need from crash data is whether teen drivers' part in morning crashes changed after the law
+took effect, how large any change was compared with ordinary swings, and where in the state it
+differed.
+
+\subsection{Problem statements}
+\label{sec:statements}
+
+Three problem statements frame the project. All use the same definitions: a \emph{school month}
+covers weekdays from September to May, leaving out December~\BreakStartDay{} to the end of December;
+the \emph{before period} is the school years \SYBeforeFirst{} to \SYBeforeLast{} and the
+\emph{after period} \SYAfterFirst{} to \SYAfterLast{}; the \emph{teen share} is the percentage aged
+\AgeTeenLow--\AgeTeenHigh{} among drivers aged \AgeTeenLow--\AgeTeenHigh{} or
+\AgeAdultLow--\AgeAdultHigh{} in police-reported fatal and injury crashes in a given time window.
+
+\paragraph{Descriptive.} For lawmakers deciding whether to keep, repeal or adopt an
+\LawStartTime~a.m. minimum, did the teen share in crashes between \WinStartClock{} and
+\WinEndClock~a.m. fall from the before period to the after period by more than one standard
+deviation of the before-period monthly share?
+
+\paragraph{Predictive.} (a)~A regression: what is the morning teen share in each county and
+school year, given what was known about the county before the law? (b)~A classification: will a
+county's morning teen share in an after-period school year fall below that county's before-period
+share (yes or no)?
+
+\paragraph{Prescriptive.} Should the California Legislature keep or repeal its minimum start time,
+and should other states adopt one, with the objective of minimising the statewide morning teen share
+subject to the afternoon and all-day teen shares not rising? Section~\ref{sec:prescriptive} restates
+this statement in full.
+
+\subsection{Scope of this report}
+\label{sec:scope}
+
+This report takes up the descriptive statement (Section~\ref{sec:eda}) and the predictive statement
+(Section~\ref{sec:models}). The prescriptive statement needs data the project does not have, so
+Section~\ref{sec:next} sets out what answering it would require.
+
+Section~\ref{sec:data} describes the data and Section~\ref{sec:preparing} how they were prepared.
+Section~\ref{sec:findings} answers the descriptive statement and says what the models add,
+Section~\ref{sec:limitations} sets out the limits of both, and Appendix~\ref{app:ai} states how AI
+was used.

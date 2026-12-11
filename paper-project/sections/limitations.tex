@@ -1,0 +1,32 @@
+% 7. Limitations
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Coverage.} The data hold police-reported fatal and injury crashes on weekdays only;
+crashes that damaged property alone are not in TIMS \citep{tims2026}, and records from January to
+May \YearAfterEnd{} are provisional. The \NSYEach{} school years between \SYBeforeLast{} and
+\SYAfterFirst{}, which span the pandemic and the law's start, are left out by design, so the
+comparison is between two periods several years apart.
+
+\paragraph{Who is missing.} \NUnknownAge{} in-period drivers (\PctUnknownAge\%) have no recorded
+age and \NUnknownTime{} drivers in the two age groups have no crash time; if teens are over- or
+under-represented among them, the shares are off. Drivers older than \AgeTeenHigh{} but younger than \AgeAdultLow, and those older than
+\AgeAdultHigh, are outside the comparison. Rural school districts are exempt from SB~328 and zero
+periods are still allowed \citep{sb328}, so some students kept the old times; the data do not say
+which drivers were students or which schools they attended.
+
+\paragraph{Measurement.} The teen share measures teens' part of morning crashes, not their risk per
+driver or per mile. Anything that changes adult morning driving, such as more remote work after
+\YearBeforeEnd, moves the share without any change in teen behaviour. A county's share rests on few
+teen drivers in small counties, which is why the smallest counties were pooled.
+
+\paragraph{What description cannot establish.} Section~\ref{sec:eda} compares two periods. It
+cannot separate SB~328 from anything else that changed between them, and nothing in this report
+shows that the law caused the shift in timing or the fall in crash counts.
+
+\paragraph{Models judged on their own rows.} Both models were fitted to all their rows, with no
+rows held back, and $R^2$, RMSE and the classification table were computed on those same rows
+(equations~\eqref{eq:rmse} and~\eqref{eq:r2}). Their accuracy on new counties or new school years is
+therefore unknown and likely lower. Model (a) includes after-period rows and no term for the law,
+so it does not estimate what the shares would have been without SB~328, and model (b)'s link with
+the baseline is partly built into its target~\eqref{eq:target-b}.

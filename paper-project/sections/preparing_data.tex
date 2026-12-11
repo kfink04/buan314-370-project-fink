@@ -1,0 +1,53 @@
+% 3. Preparing the data
+\section{Preparing the Data}
+\label{sec:preparing}
+
+Every change to the data is made by a numbered script and recorded in the wrangling log
+(Appendix~\ref{app:wrangling}). The decisions that matter for the results are below, each with its
+reason and its effect on the number of rows; Table~\ref{tab:cleaning} traces the count from the
+downloaded files to the drivers behind the morning teen share.
+
+\begin{enumerate}
+\item \textbf{Privacy columns not read.} \NPrivacyCols{} of the \NRawCols{} columns (the reporting
+officer, crash coordinates, street names, race and sobriety fields) are never read, because they
+could identify people and no statement uses them. No rows change.
+
+\item \textbf{One row per driver.} Rows are reduced to one per party in a crash, keeping drivers
+only, because the statements count drivers and a driver with several injured passengers would
+otherwise count several times. This removes \NRepeatRows{} repeated rows of the same party and
+\NNonDrivers{} non-driver parties, leaving \NDrivers{} rows.
+
+\item \textbf{Unknown ages and crash times set to missing, rows kept.} The code for an unknown age
+is set to missing for \NAgeMissing{} drivers, and unknown crash times for \NTimeMissing{} drivers,
+so that these codes are not read as real ages or hours. The \NOddAge{} recorded ages outside a
+plausible range are kept as recorded; they fall outside the two age groups. No rows are removed.
+
+\item \textbf{School months and periods.} Each driver is labelled with school month, school year and
+period from the crash date. The \NBetween{} drivers in the \NSYEach{} school years spanning the
+pandemic and the law's phase-in, and the \NNotSchool{} drivers outside school months, stay in the
+table but are left out of every count, leaving \NScope{} drivers in the before and after periods.
+
+\item \textbf{Age groups.} The teen share counts only drivers aged \AgeTeenLow--\AgeTeenHigh{} or
+\AgeAdultLow--\AgeAdultHigh{}, so that teens are compared with working-age adults commuting at the
+same hours. Within the two periods this leaves out \NOtherAge{} drivers of other ages and
+\NUnknownAge{} of unknown age (\PctUnknownAge\%), leaving \NAgeScope{}.
+
+\item \textbf{Morning window.} A crash counts as morning if it happened between \WinStartClock{} and
+\WinEndClock~a.m., the hours of the school commute. \NMorning{} drivers remain; \NUnknownTime{}
+drivers in the two age groups have no crash time and are left out.
+
+\item \textbf{Smallest counties pooled for the models.} The \NSmallPooled{} counties with fewer than
+\SizeCutLow{} before-period crash per school-month weekday are pooled into one unit, because their
+yearly teen shares rest on a handful of drivers. The rule uses before-period data only. This gives
+\NUnits{} units and \NRowsA{} county-school-years.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Drivers behind the morning teen share. Steps 13--15 label rows rather than delete them;
+the counts are the drivers each label keeps in the share. Source: wrangling log and
+\texttt{data/processed/drivers.rds}.}
+\label{tab:cleaning}
+\small
+\tablefile{tab_cleaning.tex}
+\end{table}

@@ -73,9 +73,13 @@ The paper
 LaTeX
 1. The paper is LaTeX, written to compile with pdfLaTeX on Overleaf.
 2. Use only packages found in a standard LaTeX installation.
-3. One main file, main.tex, at the top level, pulls in one file per section from sections/, in
-   this order: abstract, introduction, literature review, data, methods, results, discussion and
-   limitations, conclusion, and an appendix describing the replication package.
+3. One main file, main.tex, at the top level, pulls in one file per section from sections/, following
+   Katie's report outline (2026-12-11, replacing the earlier order): title page; executive summary
+   (at most 250 words); 1 business problem; 2 data; 3 preparing the data; 4 exploratory analysis;
+   5 predictive models; 6 findings and recommendations; 7 limitations; 8 next steps; references;
+   appendices A codebook, B wrangling log, C AI-use statement, D literature review.
+   Every number in the text comes from replication/output/numbers.tex, written by
+   scripts/15_paper_outputs.R; no number is typed by hand.
 4. Citations are author and year (natbib), drawn only from references.bib. Every entry in
    references.bib has a DOI or a web address.
 5. All mathematics is typeset in math mode, with numbered display equations, in a math font that

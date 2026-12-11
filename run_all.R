@@ -65,7 +65,8 @@ n_dl  <- length(list.files("data/downloads", pattern = "(Crashes|Parties|Victims
 steps <- c("00_check_raw_data.R", "01_get_raw_data.R", "02_audit_raw_data.R", "03_clean_data.R",
            "09_model_variables.R", "04_make_codebook.R", "05_validate.R", "06_explore.R",
            "07_figure_style_sample.R", "08_figures.R", "10_model_regression.R", "11_model_panel.R",
-           "12_model_classification.R", "13_model_cases.R", "14_interactive_figures.R")
+           "12_model_classification.R", "13_model_cases.R", "14_interactive_figures.R",
+           "15_paper_outputs.R")
 if (n_raw < 58) {
   if (n_dl > 0) {
     say("Found ", n_raw, " of 58 county files in data/raw and ", n_dl,

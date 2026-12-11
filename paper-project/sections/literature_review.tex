@@ -3,6 +3,7 @@
 \label{sec:literature_review}
 
 % Drafted 2026-12-10 from documentation/literature_log.md; review comments resolved with Katie 2026-12-11.
+% 2026-12-11: this paper's own numbers in the gap paragraph now come from replication/output/numbers.tex.
 
 \subsection*{Adolescent sleep and school start times}
 
@@ -79,7 +80,7 @@ Two methodological points apply to a before-and-after comparison like this one.
 \citet{lopezbernal2017} set out how to evaluate an intervention introduced at a clear point
 in time, stressing that the expected impact be specified in advance and that seasonality and
 confounders that change over time be addressed, both relevant to a monthly school-year series
-that spans 2016 to 2025.
+that spans \YearBeforeStart{} to \YearAfterEnd.
 \citet{barnett2005} show that regression to the mean can make natural variation look like real
 change, because unusually high or low values tend to be followed by values closer to the
 average; counties with unusually high teen shares before the law would therefore be expected
@@ -94,11 +95,11 @@ already differed \citep{vorona2011,vorona2014}. As \citet{dou2026} point out, ef
 estimated from such voluntary local adoption need not predict the effects of a statewide
 mandate, and their study of California's SB~328 examines sleep, mental health and academic
 outcomes rather than crashes.
-This paper provides statewide crash evidence on a mandatory start-time law across all 58
-California counties. Comparing teen drivers with drivers aged 25 to 64, it finds a change of
-$-0.09$ percentage points in the teen share of 6--9 a.m.\ crashes between the before and
-after periods, alongside a one-hour shift in the morning peak of teen crashes from 7 a.m.\ to
-8 a.m., suggesting that teen crashes were displaced later in the morning rather than reduced.
+This paper provides statewide crash evidence on a mandatory start-time law across all \NCounties
+California counties. Comparing teen drivers with drivers aged \AgeAdultLow{} to \AgeAdultHigh, it finds a change of
+\ShareChange{} percentage points in the teen share of \WinStartClock--\WinEndClock~a.m.\ crashes between the before and
+after periods, alongside a one-hour shift in the morning peak of teen crashes from \PeakHourBefore~a.m.\ to
+\PeakHourAfter~a.m., suggesting that teen crashes were displaced later in the morning rather than reduced.
 This is the same hour-by-hour shift that \citet{foss2019} found in one North Carolina county,
 although there it came with a 14\% overall decline in crash rates among 16- and 17-year-old
 drivers.

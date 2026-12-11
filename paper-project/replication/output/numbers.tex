@@ -1,0 +1,456 @@
+% numbers.tex -- written by scripts/15_paper_outputs.R; do not edit by hand.
+% Every number in the paper's text comes from one of these commands. Source of each in the comment.
+% drivers.rds: youngest age in group 16-18
+\newcommand{\AgeTeenLow}{16}
+% drivers.rds: oldest age in group 16-18
+\newcommand{\AgeTeenHigh}{18}
+% drivers.rds: youngest age in group 25-64
+\newcommand{\AgeAdultLow}{25}
+% drivers.rds: oldest age in group 25-64
+\newcommand{\AgeAdultHigh}{64}
+% drivers.rds: first hour of the morning window
+\newcommand{\WinStartHour}{6}
+% drivers.rds: morning window ends at the end of this hour minus one minute
+\newcommand{\WinEndHour}{9}
+% drivers.rds: last hour in the morning window
+\newcommand{\WinLastHour}{8}
+% drivers.rds: start of the morning window (clock time)
+\newcommand{\WinStartClock}{6:00}
+% drivers.rds: end of the morning window (clock time, last minute)
+\newcommand{\WinEndClock}{8:59}
+% drivers.rds: start of the afternoon window (12-hour clock)
+\newcommand{\AftStartClock}{3:00}
+% drivers.rds: end of the afternoon window (12-hour clock, last minute)
+\newcommand{\AftEndClock}{6:59}
+% drivers.rds: first afternoon-window hour (12-hour clock)
+\newcommand{\AftStartHour}{3}
+% drivers.rds: afternoon window ends (12-hour clock)
+\newcommand{\AftEndHour}{7}
+% drivers.rds: first before-period school year
+\newcommand{\SYBeforeFirst}{2016--17}
+% drivers.rds: last before-period school year
+\newcommand{\SYBeforeLast}{2018--19}
+% drivers.rds: first after-period school year
+\newcommand{\SYAfterFirst}{2022--23}
+% drivers.rds: last after-period school year
+\newcommand{\SYAfterLast}{2024--25}
+% drivers.rds: school years per period
+\newcommand{\NSYEach}{3}
+% drivers.rds: school years in the study
+\newcommand{\NSY}{6}
+% drivers.rds: calendar year the before period starts
+\newcommand{\YearBeforeStart}{2016}
+% drivers.rds: calendar year the before period ends
+\newcommand{\YearBeforeEnd}{2019}
+% drivers.rds: calendar year the after period starts
+\newcommand{\YearAfterStart}{2022}
+% drivers.rds: calendar year the after period ends
+\newcommand{\YearAfterEnd}{2025}
+% drivers.rds: first date with law_on = TRUE (SB 328 in effect)
+\newcommand{\LawDate}{July~1, 2022}
+% drivers.rds: first December day outside the school month
+\newcommand{\BreakStartDay}{18}
+% SB 328: earliest high school start (a.m.); policy constant, also in the figure captions
+\newcommand{\LawStartTime}{8:30}
+% proposal.md prescriptive statement: confidence level for the constraints; policy constant
+\newcommand{\CILevel}{95}
+% drivers.rds: counties
+\newcommand{\NCounties}{58}
+% wrangling_log.md step 1: rows in the 58 county files
+\newcommand{\NRawRows}{2,684,376}
+% drivers.rds rows (wrangling log step 4)
+\newcommand{\NDrivers}{2,099,850}
+% rows removed in step 4 (repeated party rows and non-drivers)
+\newcommand{\NRemovedRepeat}{584,526}
+% drivers.rds: school-month weekdays in the before or after period
+\newcommand{\NScope}{1,081,341}
+% drivers.rds: before-period school-month drivers
+\newcommand{\NScopeBefore}{598,894}
+% drivers.rds: after-period school-month drivers
+\newcommand{\NScopeAfter}{482,447}
+% drivers.rds: school-month drivers in 2019-20 to 2021-22 (left out)
+\newcommand{\NBetween}{466,006}
+% drivers.rds: drivers outside school months
+\newcommand{\NNotSchool}{552,503}
+% drivers.rds: in-period drivers aged 16-18 or 25-64
+\newcommand{\NAgeScope}{764,395}
+% drivers.rds: in-period drivers with unknown age
+\newcommand{\NUnknownAge}{54,924}
+% drivers.rds: in-period drivers of other ages
+\newcommand{\NOtherAge}{262,022}
+% drivers.rds: in-scope-age drivers with unknown crash time
+\newcommand{\NUnknownTime}{859}
+% drivers.rds: morning drivers aged 16-18 or 25-64 (both periods)
+\newcommand{\NMorning}{139,303}
+% share of in-period drivers with unknown age (%)
+\newcommand{\PctUnknownAge}{5.08}
+% fig05 data: teen drivers, before
+\newcommand{\NTeenBefore}{3,369}
+% fig05 data: teen drivers, after
+\newcommand{\NTeenAfter}{2,455}
+% fig05 data: drivers 16-18 or 25-64, before
+\newcommand{\NDrvBefore}{79,852}
+% fig05 data: drivers 16-18 or 25-64, after
+\newcommand{\NDrvAfter}{59,451}
+% fig05 data: morning teen share before (%)
+\newcommand{\ShareBefore}{4.22}
+% fig05 data: morning teen share after (%)
+\newcommand{\ShareAfter}{4.13}
+% fig05 data: after minus before (percentage points), from the rounded shares as in Figure 5
+\newcommand{\ShareChange}{\ensuremath{-0.09}}
+% sq06: SD of the 27 before-period monthly shares (pp)
+\newcommand{\SDMonthly}{0.475}
+% sq06: change / SD
+\newcommand{\ChangeInSD}{\ensuremath{-0.19}}
+% sq04: before-period school months
+\newcommand{\NMonthsBefore}{27}
+% sq04: mean of before-period monthly shares (%)
+\newcommand{\MeanMonthly}{4.19}
+% fig16 data: after-period school months
+\newcommand{\NMonthsAfter}{27}
+% fig16 data: lowest before-period monthly share (%)
+\newcommand{\BeforeMonthLow}{3.50}
+% fig16 data: highest before-period monthly share (%)
+\newcommand{\BeforeMonthHigh}{5.27}
+% fig16 data: lowest after-period monthly share (%)
+\newcommand{\AfterMonthLow}{3.33}
+% fig16 data: highest after-period monthly share (%)
+\newcommand{\AfterMonthHigh}{5.01}
+% fig16 data: SD of after-period monthly shares (pp)
+\newcommand{\SDMonthlyAfter}{0.463}
+% fig16 data: after-period months below the before-period mean
+\newcommand{\MonthsBelowMean}{15}
+% fig16 data: after-period months within the before mean +/- 1 SD
+\newcommand{\MonthsInBand}{18}
+% fig09 data: before-period school-month weekdays
+\newcommand{\NWeekdaysBefore}{555}
+% fig09 data: after-period school-month weekdays
+\newcommand{\NWeekdaysAfter}{556}
+% fig09 data: teen drivers per weekday, before
+\newcommand{\TeenPerDayBefore}{6.07}
+% fig09 data: teen drivers per weekday, after
+\newcommand{\TeenPerDayAfter}{4.42}
+% fig09 data: % change in teen drivers per weekday
+\newcommand{\TeenPctChange}{\ensuremath{-27}}
+% fig09 data: % fall in teen drivers per weekday (absolute value)
+\newcommand{\TeenPctFall}{27}
+% fig09 data: % fall in adult drivers per weekday (absolute value)
+\newcommand{\AdultPctFall}{26}
+% fig09 data: adult drivers per weekday, before
+\newcommand{\AdultPerDayBefore}{137.8}
+% fig09 data: adult drivers per weekday, after
+\newcommand{\AdultPerDayAfter}{102.5}
+% fig09 data: % change in adult drivers per weekday
+\newcommand{\AdultPctChange}{\ensuremath{-26}}
+% fig13 data: hour with the highest teen share, before
+\newcommand{\PeakHourBefore}{7}
+% fig13 data: hour with the highest teen share, after
+\newcommand{\PeakHourAfter}{8}
+% fig13 data: teen share at the before-period peak hour, before
+\newcommand{\ShareSevenBefore}{5.60}
+% fig13 data: teen share at the before-period peak hour, after
+\newcommand{\ShareSevenAfter}{3.93}
+% fig13 data: teen share at the after-period peak hour, before
+\newcommand{\ShareEightBefore}{3.69}
+% fig13 data: teen share at the after-period peak hour, after
+\newcommand{\ShareEightAfter}{5.33}
+% fig13 data: teen drivers per school day at the before peak hour, before
+\newcommand{\DaySevenBefore}{3.24}
+% fig13 data: same hour, after
+\newcommand{\DaySevenAfter}{1.56}
+% fig13 data: teen drivers per school day at the after peak hour, before
+\newcommand{\DayEightBefore}{2.07}
+% fig13 data: same hour, after
+\newcommand{\DayEightAfter}{2.42}
+% fig11 data: teen share, fatal or severe, before
+\newcommand{\SevShareBefore}{3.48}
+% fig11 data: teen share, fatal or severe, after
+\newcommand{\SevShareAfter}{4.25}
+% fig11 data: teen drivers, fatal or severe, before
+\newcommand{\SevTeenBefore}{126}
+% fig11 data: teen drivers, fatal or severe, after
+\newcommand{\SevTeenAfter}{146}
+% fig11 data: drivers, fatal or severe, before
+\newcommand{\SevDrvBefore}{3,621}
+% fig11 data: drivers, fatal or severe, after
+\newcommand{\SevDrvAfter}{3,437}
+% fig11 data: teen share, other injury, before
+\newcommand{\OthShareBefore}{4.25}
+% fig11 data: teen share, other injury, after
+\newcommand{\OthShareAfter}{4.12}
+% fig15 data: counties or county groups
+\newcommand{\NUnitsFig}{40}
+% fig15 data: units whose share fell
+\newcommand{\NUnitsFell}{26}
+% fig15 data: unit with the most drivers
+\newcommand{\LargestUnit}{Los Angeles}
+% fig15 data: largest unit, share before (%)
+\newcommand{\LargestBefore}{2.82}
+% fig15 data: largest unit, share after (%)
+\newcommand{\LargestAfter}{2.99}
+% fig15 data: unit with the second most drivers
+\newcommand{\SecondUnit}{San Diego}
+% fig15 data: second-largest unit, share before (%)
+\newcommand{\SecondBefore}{3.94}
+% fig15 data: second-largest unit, share after (%)
+\newcommand{\SecondAfter}{3.81}
+% fig15 data: counties in the grouped unit
+\newcommand{\NPooledFig}{19}
+% correlation_matrix.csv: variables other than the target
+\newcommand{\NCorrVars}{34}
+% correlation_matrix.csv: |r| >= 0.2 with the morning teen share
+\newcommand{\NCorrMorning}{3}
+% correlation_matrix.csv: |r| >= 0.2 with below baseline
+\newcommand{\NCorrBelow}{3}
+% threshold used in the heat map (scripts/06_explore.R)
+\newcommand{\CorrCut}{0.2}
+% correlation_matrix.csv: morning share vs below baseline
+\newcommand{\CorrMorningBelow}{\ensuremath{-0.52}}
+% correlation_matrix.csv: morning share vs baseline
+\newcommand{\CorrMorningBase}{0.43}
+% county_month.rds rows
+\newcommand{\NCountyMonths}{3,132}
+% model_county_year.rds: units
+\newcommand{\NUnits}{40}
+% model_county_year.rds: units that are single counties
+\newcommand{\NSingleCounties}{39}
+% model_county_year.rds: rows (model a)
+\newcommand{\NRowsA}{240}
+% counties pooled into the small-county unit
+\newcommand{\NSmallPooled}{19}
+% model_county_year.rds: after-period rows (model b)
+\newcommand{\NRowsB}{120}
+% model_a_estimates: intercept
+\newcommand{\AInt}{1.3118}
+% model_a_estimates: baseline slope
+\newcommand{\ABase}{0.3589}
+% model_a_estimates: size 1-10
+\newcommand{\AMid}{\ensuremath{-0.2392}}
+% model_a_estimates: size over 10
+\newcommand{\ALarge}{\ensuremath{-0.6645}}
+% model_a_estimates: afternoon slope
+\newcommand{\AAft}{0.3637}
+% model_a_estimates: baseline slope, 2 decimals
+\newcommand{\ABaseTwo}{0.36}
+% model_a_estimates: afternoon slope, 2 decimals
+\newcommand{\AAftTwo}{0.36}
+% model_a_estimates: size 1-10, 2 decimals
+\newcommand{\AMidTwo}{\ensuremath{-0.24}}
+% model_a_estimates: size over 10, 2 decimals
+\newcommand{\ALargeTwo}{\ensuremath{-0.66}}
+% model_a_fit: R-squared
+\newcommand{\ARsq}{0.277}
+% model_a_fit: R-squared as %
+\newcommand{\ARsqPct}{28}
+% model_a_fit: adjusted R-squared
+\newcommand{\AAdjRsq}{0.265}
+% model_a_fit: RMSE (pp)
+\newcommand{\ARmse}{2.40}
+% model a residuals: % within 3 pp
+\newcommand{\AWithinThree}{84}
+% threshold for the residual summary (pp), as in the residual figure title
+\newcommand{\AWithinCut}{3}
+% model a residuals: largest (pp)
+\newcommand{\ALargestRes}{11.5}
+% model_a_panel_fit: R-squared
+\newcommand{\PRsq}{0.576}
+% model_a_panel_fit: R-squared as %
+\newcommand{\PRsqPct}{58}
+% model_a_panel_fit: RMSE (pp)
+\newcommand{\PRmse}{1.84}
+% model_a_panel_estimates: baseline slope
+\newcommand{\PBase}{\ensuremath{-2.1114}}
+% panel residuals: % within 3 pp
+\newcommand{\PWithinThree}{89}
+% model_b_estimates: intercept
+\newcommand{\BInt}{0.6905}
+% model_b_estimates: baseline slope
+\newcommand{\BBase}{0.0986}
+% model_b_estimates: size 1-10
+\newcommand{\BMid}{\ensuremath{-0.1994}}
+% model_b_estimates: size over 10
+\newcommand{\BLarge}{0.1210}
+% model_b_estimates: parties per crash
+\newcommand{\BParty}{\ensuremath{-0.1586}}
+% model_b_estimates: afternoon slope
+\newcommand{\BAft}{\ensuremath{-0.0273}}
+% model_b_estimates: baseline slope, 2 decimals
+\newcommand{\BBaseTwo}{0.10}
+% model_b_estimates: baseline slope in percentage points of probability
+\newcommand{\BBasePts}{10}
+% model_b_fit: R-squared
+\newcommand{\BRsq}{0.186}
+% model_b_fit: rows with target 1
+\newcommand{\BYes}{77}
+% model_b_fit: rows with target 0
+\newcommand{\BNo}{43}
+% model_b_fit: share of rows with target 1 (%)
+\newcommand{\BShareYes}{64}
+% model_b_fit: lowest prediction
+\newcommand{\BMinPred}{0.246}
+% model_b_fit: highest prediction
+\newcommand{\BMaxPred}{1.015}
+% model_b_fit: predictions below 0
+\newcommand{\BBelowZero}{0}
+% model_b_fit: predictions above 1
+\newcommand{\BAboveOne}{9}
+% model_b_fit: share of predictions outside 0-1 (%)
+\newcommand{\BShareOutside}{7.5}
+% model_b_fit: classification cut-off
+\newcommand{\BCutoff}{0.5}
+% model_b_fit: share classified correctly (%)
+\newcommand{\BCorrect}{70.0}
+% model_b_fit: share correct by always predicting the majority (%)
+\newcommand{\BMajority}{64.2}
+% model b: mean prediction, rows with target 1
+\newcommand{\BMeanYes}{0.71}
+% model b: mean prediction, rows with target 0
+\newcommand{\BMeanNo}{0.52}
+% model_cases.csv row 1: model (a) prediction (%)
+\newcommand{\CaseLargePredA}{4.19}
+% model_cases.csv row 1: model (b) probability
+\newcommand{\CaseLargePredB}{0.735}
+% model_cases.csv row 1: baseline share (%)
+\newcommand{\CaseLargeBase}{4.49}
+% model_cases.csv row 1: afternoon share (%)
+\newcommand{\CaseLargeAft}{5.31}
+% model_cases.csv row 1: units behind the values
+\newcommand{\CaseLargeUnits}{13}
+% model_cases.csv row 2: model (a) prediction (%)
+\newcommand{\CaseMidPredA}{5.97}
+% model_cases.csv row 2: model (b) probability
+\newcommand{\CaseMidPredB}{0.574}
+% model_cases.csv row 2: baseline share (%)
+\newcommand{\CaseMidBase}{6.38}
+% model_cases.csv row 2: afternoon share (%)
+\newcommand{\CaseMidAft}{7.18}
+% model_cases.csv row 2: units behind the values
+\newcommand{\CaseMidUnits}{26}
+% model_cases.csv row 3: model (a) prediction (%)
+\newcommand{\CaseRuralPredA}{6.76}
+% model_cases.csv row 3: model (b) probability
+\newcommand{\CaseRuralPredB}{0.759}
+% model_cases.csv row 3: baseline share (%)
+\newcommand{\CaseRuralBase}{8.09}
+% model_cases.csv row 3: afternoon share (%)
+\newcommand{\CaseRuralAft}{7.64}
+% model_cases.csv row 3: units behind the values
+\newcommand{\CaseRuralUnits}{8}
+% model_cases.csv: how the rural case was formed
+\newcommand{\CaseRuralNote}{typical of the 8 smallest counties modelled separately}
+% model_a_estimates: fitted right-hand side
+\newcommand{\AFitRHS}{ 1.3118 + 0.3589\,b_{it} - 0.2392\,M_i - 0.6645\,L_i + 0.3637\,a_i}
+% model_b_estimates: fitted right-hand side
+\newcommand{\BFitRHS}{ 0.6905 + 0.0986\,b_{it} - 0.1994\,M_i + 0.1210\,L_i - 0.1586\,q_i - 0.0273\,a_i}
+% codebook.md: variables documented
+\newcommand{\NCodebookVars}{142}
+% variables shown in Appendix A
+\newcommand{\NCodebookShown}{47}
+% wrangling_log.md: steps shown in Appendix B
+\newcommand{\NLogSteps}{31}
+% model_a_estimates: p-value, baseline
+\newcommand{\APBase}{<0.001}
+% model_a_estimates: p-value, size 1-10
+\newcommand{\APMid}{0.815}
+% model_a_estimates: p-value, size over 10
+\newcommand{\APLarge}{0.543}
+% model_a_estimates: p-value, afternoon
+\newcommand{\APAft}{0.002}
+% model_b_estimates: p-value, baseline
+\newcommand{\BPBase}{0.002}
+% model_b_estimates: p-value, size 1-10
+\newcommand{\BPMid}{0.488}
+% model_b_estimates: p-value, size over 10
+\newcommand{\BPLarge}{0.710}
+% model_b_estimates: p-value, parties per crash
+\newcommand{\BPParty}{0.689}
+% model_b_estimates: p-value, afternoon
+\newcommand{\BPAft}{0.380}
+% model_b_estimates: size 1-10 in percentage points of probability
+\newcommand{\BMidPts}{\ensuremath{-19.9}}
+% model_b_estimates: size over 10 in percentage points of probability
+\newcommand{\BLargePts}{12.1}
+% model_b_estimates: party slope x 0.1, in percentage points of probability
+\newcommand{\BPartyTenth}{\ensuremath{-1.6}}
+% model_b_estimates: afternoon slope in percentage points of probability
+\newcommand{\BAftPts}{\ensuremath{-2.7}}
+% model_b_fit: adjusted R-squared
+\newcommand{\BAdjRsq}{0.151}
+% model_county_year.rds after rows: lowest parties per crash
+\newcommand{\PartyLow}{1.70}
+% model_county_year.rds after rows: highest parties per crash
+\newcommand{\PartyHigh}{2.46}
+% model_b_confusion: rows predicted yes
+\newcommand{\BPredYes}{93}
+% model_b_confusion: rows predicted no
+\newcommand{\BPredNo}{27}
+% model_b_confusion: actual yes, predicted yes
+\newcommand{\BTruePos}{67}
+% model_b_confusion: actual yes, predicted no
+\newcommand{\BFalseNeg}{10}
+% model_b_confusion: actual no, predicted yes
+\newcommand{\BFalsePos}{26}
+% model_b_confusion: actual no, predicted no
+\newcommand{\BTrueNeg}{17}
+% model_b_confusion: % of actual yes predicted yes
+\newcommand{\BYesCaught}{87}
+% model_b_confusion: % of actual no predicted no
+\newcommand{\BNoCaught}{40}
+% model_a_panel_estimates: intercept (reference unit)
+\newcommand{\PInt}{8.1692}
+% model_a_panel: reference unit (no unit-effect row)
+\newcommand{\PRefUnit}{Alameda}
+% model_a_panel_fit: adjusted R-squared
+\newcommand{\PAdjRsq}{0.491}
+% model_a_panel_estimates: unit effects estimated
+\newcommand{\NUnitEffects}{39}
+% model a: lowest prediction (%)
+\newcommand{\AMinPred}{1.94}
+% model a: highest prediction (%)
+\newcommand{\AMaxPred}{9.22}
+% model_county_year.rds: lowest morning teen share (%)
+\newcommand{\YMin}{0.00}
+% model_county_year.rds: highest morning teen share (%)
+\newcommand{\YMax}{16.22}
+% model_county_year.rds: lowest baseline (%)
+\newcommand{\BaseMin}{1.02}
+% model_county_year.rds: highest baseline (%)
+\newcommand{\BaseMax}{12.90}
+% model_cases: small rural minus large urban prediction (pp)
+\newcommand{\CaseGap}{2.57}
+% size_group cut point (crashes per weekday), scripts/09 step 24
+\newcommand{\SizeCutLow}{1}
+% size_group cut point (crashes per weekday), scripts/09 step 24
+\newcommand{\SizeCutHigh}{10}
+% county.rds: counties under 1 crash per weekday
+\newcommand{\NSizeUnder}{19}
+% county.rds: counties 1-10
+\newcommand{\NSizeMid}{26}
+% county.rds: counties over 10
+\newcommand{\NSizeOver}{13}
+% drivers.rds: first crash date
+\newcommand{\DateFirst}{September~1, 2016}
+% drivers.rds: last crash date
+\newcommand{\DateLast}{May~30, 2025}
+% wrangling_log step 1: columns in the county files
+\newcommand{\NRawCols}{121}
+% wrangling_log step 1: privacy columns not read
+\newcommand{\NPrivacyCols}{12}
+% wrangling_log step 4: repeated party rows removed
+\newcommand{\NRepeatRows}{339,955}
+% wrangling_log step 4: non-driver parties removed
+\newcommand{\NNonDrivers}{244,571}
+% wrangling_log step 6: PARTY_AGE 998 set to missing
+\newcommand{\NAgeMissing}{108,840}
+% wrangling_log step 7: implausible ages kept
+\newcommand{\NOddAge}{2,651}
+% wrangling_log step 8: unknown crash times
+\newcommand{\NTimeMissing}{2,887}
+% wrangling_log step 22: columns dropped
+\newcommand{\NDroppedCols}{14}
+% wrangling_log step 22: columns in the driver table
+\newcommand{\NFinalCols}{104}
+% county_month.rds rows (58 counties x 54 school months)
+\newcommand{\NCountyMonthsAll}{3,132}
+% drivers.rds: school months, all nine school years
+\newcommand{\NSchoolMonths}{81}

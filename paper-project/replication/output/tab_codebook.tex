@@ -1,0 +1,59 @@
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}}
+\caption{Codebook of the variables used in the analysis, from documentation/codebook.md.}\label{tab:codebook}\\
+\toprule
+File & Variable & Label & Type & Units \\
+\midrule
+\endfirsthead
+\toprule
+File & Variable & Label & Type & Units \\
+\midrule
+\endhead
+drivers & \texttt{severity} & Crash Severity & ordered factor & code \\
+drivers & \texttt{county} & County & factor &  \\
+drivers & \texttt{school\_\allowbreak{}month} & On a school-month day & TRUE/\allowbreak{}FALSE &  \\
+drivers & \texttt{school\_\allowbreak{}year} & School year & text & school year \\
+drivers & \texttt{period} & Study period & factor &  \\
+drivers & \texttt{age\_\allowbreak{}group} & Driver age group & factor &  \\
+drivers & \texttt{teen} & Teen driver (16-18) & TRUE/\allowbreak{}FALSE &  \\
+drivers & \texttt{hour} & Crash hour & whole number & hour of day \\
+drivers & \texttt{window} & Time-of-day window & factor &  \\
+county\_\allowbreak{}month & \texttt{county} & County & factor &  \\
+county\_\allowbreak{}month & \texttt{period} & Study period & factor &  \\
+county\_\allowbreak{}month & \texttt{school\_\allowbreak{}year} & School year & text & school year \\
+county\_\allowbreak{}month & \texttt{month} & Month & whole number & month \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}drivers\_\allowbreak{}morning} & Morning drivers aged 16-18 or 25-64 & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}teen\_\allowbreak{}morning} & Morning teen drivers & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{teen\_\allowbreak{}share\_\allowbreak{}morning} & Morning teen share & number & percent \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}drivers\_\allowbreak{}afternoon} & Afternoon drivers aged 16-18 or 25-64 & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}teen\_\allowbreak{}afternoon} & Afternoon teen drivers & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{teen\_\allowbreak{}share\_\allowbreak{}afternoon} & Afternoon teen share & number & percent \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}drivers\_\allowbreak{}all\_\allowbreak{}day} & All-day drivers aged 16-18 or 25-64 & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{n\_\allowbreak{}teen\_\allowbreak{}all\_\allowbreak{}day} & All-day teen drivers & whole number & drivers \\
+county\_\allowbreak{}month & \texttt{teen\_\allowbreak{}share\_\allowbreak{}all\_\allowbreak{}day} & All-day teen share & number & percent \\
+county\_\allowbreak{}month & \texttt{baseline\_\allowbreak{}share} & Before-period baseline morning teen share & number & percent \\
+county\_\allowbreak{}month & \texttt{below\_\allowbreak{}baseline} & Below baseline (yes/no target) & whole number &  \\
+county & \texttt{county} & County & text &  \\
+county & \texttt{n\_\allowbreak{}crashes\_\allowbreak{}before} & Before-period crashes & whole number & crashes \\
+county & \texttt{county\_\allowbreak{}size} & County size & number & crashes per weekday \\
+model\_\allowbreak{}variables & \texttt{county} & County & factor &  \\
+model\_\allowbreak{}variables & \texttt{school\_\allowbreak{}year} & School year & text & school year \\
+model\_\allowbreak{}variables & \texttt{month} & Month & whole number & month \\
+model\_\allowbreak{}variables & \texttt{baseline\_\allowbreak{}share\_\allowbreak{}loyo} & Baseline share, own year left out & number & percent \\
+model\_\allowbreak{}variables & \texttt{size\_\allowbreak{}group} & County size group & factor &  \\
+model\_\allowbreak{}variables & \texttt{bp\_\allowbreak{}share\_\allowbreak{}afternoon} & Before-period afternoon teen share & number & percent \\
+model\_\allowbreak{}variables & \texttt{bp\_\allowbreak{}party\_\allowbreak{}count} & Before-period parties per crash & number & parties per crash \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{unit} & County or pooled small counties & text &  \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{period} & Study period & factor &  \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{school\_\allowbreak{}year} & School year & text & school year \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{n\_\allowbreak{}teen\_\allowbreak{}morning} & Morning teen drivers & whole number & drivers \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{n\_\allowbreak{}drivers\_\allowbreak{}morning} & Morning drivers aged 16-18 or 25-64 & whole number & drivers \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{n\_\allowbreak{}teen\_\allowbreak{}afternoon} & Afternoon teen drivers & whole number & drivers \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{n\_\allowbreak{}drivers\_\allowbreak{}afternoon} & Afternoon drivers aged 16-18 or 25-64 & whole number & drivers \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{teen\_\allowbreak{}share\_\allowbreak{}morning} & Morning teen share & number & percent \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{baseline\_\allowbreak{}share\_\allowbreak{}year} & Baseline share, own year left out & number & percent \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{size\_\allowbreak{}group} & County size group & factor &  \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{bp\_\allowbreak{}share\_\allowbreak{}afternoon} & Before-period afternoon teen share & number & percent \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{bp\_\allowbreak{}party\_\allowbreak{}count} & Before-period parties per crash & number & parties per crash \\
+model\_\allowbreak{}county\_\allowbreak{}year & \texttt{below\_\allowbreak{}baseline\_\allowbreak{}year} & Below baseline (yes/no target) & whole number &  \\
+\bottomrule
+\end{longtable}

@@ -1,0 +1,31 @@
+% Executive summary (at most 250 words). Every number is a command from replication/output/numbers.tex.
+\section*{Executive Summary}
+\label{sec:summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+\textbf{Problem.} Since \LawDate, SB~328 has barred California high schools from starting before
+\LawStartTime~a.m. \citep{sb328}. Legislators deciding whether to keep, repeal or copy the law need
+to know whether teen drivers' share of morning crashes fell afterwards.
+
+\textbf{Data.} Police-reported fatal and injury crashes from TIMS \citep{tims2026}: \NDrivers{}
+drivers, of whom \NMorning{} were aged \AgeTeenLow--\AgeTeenHigh{} or \AgeAdultLow--\AgeAdultHigh{}
+and crashed between \WinStartClock{} and \WinEndClock~a.m. on school-month weekdays in
+\NSYEach{} school years before and \NSYEach{} after the law.
+
+\textbf{Findings.}
+(1)~The teen share moved from \ShareBefore\% to \ShareAfter\% (\ShareChange{} percentage points),
+\ChangeInSD{} of a before-period monthly standard deviation: no fall larger than one standard
+deviation.
+(2)~Teen drivers per weekday fell by \TeenPctFall\% and adults by \AdultPctFall\%, so the
+share barely moved.
+(3)~The teen share's peak hour moved from \PeakHourBefore~a.m. to \PeakHourAfter~a.m.
+
+\textbf{Models.} A regression explains \ARsqPct\% of the variation in county-school-year teen
+shares, with a typical error of \ARmse{} percentage points; past teen shares, not county size, carry
+the predictions. A yes/no model classifies \BCorrect\% of rows correctly against \BMajority\% for
+always guessing ``below''. Both were judged on the rows they were fitted to, and neither can say the
+law caused any change.
+
+\textbf{Recommendation.} Do not read the statewide share as evidence that SB~328 helped or harmed
+teen drivers; track the hour-by-hour timing and teen crashes per licensed teen driver instead.
+% DRAFT recommendation for Katie to check.

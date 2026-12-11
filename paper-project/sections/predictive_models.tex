@@ -1,0 +1,282 @@
+% 5. Predictive models
+\section{Predictive Models}
+\label{sec:models}
+
+To see how morning teen crashes changed after California's later school start law SB~328, I analysed
+weekday crash data from \WinStartClock{} to \WinEndClock~a.m. during the school year,
+September--May, excluding the winter break from December~\BreakStartDay{} to the end of December. I
+compared drivers aged \AgeTeenLow--\AgeTeenHigh{} to adults aged \AgeAdultLow--\AgeAdultHigh{} across
+all California counties over \NSY{} school years, \NSYEach{} before the law (\SYBeforeFirst{} to
+\SYBeforeLast) and \NSYEach{} after it began in July~\YearAfterStart{} (\SYAfterFirst{} to
+\SYAfterLast). Using ordinary least squares regression, I predicted each county's morning teen crash
+share from its size group and its pre-law morning and afternoon teen crash shares, and, in a second
+model, whether that share fell below the county's own pre-law share. Every estimate below comes
+from \path{replication/output}.
+
+\subsection{Notation and variables}
+\label{sec:notation}
+
+Each model row is a unit $i$, one of \NUnits{} units (\NSingleCounties{} single counties and the
+pooled group of the smallest counties), in a school year $t$. Let $\mathcal{B}$ be the set of the \NSYEach{} before-period school
+years. Let $n_{it}$ be the number of drivers aged \AgeTeenLow--\AgeTeenHigh{} or
+\AgeAdultLow--\AgeAdultHigh{} in morning crashes in unit $i$ during the school months of year $t$, and
+$n_{it}^{\mathrm{teen}}$ the number of them aged \AgeTeenLow--\AgeTeenHigh. The regression target is
+the unit's morning teen share in percent,
+\begin{equation}
+y_{it} = 100 \times \frac{n_{it}^{\mathrm{teen}}}{n_{it}},
+\label{eq:target-a}
+\end{equation}
+the county-school-year version of~\eqref{eq:share}. Its baseline is the same share pooled over the
+before-period years other than the row's own:
+\begin{equation}
+b_{it} = 100 \times
+\frac{\sum_{u \in \mathcal{B},\, u \neq t} n_{iu}^{\mathrm{teen}}}{\sum_{u \in \mathcal{B},\, u \neq t} n_{iu}},
+\label{eq:baseline}
+\end{equation}
+where $u$ runs over school years. For a before-period row this uses the other before-period
+years; for an after-period row, $t \notin \mathcal{B}$, so it uses all \NSYEach. Leaving the row's
+own year out keeps the target from appearing on both sides of the model.
+
+County size enters as a group. With $z_i$ the unit's before-period crashes per school-month weekday,
+the two indicators are
+\begin{equation}
+M_i = \begin{cases} 1 & \text{if } \SizeCutLow \le z_i < \SizeCutHigh,\\ 0 & \text{otherwise,}\end{cases}
+\qquad
+L_i = \begin{cases} 1 & \text{if } z_i \ge \SizeCutHigh,\\ 0 & \text{otherwise,}\end{cases}
+\label{eq:size}
+\end{equation}
+so the reference group, $M_i = L_i = 0$, is the pooled unit of the \NSmallPooled{} counties with
+$z_i < \SizeCutLow$. Two more predictors describe the unit before the law: $a_i$, its before-period
+afternoon teen share in percent (crashes from \AftStartClock{} to \AftEndClock~p.m., all
+before-period school months pooled), and $q_i$, the mean number of parties per crash among its
+before-period school-month drivers. Table~\ref{tab:notation} lists every symbol in the paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Notation. Each symbol has one meaning throughout the paper.}
+\label{tab:notation}
+\small
+\begin{tabular}{lp{0.62\textwidth}l}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$P$; $\mathrm{B}$, $\mathrm{A}$ & Period; the before and after periods & \eqref{eq:share} \\
+$N_P$, $N_P^{\mathrm{teen}}$ & Drivers in the two age groups in morning crashes in period $P$; those aged \AgeTeenLow--\AgeTeenHigh & \eqref{eq:share} \\
+$S_P$ & Statewide morning teen share in period $P$ (\%) & \eqref{eq:share} \\
+$\Delta$ & Change in the statewide share, $S_{\mathrm{A}} - S_{\mathrm{B}}$ (percentage points) & \eqref{eq:change} \\
+$s_j$, $j$, $J$ & Share in the $j$th before-period school month; month index; number of months & \eqref{eq:sd} \\
+$\bar{s}$, $\sigma_{\mathrm{B}}$ & Mean and standard deviation of the $s_j$ & \eqref{eq:sd} \\
+$i$, $t$, $u$ & Unit (county or pooled group); school year of the row; school year in a sum & \eqref{eq:target-a}, \eqref{eq:baseline} \\
+$\mathcal{B}$ & Set of before-period school years & \eqref{eq:baseline} \\
+$n_{it}$, $n_{it}^{\mathrm{teen}}$ & Morning drivers in the two age groups in unit $i$, year $t$; those aged \AgeTeenLow--\AgeTeenHigh & \eqref{eq:target-a} \\
+$y_{it}$ & Morning teen share of unit $i$ in year $t$ (\%), target of model (a) & \eqref{eq:target-a} \\
+$b_{it}$ & Baseline share, own year left out (\%) & \eqref{eq:baseline} \\
+$z_i$ & Before-period crashes per school-month weekday & \eqref{eq:size} \\
+$M_i$, $L_i$ & Indicators of size group \SizeCutLow--\SizeCutHigh{} and over \SizeCutHigh & \eqref{eq:size} \\
+$a_i$ & Before-period afternoon teen share (\%) & Section~\ref{sec:notation} \\
+$q_i$ & Before-period parties per crash & Section~\ref{sec:notation} \\
+$\beta_0, \dots, \beta_4$; $\varepsilon_{it}$ & Coefficients and error of model (a) & \eqref{eq:model-a} \\
+$\alpha_i$, $\theta$; $\nu_{it}$ & Unit level, baseline slope and error of the panel version & \eqref{eq:model-panel} \\
+$d_{it}$ & 1 if $y_{it} < b_{it}$ in an after-period year, else 0; target of model (b) & \eqref{eq:target-b} \\
+$\gamma_0, \dots, \gamma_5$; $\eta_{it}$ & Coefficients and error of model (b) & \eqref{eq:model-b} \\
+$\hat{y}_{it}$ & Model (a) prediction (\%) & \eqref{eq:fit-a} \\
+$\hat{\pi}_{it}$ & Model (b) prediction, read as a probability of $d_{it} = 1$ & \eqref{eq:fit-b} \\
+$\hat{d}_{it}$, $c$ & Predicted class; cut-off & \eqref{eq:rule} \\
+$\mathcal{R}$, $|\mathcal{R}|$ & Rows a model is fitted to; their number & \eqref{eq:rmse} \\
+$\bar{y}$ & Mean of $y_{it}$ over $\mathcal{R}$ & \eqref{eq:r2} \\
+$R^2$, RMSE & Share of variation explained; root mean squared error & \eqref{eq:r2}, \eqref{eq:rmse} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both models are judged by the same two measures, computed on the rows $\mathcal{R}$ they were fitted to:
+\begin{align}
+\mathrm{RMSE} &= \sqrt{\frac{1}{|\mathcal{R}|} \sum_{(i,t) \in \mathcal{R}} \left(y_{it} - \hat{y}_{it}\right)^2},
+\label{eq:rmse}\\
+R^2 &= 1 - \frac{\sum_{(i,t) \in \mathcal{R}} \left(y_{it} - \hat{y}_{it}\right)^2}{\sum_{(i,t) \in \mathcal{R}} \left(y_{it} - \bar{y}\right)^2},
+\label{eq:r2}
+\end{align}
+with $d_{it}$ and $\hat{\pi}_{it}$ in place of $y_{it}$ and $\hat{y}_{it}$ for model (b).
+
+\subsection{Regression: the morning teen share}
+\label{sec:model-a}
+
+\paragraph{Target and predictors.} Model (a) predicts $y_{it}$ in~\eqref{eq:target-a} for all
+\NRowsA{} county-school-years, before and after the law, by ordinary least squares with no weights:
+\begin{equation}
+y_{it} = \beta_0 + \beta_1 b_{it} + \beta_2 M_i + \beta_3 L_i + \beta_4 a_i + \varepsilon_{it}.
+\label{eq:model-a}
+\end{equation}
+Each predictor was chosen, with an expected direction, before the model was fitted. The baseline
+$b_{it}$ should be positive, because a county's mix of teen and adult commuters changes slowly.
+Smaller counties should have higher shares, because they have fewer adult commuters and more teens
+driving themselves to school, so $\beta_2$ and $\beta_3$ should be negative. The afternoon share
+$a_i$ should be weakly positive: a county where teens are a large share of afternoon crashes
+probably has many teen drivers, though afternoon trips are not tied to school start times. Every
+predictor is known from before-period data alone.
+
+\paragraph{Fitted equation.} Table~\ref{tab:model-a} gives the estimates. The fitted equation is
+\begin{equation}
+\hat{y}_{it} = \AFitRHS.
+\label{eq:fit-a}
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\caption{Model (a), equation~\eqref{eq:model-a}: ordinary least squares on \NRowsA{}
+county-school-years.}
+\label{tab:model-a}
+\small
+\tablefile{tab_model_a.tex}
+\end{table}
+
+\paragraph{What the slopes mean.} Holding the other predictors fixed, each percentage point of
+baseline share goes with a predicted morning share $\beta_1 = \ABaseTwo$ percentage points higher
+($p$-value \APBase), and each percentage point of before-period afternoon share with one
+$\beta_4 = \AAftTwo$ points higher ($p$-value \APAft). A county-school-year in size group
+\SizeCutLow--\SizeCutHigh{} has a predicted share $\beta_2 = \AMidTwo$ points different from the
+pooled smallest counties, and one over \SizeCutHigh{} $\beta_3 = \ALargeTwo$ points different; both
+are in the expected direction but small and statistically indistinguishable from zero ($p$-values
+\APMid{} and \APLarge). All four slopes describe association, not cause.
+
+\paragraph{Fit.} By~\eqref{eq:r2}, $R^2 = \ARsq$ (adjusted \AAdjRsq): the predictors explain
+\ARsqPct\% of the variation in $y_{it}$. By~\eqref{eq:rmse}, $\mathrm{RMSE} = \ARmse$ percentage
+points, and \AWithinThree\% of rows are predicted within \AWithinCut{} points
+(Figure~\ref{fig:model-a}). Predictions run from \AMinPred\% to \AMaxPred\%, inside the possible
+range. Because model (a) is fitted to after-period rows as well and has no term for the law, it
+describes how shares vary with county characteristics; it is not an estimate of what the after-period
+shares would have been without SB~328.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{fig_model_a_pred_vs_actual.pdf}
+\caption{Model (a): predicted $\hat{y}_{it}$ from~\eqref{eq:fit-a} against actual $y_{it}$.}
+\label{fig:model-a}
+\end{figure}
+
+\paragraph{Panel version.} A second version gives each unit its own level $\alpha_i$:
+\begin{equation}
+y_{it} = \alpha_i + \theta\, b_{it} + \nu_{it}.
+\label{eq:model-panel}
+\end{equation}
+The size indicators and $a_i$ never change within a unit, so the unit levels absorb them and they
+drop out. This version fits more closely, $R^2 = \PRsq$ (adjusted \PAdjRsq) and $\mathrm{RMSE} =
+\PRmse$ points (Figure~\ref{fig:panel}), but its slope $\theta = \PBase$ has the opposite sign to the
+expected one. The sign comes from how $b_{it}$ is built: within a unit, a before-period year's
+baseline is the average of the other two years, so when the year's own share is high its baseline
+is automatically low. Comparing each unit only with itself picks up that mirror effect, whereas
+model~\eqref{eq:model-a}, which compares units with each other, gives the expected positive slope.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{fig_model_a_panel_pred_vs_actual.pdf}
+\caption{Panel version of model (a), equation~\eqref{eq:model-panel}: predicted against actual.}
+\label{fig:panel}
+\end{figure}
+
+\paragraph{Predictions for the decision-maker's cases.} Table~\ref{tab:cases} applies the fitted
+equations to three typical county profiles. Model (a) predicts a morning teen crash share of
+\CaseLargePredA\% for a typical large urban county, \CaseMidPredA\% for a mid-size county, and
+\CaseRuralPredA\% for a small rural county (\CaseRuralNote). Because these three profiles differ
+across all model predictors at once, the gap cannot be attributed to county size alone; and the
+model's typical prediction error (\ARmse{} percentage points) is roughly as large as the entire
+urban-to-rural gap of \CaseGap{} points.
+
+\begin{table}[htbp]
+\centering
+\caption{Predictions for three county profiles from~\eqref{eq:fit-a} and~\eqref{eq:fit-b}. Units:
+counties behind each profile's values. The mid-size and small rural profiles are both in size group
+\SizeCutLow--\SizeCutHigh; the large urban profile is over \SizeCutHigh.}
+\label{tab:cases}
+\small
+\tablefile{tab_cases.tex}
+\end{table}
+
+\subsection{Classification: falling below the before-period share}
+\label{sec:model-b}
+
+\paragraph{Target and predictors.} For each of the \NRowsB{} after-period county-school-years, let
+\begin{equation}
+d_{it} = \begin{cases} 1 & \text{if } y_{it} < b_{it},\\ 0 & \text{otherwise,}\end{cases}
+\qquad t \notin \mathcal{B}.
+\label{eq:target-b}
+\end{equation}
+\BYes{} rows have $d_{it} = 1$ and \BNo{} have $d_{it} = 0$. Model (b) is a linear probability model, ordinary least squares
+on the $0$/$1$ target:
+\begin{equation}
+d_{it} = \gamma_0 + \gamma_1 b_{it} + \gamma_2 M_i + \gamma_3 L_i + \gamma_4 q_i + \gamma_5 a_i + \eta_{it}.
+\label{eq:model-b}
+\end{equation}
+The expected directions, again set before fitting, were: $\gamma_1$ positive, because a county with
+a high baseline has more room to fall and an unusually high average tends to be followed by lower
+values (regression to the mean); small counties more often below, so $\gamma_2$ and $\gamma_3$
+negative; $\gamma_4$ negative, because counties with more multi-vehicle commuter crashes have shares
+that rest on more drivers and swing less; and $\gamma_5$ weakly positive, because counties with many
+teen drivers have more teen crashes a later start could move out of the morning. Part of the link
+with $b_{it}$ is built in, since~\eqref{eq:target-b} is defined against it. A linear probability
+model was used because the project's models are ordinary least squares only; its coefficients read
+directly as changes in probability, at the cost of predictions that can fall outside $[0, 1]$.
+
+\paragraph{Fitted equation.} Table~\ref{tab:model-b} gives the estimates:
+\begin{equation}
+\hat{\pi}_{it} = \BFitRHS.
+\label{eq:fit-b}
+\end{equation}
+
+\begin{table}[htbp]
+\centering
+\caption{Model (b), equation~\eqref{eq:model-b}: linear probability model on \NRowsB{}
+after-period county-school-years.}
+\label{tab:model-b}
+\small
+\tablefile{tab_model_b.tex}
+\end{table}
+
+\paragraph{What the slopes mean.} Holding the other predictors fixed, each percentage point of
+baseline goes with a probability of falling below it $\gamma_1 = \BBaseTwo$ higher, or \BBasePts{}
+percentage points ($p$-value \BPBase); it is the only predictor with a clear relationship. Size group
+\SizeCutLow--\SizeCutHigh{} goes with a probability \BMidPts{} points different from the pooled
+smallest counties and size group over \SizeCutHigh{} with one \BLargePts{} points different ($p$-values
+\BPMid{} and \BPLarge). Parties per crash range only from \PartyLow{} to \PartyHigh{} in these rows,
+so a difference of a tenth of a party goes with \BPartyTenth{} points ($p$-value \BPParty); each
+percentage point of afternoon share goes with \BAftPts{} points ($p$-value \BPAft). Three estimates
+($\gamma_3$, $\gamma_5$ and the panel's $\theta$) came out opposite to the expected sign, all but
+$\theta$ far from distinguishable from zero.
+
+\paragraph{Fit and classification.} By~\eqref{eq:r2}, $R^2 = \BRsq$ (adjusted \BAdjRsq). A row is
+classified as below baseline when its predicted probability reaches the cut-off $c = \BCutoff$:
+\begin{equation}
+\hat{d}_{it} = \begin{cases} 1 & \text{if } \hat{\pi}_{it} \ge c,\\ 0 & \text{otherwise.}\end{cases}
+\label{eq:rule}
+\end{equation}
+Table~\ref{tab:confusion} compares $\hat{d}_{it}$ with $d_{it}$. The model classifies \BCorrect\%
+of rows correctly, only modestly better than the \BMajority\% achieved by always guessing
+``below''. It catches \BYesCaught\% of the rows that fell below baseline but only \BNoCaught\% of
+those that did not. Figure~\ref{fig:model-b} shows why: rows that fell below baseline have a higher
+mean prediction (\BMeanYes) than those that did not (\BMeanNo), but the two groups overlap.
+
+\begin{table}[htbp]
+\centering
+\caption{Model (b): classification table at cut-off $c = \BCutoff$, rule~\eqref{eq:rule}.}
+\label{tab:confusion}
+\small
+\tablefile{tab_confusion.tex}
+\end{table}
+
+\paragraph{Predictions outside $[0, 1]$.} The predictions $\hat{\pi}_{it}$ run from \BMinPred{} to
+\BMaxPred: \BBelowZero{} fall below $0$ and \BAboveOne{} rise above $1$, so \BShareOutside\% of
+predictions lie outside the range a probability can take. They are reported as fitted, not trimmed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{fig_model_b_predicted_by_actual.pdf}
+\caption{Model (b): predicted $\hat{\pi}_{it}$ from~\eqref{eq:fit-b} for rows with $d_{it} = 1$
+and $d_{it} = 0$.}
+\label{fig:model-b}
+\end{figure}
+
+\paragraph{Predictions for the decision-maker's cases.} Model (b) estimates a greater-than-even
+probability of falling below baseline after \YearAfterStart{} for every county profile in
+Table~\ref{tab:cases}: \CaseLargePredB{} for large urban, \CaseMidPredB{} for mid-size and
+\CaseRuralPredB{} for small rural. This mirrors the raw data, where \BShareYes\% of post-law
+county-school-years fell below their pre-law baseline.

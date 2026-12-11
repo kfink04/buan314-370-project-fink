@@ -1,0 +1,43 @@
+\begin{longtable}{rp{0.62\textwidth}rr}
+\caption{Wrangling log: every change made to the data, in order, from documentation/wrangling\_log.md.}\label{tab:wrangling}\\
+\toprule
+Step & What changed & Rows before & Rows after \\
+\midrule
+\endfirsthead
+\toprule
+Step & What changed & Rows before & Rows after \\
+\midrule
+\endhead
+1 & Read all 58 county files, keeping every column except the 12 privacy columns (121 $\rightarrow$ 109 columns). Not read: OFFICER\_ID, LATITUDE, LONGITUDE, POINT\_X, POINT\_Y, PRIMARY\_RD, SECONDARY\_RD, BEAT\_NUMBER, REPORTING\_DISTRICT, RACE, PARTY\_SOBRIETY, PARTY\_DRUG\_PHYSICAL. & 2,684,376 & 2,684,376 \\
+2 & Read every column as text; the text NA (Alameda only) set to blank. 2,547,034 cells changed from NA to blank in 39 columns (0 in the 13 analysis columns, as planned). & 2,684,376 & 2,684,376 \\
+3 & Trimmed spaces at the start or end of values in all kept columns. 8,158,012 values trimmed: COLLISION\_TIME 169,133 (as planned); other columns: PRIMARY\_RAMP 2,565,931; SECONDARY\_RAMP 2,548,725; OAF\_VIOL\_CAT 2,414,436; ROUTE\_SUFFIX 186,951; CHP\_VEHTYPE\_AT\_FAULT 130,093; POSTMILE\_PREFIX 120,418; PCF\_VIOL\_CATEGORY 12,688; VEHICLE\_MAKE 9,522; PCF\_CODE\_OF\_VIOL 56; PED\_ACTION 21; VICTIM\_SAFETY\_EQUIP\_2 19; VICTIM\_SAFETY\_EQUIP\_1 7; MOVE\_PRE\_ACC 6; VICTIM\_EJECTED 6. & 2,684,376 & 2,684,376 \\
+4 & Kept one row per CASE\_ID + PARTY\_NUMBER, then only drivers (PARTY\_TYPE 1). Removed 339,955 repeated rows of the same party (no party lost) and 244,571 non-driver parties. Victim columns on each driver row are those of the party's first row in the file. & 2,684,376 & 2,099,850 \\
+5 & Parties with PARTY\_TYPE '-' (not stated) treated as non-drivers. 1,014 parties; already removed within step 4's non-driver count, so 0 more rows here. & 2,099,850 & 2,099,850 \\
+6 & PARTY\_AGE 998 (unknown) set to missing; rows kept. 108,840 values set to missing. & 2,099,850 & 2,099,850 \\
+7 & Ages under 15 or over 100 kept as recorded. 2,651 values left unchanged (0 changes). & 2,099,850 & 2,099,850 \\
+8 & COLLISION\_TIME padded to 4 digits; unknown times (2500-2559) set to missing; rows kept. 144,265 values padded; 2,887 set to missing. & 2,099,850 & 2,099,850 \\
+9 & LIGHTING '-' (not stated) set to missing; rows kept. 5,766 values set to missing. & 2,099,850 & 2,099,850 \\
+10 & Blank PARTY\_COUNT left missing (no fill); rows kept. 2 values stay missing. & 2,099,850 & 2,099,850 \\
+11 & Set types and codebook labels on the analysis columns (date, whole numbers, labelled factors, TRUE/FALSE, county in title case). 0 values failed to convert; the other 96 columns stay as text with their original names. & 2,099,850 & 2,099,850 \\
+12 & Renamed the 13 analysis columns to short lowercase names. CASE\_ID $\rightarrow$ crash\_id; PARTY\_NUMBER $\rightarrow$ party\_id; COLLISION\_DATE $\rightarrow$ crash\_date; COLLISION\_TIME $\rightarrow$ crash\_time\_hhmm; ACCIDENT\_YEAR $\rightarrow$ year; DAY\_OF\_WEEK $\rightarrow$ weekday; COUNTY $\rightarrow$ county; COLLISION\_SEVERITY $\rightarrow$ severity; PARTY\_COUNT $\rightarrow$ n\_parties; LIGHTING $\rightarrow$ lighting; PARTY\_TYPE $\rightarrow$ party\_type; PARTY\_AGE $\rightarrow$ age; AT\_FAULT $\rightarrow$ at\_fault & 2,099,850 & 2,099,850 \\
+13 & Added school\_month, school\_year, period, law\_on and month; rows kept. Before 598,894; After 482,447; Between 466,006; Not school month 552,503. & 2,099,850 & 2,099,850 \\
+14 & Added age\_group and teen; rows kept. 16-18 71,817; 25-64 1,410,150; Other 509,043 (includes the 2,651 implausible ages); Unknown 108,840. & 2,099,850 & 2,099,850 \\
+15 & Added hour (0-23) and window (Morning 6:00-8:59, Afternoon 15:00-18:59, Other; missing when time unknown); rows kept. 2,887 drivers with no hour. In scope, morning: Before 3,369 teens of 79,852; After 2,455 teens of 59,451. & 2,099,850 & 2,099,850 \\
+16 & Built the county-month table: drivers aged 16-18 or 25-64, teen drivers and teen share for morning, afternoon and all day. New table, 3,132 rows (58 counties x 54 school months); 527 morning shares missing (no drivers). Driver table unchanged at 2,099,850 rows. & 0 & 3,132 \\
+17 & Added baseline\_share (average of the county's before-period morning shares for that calendar month) and below\_baseline (1 = after-period morning share below it, ties 0). 1,055 labelled rows (681 yes, 374 no) in 55 counties; 246 after-period rows with a share but no baseline above 0 kept with the target missing. & 3,132 & 3,132 \\
+18 & Built the county table: county\_size = before-period school-month weekday crashes per weekday. 58 rows; divisor 555 weekdays. & 0 & 58 \\
+19 & Exact counts kept in the processed tables (never posted); '<5' or grouping to be applied only in published output. 2,230 county-months have fewer than 5 morning teen drivers. & 3,132 & 3,132 \\
+20 & Audit problems in the 96 non-analysis columns left as read (not fixed). They remain documented in documentation/data\_audit.md. & 2,099,850 & 2,099,850 \\
+21 & Final check: all counts reproduce. 2,099,850 drivers; 598,894 Before; 482,447 After; 58 counties; 2,605 county-months; 1,055 labelled (681 yes, 374 no). & 2,099,850 & 2,099,850 \\
+22 & Dropped 14 raw columns whose values fall outside the codebook (driver table 118 $\rightarrow$ 104 columns). PRIMARY\_RAMP, SECONDARY\_RAMP, OAF\_VIOL\_CAT, SIDE\_OF\_HWY, INTERSECTION, COUNT\_PED\_INJURED, COUNT\_PED\_KILLED, VICTIM\_SAFETY\_EQUIP\_2, ROAD\_SURFACE, VICTIM\_EJECTED, VICTIM\_SAFETY\_EQUIP\_1, CONTROL\_DEVICE, PCF\_CODE\_OF\_VIOL, MOVE\_PRE\_ACC & 2,099,850 & 2,099,850 \\
+23 & Added baseline\_share\_loyo: mean of the county's before-period morning teen shares for the same calendar month, leaving out the row's own school year. Equal to baseline\_share on every after-period row. 1,263 before-period rows with a share have it (of 1,304). & 3,132 & 3,132 \\
+24 & Added size\_group from county\_size (before-period crashes per school-month weekday): Under 1, 1-10, Over 10 (1 and 10 go to the higher group). Counties: Under 1 19; 1-10 26; Over 10 13. & 3,132 & 3,132 \\
+25 & Added bp\_share\_afternoon: the county's mean before-period afternoon teen share over its before-period school months (months with no afternoon drivers left out). 58 counties have it; 0 have none. & 3,132 & 3,132 \\
+26 & Added bp\_party\_count: mean over the county's before-period school months of the monthly mean parties per crash (school-month drivers, all hours and ages). 58 counties have it; 0 have none. & 3,132 & 3,132 \\
+27 & Pooled the 19 counties with size\_group Under 1 (Alpine, Amador, Calaveras, Colusa, Del Norte, Glenn, Inyo, Lake, Lassen, Mariposa, Modoc, Mono, Plumas, San Benito, Sierra, Siskiyou, Tehama, Trinity, Tuolumne) into one unit, 'Small counties (19)'; the other 39 counties stay separate (40 units). No rows dropped; county-month rows only relabelled for steps 28-31. & 3,132 & 3,132 \\
+28 & Built the county-school-year table: one row per unit x school year (40 units x 6 school years = 240 rows), summing the county-month morning counts; teen\_share\_morning = 100 x teen / drivers over the school year. Every row has morning drivers (fewest 17). & 0 & 240 \\
+29 & Added baseline\_share\_year: the unit's before-period morning teen share pooled over the before-period school years other than the row's own (two years for before-period rows, all three for after-period rows). & 240 & 240 \\
+30 & Added size\_group (the unit's group; the pooled unit is Under 1), bp\_share\_afternoon (the unit's before-period afternoon teen share pooled over all before-period school months) and bp\_party\_count (mean parties per crash over the unit's before-period school-month drivers, all hours and ages). & 240 & 240 \\
+31 & Added below\_baseline\_year: after-period rows 1 if the morning teen share is below baseline\_share\_year, else 0 (ties 0); missing on before-period rows. 77 yes, 43 no. & 240 & 240 \\
+\bottomrule
+\end{longtable}

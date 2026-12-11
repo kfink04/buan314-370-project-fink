@@ -1,0 +1,38 @@
+% 8. Next steps
+\section{Next Steps}
+\label{sec:next}
+
+\subsection{Testing and improving the predictions in BUAN~381}
+\label{sec:buan381}
+
+% DRAFT for Katie to check.
+The models here were judged on the rows they were fitted to (Section~\ref{sec:limitations}). The
+first step is an honest test: fit model (a) on before-period rows only and compare its predictions
+for the after period with what happened, and fit model (b) with whole counties held back, so that
+each prediction is for a county the model has not seen. Repeating the split across counties
+(cross-validation) would show how much the fit measures in~\eqref{eq:rmse} and~\eqref{eq:r2} drop
+on new data. Model (b) could then be refitted as a logistic regression, which keeps every
+$\hat{\pi}_{it}$ inside $[0, 1]$, and compared with the linear probability model~\eqref{eq:model-b}
+at the same cut-off $c$. Predictors that measure exposure, such as licensed teen drivers or school
+enrolment per county, could replace the size group $M_i$, $L_i$, which explained little.
+
+\subsection{The prescriptive statement}
+\label{sec:prescriptive}
+
+The prescriptive statement asks: should the California Legislature keep or repeal its
+\LawStartTime~a.m. minimum high school start time, and should other states' legislatures adopt one?
+\begin{itemize}
+\item \textbf{Decision:} keep, repeal or adopt the minimum start time.
+\item \textbf{Objective:} minimise the statewide teen share in \WinStartHour--\WinEndHour~a.m.\
+crashes, $S_P$ in~\eqref{eq:share}, per school year.
+\item \textbf{Constraint:} the teen shares in \AftStartHour--\AftEndHour~p.m.\ crashes and in
+all-day crashes must not rise from the before period to the after period, where a rise counts only
+if its \CILevel\% confidence interval excludes zero.
+\item \textbf{Further data needed:} each high school's actual start time and whether its district
+is exempt, so that crashes can be linked to schools that changed; teen licensing and miles driven,
+so that the share can be turned into a risk per driver; and crash data for comparison states
+without a minimum start time, so that changes common to every state can be separated from the law.
+\end{itemize}
+This report's descriptive answer already speaks to the objective: $S_P$ moved by $\Delta =
+\ShareChange$ points. Testing the constraints, and attributing any change to the law, needs the data
+above.

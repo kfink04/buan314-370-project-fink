@@ -1,3 +1,45 @@
-% Data
+% 2. Data
 \section{Data}
 \label{sec:data}
+
+\subsection{Source and provenance}
+\label{sec:source}
+
+The data are the Statewide Integrated Traffic Records System (SWITRS) crash records, compiled by the
+California Highway Patrol from law-enforcement crash reports and distributed through the
+Transportation Injury Mapping System (TIMS) of the Safe Transportation Research and Education
+Center at the University of California, Berkeley \citep{tims2026}. For each of California's
+\NCounties{} counties, the Crashes, Parties and Victims tables were downloaded from the TIMS query
+tool, restricted to weekdays and to crash dates from September \YearBeforeStart{} to May \YearAfterEnd, and merged into one
+file per county by \path{scripts/00_merge_tims_county.R}. TIMS holds fatal and injury crashes
+only; crashes that damaged property alone are not in it. The crash dates run from \DateFirst{} to
+\DateLast, and records from January to May \YearAfterEnd{} are provisional.
+
+\subsection{What one row is}
+\label{sec:row}
+
+In the downloaded files one row is one victim of one party in one crash, so a driver with several
+injured passengers appears several times. The analysis counts \emph{drivers}: one row per party
+in a crash whose party type is driver. Figures in Section~\ref{sec:eda} are shares and counts of these
+drivers. The models in Section~\ref{sec:models} use a coarser row, one \emph{county-school-year}:
+one county, or the pooled group of the smallest counties, in one school year.
+
+\subsection{Size and coverage}
+\label{sec:size}
+
+The county files hold \NRawRows{} rows and \NRawCols{} columns, which become \NDrivers{} driver
+rows (Section~\ref{sec:preparing}). Of these, \NScope{} crashed on school-month weekdays in the before
+or after period and \NMorning{} were in the study's age groups and crashed between
+\WinStartClock{} and \WinEndClock~a.m. The model table has \NRowsA{} rows: \NUnits{} units
+(\NSingleCounties{} single counties and one group of \NSmallPooled{} small counties) over \NSY{}
+school years. Table~\ref{tab:keyvars} lists the variables the analysis relies on; Appendix~\ref{app:codebook}
+gives the full codebook.
+
+\begin{table}[htbp]
+\centering
+\caption{Key variables. ``Driver'' variables are columns of the driver table; ``County-school-year''
+variables are columns of the model table.}
+\label{tab:keyvars}
+\small
+\tablefile{tab_key_variables.tex}
+\end{table}

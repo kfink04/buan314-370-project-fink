@@ -1,0 +1,81 @@
+% 6. Findings and recommendations
+% Paragraphs marked KATIE'S WORDING follow documentation/model_interpretation.md (Katie, 2026-12-09),
+% with numbers replaced by commands from replication/output/numbers.tex.
+\section{Findings and Recommendations}
+\label{sec:findings}
+
+\subsection{Answer to the descriptive statement}
+\label{sec:answer}
+
+% KATIE'S WORDING
+No. The number of drivers in morning crashes dropped by roughly the same rate for both teens and
+adults after \YearAfterStart, though teen drivers in crashes shifted an hour later. Between
+\WinStartClock{} and \WinEndClock~a.m. on school-month weekdays, crash-involved drivers aged
+\AgeTeenLow--\AgeTeenHigh{} fell by \TeenPctFall\% (from \TeenPerDayBefore{} to \TeenPerDayAfter{}
+per school-month weekday), while drivers aged \AgeAdultLow--\AgeAdultHigh{} fell by
+\AdultPctFall\% (from \AdultPerDayBefore{} to \AdultPerDayAfter{} per school-month weekday;
+Figure~\ref{fig:counts}). Because both groups declined at nearly the same pace, teens' overall share
+of morning crash drivers barely changed, dipping from \ShareBefore\% to \ShareAfter\%
+($\Delta = \ShareChange$ percentage points, equation~\eqref{eq:change}), which is
+$\Delta/\sigma_{\mathrm{B}} = \ChangeInSD$ of the before-period monthly standard
+deviation~\eqref{eq:sd}. However, the peak hour for teen drivers in crashes shifted from
+\PeakHourBefore:00~a.m. (dropping from \DaySevenBefore{} to \DaySevenAfter{} drivers per school day)
+to \PeakHourAfter:00~a.m. (rising from \DayEightBefore{} to \DayEightAfter; Figure~\ref{fig:hour}).
+While this timing shift aligns with later school start times under SB~328, these figures are
+descriptive before-and-after comparisons. They show an association over time, not that the law
+caused either the overall drop or the hourly shift.
+
+\subsection{What the models add}
+\label{sec:models-add}
+
+% KATIE'S WORDING
+\paragraph{Teens account for a larger share of morning crash drivers in smaller, rural counties.}
+Model (a) predicts a morning teen crash share of \CaseLargePredA\% for a typical large urban county,
+\CaseMidPredA\% for a mid-size county, and \CaseRuralPredA\% for a small rural county
+(Table~\ref{tab:cases}). Because these three profiles differ across all model predictors at once,
+the gap cannot be attributed to county size alone. Furthermore, the model's typical prediction error
+(\ARmse{} percentage points) is roughly as large as the entire urban-to-rural gap. Because the model
+was evaluated on the same data used to fit it, out-of-sample predictions may be less accurate.
+Possible reasons, which the data do not measure, include rural teens driving themselves to school
+more often and fewer adult commuters sharing rural roads.
+
+\paragraph{Higher predicted teen shares in rural counties go with their past crash history more
+than with county size.} Holding the other predictors fixed, every $1$-percentage-point increase in a
+county's pre-law morning or afternoon teen crash share goes with \ABaseTwo{} and \AAftTwo{}
+percentage points more predicted morning share ($\beta_1$ and $\beta_4$ in~\eqref{eq:fit-a}). The
+small rural case starts noticeably higher on both baselines than the large urban case
+(\CaseRuralBase\% vs.\ \CaseLargeBase\% in the morning; \CaseRuralAft\% vs.\ \CaseLargeAft\% in the
+afternoon). Once those historical baselines are accounted for, the size-group differences are small
+(\AMidTwo{} and \ALargeTwo{} percentage points) and statistically indistinguishable from zero. In
+fact, the small rural and mid-size cases fall into the exact same size category in the model, so
+the difference between them is driven entirely by their past morning and afternoon crash shares.
+
+\paragraph{Falling below pre-law teen crash shares is common across all county types, a pattern
+consistent with regression to the mean.} Model (b) estimates a greater-than-even probability of
+falling below baseline after \YearAfterStart{} for every county profile: \CaseLargePredB{} for large
+urban, \CaseMidPredB{} for mid-size, and \CaseRuralPredB{} for small rural. This mirrors the raw
+data, where \BShareYes\% of post-law county-school-years fell below their pre-law baseline. A
+county's pre-law morning share is the only predictor with a clear relationship: each additional
+percentage point on the baseline goes with a \BBaseTwo{} higher probability (\BBasePts{} percentage
+points) of falling below it. This fits regression to the mean (counties that started unusually high
+tend to drift back down), which is also partly built into how the outcome is defined against the
+baseline. Model (b) classifies \BCorrect\% of rows correctly, only modestly better than the
+\BMajority\% achieved by always guessing ``below'', and it was not tested on new counties. So it
+cannot show whether specific county types responded differently to SB~328, or whether the law
+caused the decline.
+
+\subsection{Recommendations}
+\label{sec:recommend}
+
+% DRAFT recommendations for Katie to check: these go beyond model_interpretation.md.
+\begin{enumerate}
+\item \textbf{Do not cite the statewide morning teen share as evidence for or against SB~328.} Its
+change was only \ChangeInSD{} standard deviations of its ordinary monthly swing (Section~\ref{sec:eda-share}), because teen
+and adult crash counts fell together.
+\item \textbf{Look at timing, not only the share.} The one clear change is the hour at which teen
+drivers crash (Figure~\ref{fig:hour}). Lawmakers weighing the law should ask whether the later
+teen crashes fall on roads and hours with more traffic.
+\item \textbf{Read county-level rises and falls with caution.} Model (b) shows that falling below a
+county's own past share is the common outcome and is largely predictable from how high that past
+share was, so a county that ``improved'' after the law may simply have started high.
+\end{enumerate}

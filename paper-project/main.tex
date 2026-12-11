@@ -1,5 +1,7 @@
 % main.tex -- Later Bells, Later Crashes
 % Compile with pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX), then BibTeX, then pdfLaTeX twice.
+% Layout follows Katie's report outline of 2026-12-11: title page, executive summary, sections 1-8,
+% references, appendices A-C, and the literature review as appendix D.
 \documentclass[11pt]{article}
 
 % ---- Fonts: Latin Modern text with the matching Computer Modern / Latin Modern math ----
@@ -12,6 +14,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
 \usepackage{caption}
 
 % ---- Citations: author-year, from references.bib only ----
@@ -19,37 +23,55 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-% ---- Figures and tables are read from the replication package, never typed by hand ----
+% ---- Figures, tables and every number in the text come from the replication package ----
 \graphicspath{{replication/output/}}
 \newcommand{\tablefile}[1]{\input{replication/output/#1}}
+\input{replication/output/numbers.tex}
 
 % ---- Display equations are numbered within sections ----
 \numberwithin{equation}{section}
 
-\title{Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB~328}
-\author{Katie Fink}
-\date{}
+\newcommand{\papertitle}{Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB~328}
 
 \begin{document}
 
-\maketitle
+% ---- Title page ----
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\LARGE\bfseries \papertitle\par}
+\vspace{1.5cm}
+{\Large Katie Fink\par}
+\vspace{0.5cm}
+{\large BUAN-314: Descriptive Analytics and Data Management\par}
+\vspace{0.5cm}
+{\large \today\par}
+\vfill
+\begin{tabular}{ll}
+Repository & \url{https://github.com/kfink04/buan314-370-project-fink}\\
+Interactive report & \textit{link to add}\\
+Recording & \textit{link to add}\\
+\end{tabular}
+\vspace*{1cm}
+\end{titlepage}
 
-\begin{abstract}
-\input{sections/abstract}
-\end{abstract}
-
-\input{sections/introduction}
-\input{sections/literature_review}
+\input{sections/executive_summary}
+\input{sections/business_problem}
 \input{sections/data}
-\input{sections/methods}
-\input{sections/results}
-\input{sections/discussion_limitations}
-\input{sections/conclusion}
+\input{sections/preparing_data}
+\input{sections/exploratory_analysis}
+\input{sections/predictive_models}
+\input{sections/findings}
+\input{sections/limitations}
+\input{sections/next_steps}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \appendix
-\input{sections/appendix_replication}
+\input{sections/appendix_codebook}
+\input{sections/appendix_wrangling}
+\input{sections/appendix_ai_use}
+\input{sections/literature_review} % appendix D: not required for this report (Katie, 2026-12-11)
 
 \end{document}

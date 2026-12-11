@@ -1,0 +1,163 @@
+% 4. Exploratory analysis, organised by sub-question
+\section{Exploratory Analysis}
+\label{sec:eda}
+
+The analysis is organised by the questions a lawmaker would ask, starting with the descriptive
+statement itself (Section~\ref{sec:eda-share}), then whether teen and adult crash counts both fell
+(Section~\ref{sec:eda-counts}), whether teen crashes moved within the morning
+(Section~\ref{sec:eda-hour}), and whether the change differed by severity
+(Section~\ref{sec:eda-severity}) or by county (Section~\ref{sec:eda-county}). It ends with the
+correlations that guided the choice of predictors (Section~\ref{sec:eda-corr}). The symbols are collected in Table~\ref{tab:notation}.
+
+\subsection{Did the morning teen share fall by more than one standard deviation?}
+\label{sec:eda-share}
+
+For a period $P$, either the before period $\mathrm{B}$ or the after period $\mathrm{A}$, let
+$N_P$ be the number of drivers aged \AgeTeenLow--\AgeTeenHigh{} or \AgeAdultLow--\AgeAdultHigh{} in
+morning crashes on school-month weekdays, and $N_P^{\mathrm{teen}}$ the number of them aged
+\AgeTeenLow--\AgeTeenHigh. The morning teen share, in percent, is
+\begin{equation}
+S_P = 100 \times \frac{N_P^{\mathrm{teen}}}{N_P}, \qquad P \in \{\mathrm{B}, \mathrm{A}\},
+\label{eq:share}
+\end{equation}
+and the change from before to after, in percentage points, is
+\begin{equation}
+\Delta = S_{\mathrm{A}} - S_{\mathrm{B}}.
+\label{eq:change}
+\end{equation}
+To judge whether $\Delta$ is large, it is compared with the ordinary month-to-month swing before the
+law. Let $s_j$ be the share~\eqref{eq:share} computed within the $j$th before-period school month,
+$j = 1, \dots, J$, with $J = \NMonthsBefore$, and let $\bar{s}$ be their mean. The before-period
+monthly standard deviation is
+\begin{equation}
+\sigma_{\mathrm{B}} = \sqrt{\frac{1}{J-1} \sum_{j=1}^{J} \left(s_j - \bar{s}\right)^2},
+\label{eq:sd}
+\end{equation}
+and the descriptive statement asks whether $\Delta < -\sigma_{\mathrm{B}}$.
+
+Figure~\ref{fig:share} shows the answer. The share was $S_{\mathrm{B}} = \ShareBefore\%$
+(\NTeenBefore{} of \NDrvBefore{} drivers) and $S_{\mathrm{A}} = \ShareAfter\%$ (\NTeenAfter{} of
+\NDrvAfter), so $\Delta = \ShareChange$ percentage points. With $\sigma_{\mathrm{B}} =
+\SDMonthly$, the change is $\Delta/\sigma_{\mathrm{B}} = \ChangeInSD$ standard deviations: the
+share did not fall by more than one standard deviation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig05_share_before_after.pdf}
+\caption{Morning teen share before and after SB~328, equation~\eqref{eq:share}.}
+\label{fig:share}
+\end{figure}
+
+The monthly shares in Figure~\ref{fig:monthly} make the same point. Before the law the
+\NMonthsBefore{} monthly shares averaged $\bar{s} = \MeanMonthly\%$; after it, \MonthsBelowMean{}
+of the \NMonthsAfter{} monthly shares fell below that mean, a slim majority rather than a
+consistent drop. Figure~\ref{fig:spread} compares the spread: after-period months ranged from
+\AfterMonthLow\% to \AfterMonthHigh\% (standard deviation \SDMonthlyAfter), against
+\BeforeMonthLow\% to \BeforeMonthHigh\% before ($\sigma_{\mathrm{B}} = \SDMonthly$), and
+\MonthsInBand{} of the \NMonthsAfter{} after-period months lie within one $\sigma_{\mathrm{B}}$ of
+$\bar{s}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig07_monthly_shares.pdf}
+\caption{Morning teen share in each school month, before and after the law.}
+\label{fig:monthly}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig16_monthly_spread.pdf}
+\caption{Spread of the monthly shares in each period, against the before-period mean
+$\bar{s} \pm \sigma_{\mathrm{B}}$ from equation~\eqref{eq:sd}.}
+\label{fig:spread}
+\end{figure}
+
+\subsection{Did teen and adult drivers in morning crashes both fall?}
+\label{sec:eda-counts}
+
+A share can stay flat while both of its parts move. Figure~\ref{fig:counts} divides each group's
+morning drivers by the number of school-month weekdays (\NWeekdaysBefore{} before,
+\NWeekdaysAfter{} after). Teen drivers fell from \TeenPerDayBefore{} to \TeenPerDayAfter{} per
+weekday (\TeenPctChange\%) and adult drivers from \AdultPerDayBefore{} to \AdultPerDayAfter{}
+(\AdultPctChange\%). Because both fell at nearly the same rate, $S_P$ in~\eqref{eq:share} barely
+moved.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig09_percent_change.pdf}
+\caption{Change in teen and adult drivers in morning crashes per school-month weekday. The figure's
+own note refers to the before-and-after share shown here in Figure~\ref{fig:share}.}
+\label{fig:counts}
+\end{figure}
+
+\subsection{Did the timing of teen crashes shift within the morning?}
+\label{sec:eda-hour}
+
+Figure~\ref{fig:hour} splits the morning window by hour. The teen share peaked at
+\PeakHourBefore~a.m. before the law (\ShareSevenBefore\%, falling to \ShareSevenAfter\% after) and
+at \PeakHourAfter~a.m. after it (\ShareEightAfter\%, up from \ShareEightBefore\%). In counts, teen
+drivers in \PeakHourBefore~a.m. crashes fell from \DaySevenBefore{} to \DaySevenAfter{} per school
+day, while those in \PeakHourAfter~a.m. crashes rose from \DayEightBefore{} to \DayEightAfter. The
+shift of an hour matches the later start times, but a before-and-after comparison cannot show that
+the law caused it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig13_share_by_hour.pdf}
+\caption{Morning teen share and teen drivers per school day by hour, before and after the law.}
+\label{fig:hour}
+\end{figure}
+
+\subsection{Did the change differ by crash severity?}
+\label{sec:eda-severity}
+
+Figure~\ref{fig:severity} separates fatal and severe-injury crashes from other injury crashes. In
+the more serious crashes the teen share rose from \SevShareBefore\% to \SevShareAfter\%
+(\SevTeenBefore{} of \SevDrvBefore{} drivers, then \SevTeenAfter{} of \SevDrvAfter); in other
+injury crashes it fell from \OthShareBefore\% to \OthShareAfter\%. The serious-crash shares rest on
+small counts, so a change of this size could come from chance.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig11_severity_share.pdf}
+\caption{Morning teen share by crash severity, before and after the law.}
+\label{fig:severity}
+\end{figure}
+
+\subsection{Did the change differ across counties?}
+\label{sec:eda-county}
+
+Figure~\ref{fig:county} plots each county's after-period share against its before-period share,
+with the \NPooledFig{} smallest counties grouped. The share fell in \NUnitsFell{} of the
+\NUnitsFig{} counties or groups, but the largest counties sat close to no change: \LargestUnit{}
+went from \LargestBefore\% to \LargestAfter\% and \SecondUnit{} from \SecondBefore\% to
+\SecondAfter\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_fig15_county_scatter.pdf}
+\caption{After-period against before-period morning teen share by county; the diagonal marks no
+change.}
+\label{fig:county}
+\end{figure}
+
+\subsection{Which variables move with the two model targets?}
+\label{sec:eda-corr}
+
+Before choosing predictors, every numeric variable in the county-month table was correlated with
+the two targets of Section~\ref{sec:models}: the morning teen share and the yes/no indicator of
+falling below the county's before-period share. Figure~\ref{fig:corr} shows the matrix. Of the
+\NCorrVars{} other variables, only \NCorrMorning{} reach a correlation of \CorrCut{} or more in
+absolute value with the morning teen share, and \NCorrBelow{} with the yes/no target. The two
+targets correlate at \CorrMorningBelow. The before-period baseline share correlates at
+\CorrMorningBase{} with the morning share, but that baseline includes each row's own month, which
+inflates the correlation; the models therefore use a baseline that leaves out the row's own school
+year (Section~\ref{sec:model-a}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_correlation_heatmap.pdf}
+\caption{Correlation matrix of the county-month variables with the two model targets
+(\NCountyMonths{} county-months).}
+\label{fig:corr}
+\end{figure}
