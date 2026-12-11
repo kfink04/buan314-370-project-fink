@@ -1,112 +1,189 @@
-# BUAN 314/370 project: SB 328 and teen drivers' share of morning crashes
+# Do later high school start times change teen drivers' share of morning crashes? Evidence from California's SB 328
 
-Exploratory data analysis of whether California's later high school start time law (SB 328, in effect July 1, 2022) changed teen drivers' share of morning crashes. The problem statements and data source scorecard are in `Milestone_1_Proposal.docx`. Project rules for Claude Code are in `CLAUDE.md`.
+**Katie Fink** · BUAN-314 Descriptive Analytics and Data Management · December 2026
 
-## Folder layout
+An exploratory data analysis of whether California's SB 328, which since July 1, 2022 has required high schools to start no earlier than 8:30 a.m., changed teen drivers' share of morning crashes. It uses police-reported fatal and injury crashes from TIMS (SWITRS) for school-month weekdays in the before period (school years 2016-17 to 2018-19) and the after period (2022-23 to 2024-25).
+
+## Reports and recording
+
+| | Link |
+|---|---|
+| Static report | *link to add* |
+| Interactive report | *link to add* (the interactive figures are in `output/interactive/`) |
+| Recording | *link to add* |
+
+## Problem statements
+
+Definitions that apply to all three:
+
+- **Teen share:** among drivers aged 16-18 or 25-64 in police-reported fatal and injury crashes in a given time window, the percentage aged 16-18.
+- **School month:** weekdays from September 1 to May 31, excluding December 18-31.
+- **Before and after periods:** the before period is school years 2016-17 to 2018-19, and the after period is 2022-23 to 2024-25.
+
+The statements below are copied from `documentation/proposal.md`.
+
+**1. Descriptive.** For the California Legislature and legislatures in other states deciding whether to keep, repeal, or adopt an 8:30 a.m. minimum high school start time, did the teen share in 6-9 a.m. crashes fall from the before period to the after period by more than one standard deviation of the before-period monthly share? Each row is one driver in one police-reported California fatal or injury crash on a school-month weekday. The answer gives lawmakers the change in percentage points compared with the before-period monthly swing.
+
+**2. Predictive.** This statement has two parts.
+
+- **(a) Regression.** As of July 1, 2022, using only before-period data, what would the teen share in 6-9 a.m. crashes (in percent) have been in each California county in each school year of the after period if SB 328 had not passed?
+  - Each row is one county-school-year. The 19 counties with fewer than one before-period crash per school-month weekday are pooled into one unit. That gives 240 rows: 40 units over 6 school years.
+  - The gap between actual and predicted shares gives legislatures the law's estimated effect in percentage points.
+- **(b) Classification.** Will a county's teen share in 6-9 a.m. crashes in an after-period school year fall below that county's before-period share (yes/no)?
+  - The model predicts this from before-period data only: county size group, before-period baseline share, before-period afternoon teen share, and parties per crash.
+  - The rows are the 120 after-period county-school-years (40 units over 3 school years).
+
+**3. Prescriptive.** Should the California Legislature keep or repeal its 8:30 a.m. minimum high school start time, and should other states' legislatures adopt one?
+- The objective is to minimize the statewide teen share in 6-9 a.m. crashes per school year.
+- The constraints are that the teen shares in 3-7 p.m. crashes and in all-day crashes must not rise from the before period to the after period. A rise counts only if its 95% confidence interval excludes zero.
+- The answer gives a keep, repeal, or adopt recommendation, with the change in the statewide morning teen share and its 95% confidence interval.
+
+## Data: source, license and how to get it
+
+**Source.** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center (SafeTREC), University of California, Berkeley: https://tims.berkeley.edu. The underlying data are SWITRS crash reports compiled by the California Highway Patrol. The data dictionary is the TIMS SWITRS codebook: https://tims.berkeley.edu/help/crashdata/switrs-codebook.php. Script 01 saves a copy of it in `data/raw/`.
+
+**License and terms of use.**
+- **Terms:** the TIMS terms of use (https://tims.berkeley.edu/about.php) say all material is copyrighted to UC Regents and the data are provided as is. Anyone who publishes work using TIMS data must acknowledge the source with this citation: *Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley.*
+- **Limits:** the data may not be used in connection with pending litigation. No TIMS page restricts academic use.
+- **Details:** see `documentation/provenance_fields.md`.
+
+**The raw data are not in this repository.**
+- **Size:** the 58 county files total about 974 MB, and Los Angeles alone (290 MB) is over GitHub's file limit.
+- **Terms and privacy:** the TIMS terms do not address reposting, and the records describe real people.
+- **What is here instead:** only scripts, documentation and aggregate results.
+
+**How to get the data.**
+
+1. Create a free TIMS account at https://tims.berkeley.edu (approved instantly) and sign in.
+2. Open **SWITRS Query & Map**.
+3. Download each of the 58 counties with these settings:
+
+   | Setting | Value |
+   |---|---|
+   | Date | 09/01/2016 to 05/31/2025 (2025 data are provisional and may change) |
+   | County | one county at a time, all 58 counties |
+   | City | All |
+   | State Route | leave blank |
+   | Day of Week (crash filter) | 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday |
+   | All other filters | none (TIMS has only fatal and injury crashes; property-damage-only crashes are not available) |
+
+4. For each county, download the **Crashes**, **Parties** and **Victims** tables. TIMS names every download `Crashes.csv`, `Parties.csv` and `Victims.csv`, so rename each county's set as you save it (for example `alpine_Crashes.csv`, `alpine_Parties.csv`, `alpine_Victims.csv`).
+5. Put all the renamed files in `data/downloads/`. When you run everything (below), `run_all.R` merges them into one file per county in `data/raw/` (`scripts/00_merge_tims_county.R`). If you already have the merged files `<county>_merged_crashes_parties_victims.csv`, put them in `data/raw/` instead.
+
+**Notes on the download.**
+- **TIMS window:** TIMS keeps only the last 10 years of final data, so a later download may start after September 2016.
+- **Expected totals:** the first step of the run (`scripts/00_check_raw_data.R`) checks the files against this project's totals: 58 files, 121 columns, 2,684,376 rows, no duplicate crash-party-victim keys, and crash dates from 2016-09-01 to 2025-05-30.
+- **Merge note:** the Alameda file writes missing values as the text NA, while the other files leave them blank. The scripts read both as missing.
+
+## Software
+
+| Software | Version | Notes |
+|---|---|---|
+| R | 4.6.1 (used for the project); the full run was also checked with 4.3.3 | https://cran.r-project.org |
+| RStudio Desktop | any recent version | https://posit.co/download/rstudio-desktop. It includes pandoc, which saves each interactive page as a single HTML file; without pandoc the page is saved with a `lib` folder beside it. |
+| data.table | 1.14.10 or later | all scripts |
+| plotly | 4.10.4 or later | interactive pages (script 14) |
+| htmlwidgets, htmltools, jsonlite | 1.6.4, 0.5.7, 1.8.8 or later | interactive pages (script 14) |
+| dplyr, purrr, readr, stringr | any recent version | only for merging TIMS downloads (script 00_merge) |
+
+The version numbers are the ones used in the check run. You don't need to install anything by hand: `run_all.R` installs any missing package from CRAN the first time. The run writes the exact R and package versions it used to `output/logs/session_info.txt`.
+
+## How to run everything
+
+You need only R and RStudio, plus an internet connection the first time (for the packages and the data dictionary).
+
+1. **Download this repository.** On GitHub click **Code > Download ZIP**, then unzip it.
+2. **Add the data.** Put the TIMS downloads in `data/downloads/`, or the 58 merged county files in `data/raw/`, as described in "How to get the data" above.
+3. **Open the project.** Double-click `sb328_teen_crashes.Rproj`. RStudio opens with the project folder as the working directory.
+4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/15] 03_clean_data.R  done  1m 44s`, and the run ends with "All 15 steps finished".
+5. **See the results.**
+   - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
+   - The interactive pages are in `output/interactive/`; open them in a web browser.
+   - Each step's full output is in `output/logs/`.
+
+**Expected run time:** about 8 minutes (7 min 55 s in the check run on 2026-12-10), plus a few minutes the first time to install the packages. The longest steps are the raw-data audit (02, about 3 minutes) and cleaning (03, about 2 minutes). If `run_all.R` has to merge TIMS downloads first, allow extra time for that.
+
+**Checking the result:**
+- Step 05 must report `129 tests: 129 PASS, 0 FAIL`.
+- The check run, from a clean copy of this repository, rebuilt every processed file and every committed figure and table identically.
+- Steps 03 and 09 add a block to `documentation/wrangling_log.md` on every run, because that file is the project's record of every data change.
+
+## Folder map
 
 ```
-CLAUDE.md                  project rules for Claude Code
-README.md                  this page
-Milestone_1_Proposal.docx  proposal (Word version)
-data/
-  downloads/               TIMS downloads go here (not on GitHub)
-  raw/                     the 58 county files merged by Claude (not on GitHub; never edited)
-  processed/               cleaned tables made by the scripts (not on GitHub)
+README.md                     this page
+run_all.R                     master script: runs every step in order (see "How to run everything")
+sb328_teen_crashes.Rproj      RStudio project file: open this first
+CLAUDE.md                     project rules followed by the AI assistant
+Milestone_1_Proposal.docx     proposal (Word version)
+data/                         not on GitHub except the empty folders
+  downloads/                  TIMS downloads go here
+  raw/                        58 merged county files and the data dictionary (never edited)
+  processed/                  cleaned tables written by the scripts
 documentation/
-  proposal.md              proposal from Parts 1 and 2 (statements (a) and (b) revised 2026-12-09)
-  data_provenance.md       sources, checksums, rows and columns of the raw files (written by 01_get_raw_data.R)
-  provenance_fields.md     version, license, coverage and limits, with publisher sources (edited by hand)
-  data_audit.md            profile of every raw column (02)
-  cleaning_plan.md         every cleaning step with Katie's decision
-  wrangling_log.md         every step that changes rows or columns
-  codebook.md              variable definitions (04); codebook_rules.csv is its machine-readable copy
-  eda_plan.md              sub-questions, expectations and findings
-  figure_style.md          project figure style and palette
-  interactive_plan.md      HTML report plan: every figure, interactions, explorer, takeaways
-  model_plan.md            predictors, expected directions and modelling decisions
-  prompt_log.md            every prompt and what was done
-scripts/
-  00_merge_tims_county.R   R version of Claude's merge, to rebuild the county files
-  00_check_raw_data.R      checks the county files against the expected totals
-  01_get_raw_data.R        gets the data dictionary and writes data_provenance.md
-  02_audit_raw_data.R      read-only audit of the raw files
-  03_clean_data.R          cleaning steps 1-22 -> data/processed/drivers.rds, county_month.rds, county.rds
-  04_make_codebook.R       writes documentation/codebook.md
-  05_validate.R            checks the processed data against the codebook and the wrangling log
-  06_explore.R             exploration tables, correlation matrix and heat map, predictor candidates
-  07_figure_style_sample.R palette files and the style sample figure
-  08_figures.R             report figures 5, 7, 9, 11, 13, 15 and 16
-  09_model_variables.R     model steps 23-31 -> model_variables.rds, model_county_year.rds
-  10_model_regression.R    model (a), pooled ordinary least squares on 240 county-school-years
-  11_model_panel.R         model (a), the same rows with fixed effects for the 40 units
-  12_model_classification.R model (b), linear probability model on the 120 after-period county-school-years
-  13_model_cases.R         predictions from models (a) and (b) for three decision-maker cases
-  14_interactive_figures.R interactive versions in R/plotly (heat map, Figures 7 and 15, explorer) -> output/interactive/
-  figure_style.R           shared figure style (sourced by the figure scripts)
+  proposal.md                 problem statements, data, correlations and source scorecard
+  provenance_fields.md        version, license, coverage and limits, with publisher sources
+  data_provenance.md          files, sizes and checksums of the raw data (script 01)
+  data_audit.md               profile of every raw column (script 02)
+  cleaning_plan.md            every cleaning step with the decision behind it
+  wrangling_log.md            every step that changes rows or columns (scripts 03 and 09)
+  codebook.md                 variable definitions (script 04); codebook_rules.csv is its machine-readable copy
+  eda_plan.md                 sub-questions, expectations and findings
+  figure_style.md             figure style and color palette
+  interactive_plan.md         interactive report plan and takeaways
+  model_plan.md               predictors, expected directions and modelling decisions
+  model_interpretation.md     interpretation of the models
+  prompt_log.md               every prompt given to the AI assistant and what was done
+scripts/                      numbered R scripts (see the table below) and figure_style.R
 output/
-  figures/                 figures (PDF and PNG)
-  tables/                  tables (CSV files are not on GitHub)
-  style/                   palette for the HTML report
-scratch/                   quick trials (not on GitHub)
+  figures/                    static figures, PNG and PDF
+  interactive/                interactive HTML pages
+  tables/                     tables behind every figure and model
+  style/                      palette files for the HTML and LaTeX reports
+  check/                      model objects and check extracts (not on GitHub)
+  logs/                       output of each step of run_all.R (not on GitHub)
+scratch/                      quick trials (not on GitHub)
 ```
 
-## Raw data: not in this repository
+## Scripts
 
-The raw crash data are not stored here. The 58 county files total about 974 MiB (Los Angeles alone is 290 MiB, over GitHub's 100 MiB limit), the TIMS terms ask for attribution and do not address reposting, and the records describe real people. Anyone who wants to reproduce the project downloads the data themselves using the guide below, then runs the check script.
+`run_all.R` runs these in the order shown. The order follows the numbers except that 09 runs right after 03, because 04 and 05 also document and check the two model files 09 writes. Every script is run from the project folder.
 
-## Download guide
+| Run order | Script | What it does | Reads | Writes |
+|---|---|---|---|---|
+| (only if needed) | `00_merge_tims_county.R` | Merges each county's TIMS Crashes, Parties and Victims downloads into one file per county; refuses to overwrite a file that exists | `data/downloads/*Crashes*.csv`, `*Parties*.csv`, `*Victims*.csv` | `data/raw/<county>_merged_crashes_parties_victims.csv` |
+| 1 | `00_check_raw_data.R` | Checks the county files against the expected totals (files, columns, rows, duplicates, dates); read-only | `data/raw/*.csv` | nothing (prints the checks) |
+| 2 | `01_get_raw_data.R` | Downloads the data dictionary if it is missing or has changed, and records the provenance of every raw file | `data/raw/`, `documentation/provenance_fields.md`, the TIMS codebook web page | `data/raw/switrs-codebook.php` (if missing), `documentation/data_provenance.md` |
+| 3 | `02_audit_raw_data.R` | Read-only audit: profiles every raw column and lists problems (duplicates, impossible values, inconsistent categories, wrong types) | `data/raw/` | `documentation/data_audit.md` |
+| 4 | `03_clean_data.R` | Applies the approved cleaning steps 1-22 in order, checking every count against the plan | `data/raw/*.csv` | `data/processed/drivers.rds` (2,099,850 rows), `county_month.rds` (3,132), `county.rds` (58); adds to `documentation/wrangling_log.md` |
+| 5 | `09_model_variables.R` | Model steps 23-31: leave-one-year-out baseline, size group, before-period afternoon share and parties per crash; builds the county-school-year table with the 19 smallest counties pooled | `data/processed/drivers.rds`, `county_month.rds`, `county.rds` | `data/processed/model_variables.rds` (3,132), `model_county_year.rds` (240); adds to `documentation/wrangling_log.md` |
+| 6 | `04_make_codebook.R` | Writes the codebook: definitions quoted from the data dictionary, observed values computed from the processed files | `data/processed/*.rds`, `data/raw/switrs-codebook.php` | `documentation/codebook.md`, `documentation/codebook_rules.csv` |
+| 7 | `05_validate.R` | Checks unique identifiers, row counts, codebook ranges and values, and the wrangling-log accounting; stops if any test fails | `data/processed/*.rds`, `documentation/codebook_rules.csv`, `documentation/wrangling_log.md` | nothing (prints 129 tests) |
+| 8 | `06_explore.R` | Exploration tables for the 12 sub-questions, correlation matrix and heat map, predictor candidates | `data/processed/*.rds`, `documentation/codebook.md`, `documentation/proposal.md` | `output/tables/sq01-sq12_*.csv`, `correlation_*.csv`, `predictor_candidates_*.csv`; `output/figures/correlation_heatmap.(png/pdf)`, `correlation_heatmap_full.png`; `output/check/` extracts |
+| 9 | `07_figure_style_sample.R` | Writes the palette for the reports and draws a style sample | `scripts/figure_style.R` | `output/style/palette.css`, `palette.json`, `palette.tex`; `output/figures/style_sample.(png/pdf)` |
+| 10 | `08_figures.R` | Report figures 5, 7, 9, 11, 13, 15 and 16, with the table behind each | `data/processed/drivers.rds`, `documentation/codebook.md` | `output/figures/fig05-fig16_*.(png/pdf)`, `output/tables/fig*_data.csv` |
+| 11 | `10_model_regression.R` | Model (a): ordinary least squares on the 240 county-school-years | `data/processed/model_county_year.rds`, `documentation/codebook.md` | `output/tables/model_a_*.csv/.txt`, `output/figures/model_a_pred_vs_actual`, `model_a_residuals` (png/pdf), `output/check/model_a_fit.rds` |
+| 12 | `11_model_panel.R` | Model (a), panel version with fixed effects for the 40 units | `data/processed/model_county_year.rds` | `output/tables/model_a_panel_*.csv/.txt`, `output/figures/model_a_panel_*` (png/pdf), `output/check/model_a_panel_fit.rds` |
+| 13 | `12_model_classification.R` | Model (b): linear probability model on the 120 after-period county-school-years | `data/processed/model_county_year.rds`, `documentation/codebook.md` | `output/tables/model_b_*.csv/.txt`, `output/figures/model_b_predicted_by_actual` (png/pdf), `output/check/model_b_fit.rds` |
+| 14 | `13_model_cases.R` | Predictions from models (a) and (b) for three cases (large urban, mid-size, small rural); flags values outside the data's range | `data/processed/county.rds`, `model_county_year.rds`, `output/check/model_a_fit.rds`, `model_b_fit.rds` | `output/tables/model_cases.csv` |
+| 15 | `14_interactive_figures.R` | Interactive pages: heat map, Figure 7, Figure 15 and the Figure 13 explorer | `output/tables/correlation_matrix*.csv`, `fig07_*_data.csv`, `fig15_*_data.csv`, `data/processed/drivers.rds` | `output/interactive/heatmap_interactive.html`, `fig07_interactive.html`, `fig15_interactive.html`, `fig13_explorer.html` |
+| (sourced) | `figure_style.R` | Shared figure style: one fixed color per category, sizes and drawing helpers | nothing | nothing |
 
-**Source:** Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley: https://tims.berkeley.edu. The underlying data are SWITRS crash reports compiled by the California Highway Patrol.
+## AI-use statement
 
-**Account:** TIMS needs a free account (approved instantly). Sign in before downloading.
+*Draft for Katie to edit.*
 
-**Tool:** SWITRS Query & Map.
+I used Claude (Anthropic), an AI assistant, throughout this project.
 
-**Settings for each county:**
-
-| Setting | Value |
-|---|---|
-| Date | 09/01/2016 to 05/31/2025 (2025 is provisional and may change) |
-| County | one county at a time, all 58 counties |
-| City | All |
-| State Route | leave blank |
-| Day of Week (crash filter) | 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday |
-| All other filters | none (TIMS includes only fatal and injury crashes; property-damage-only crashes are not available) |
-
-**Tables to download for each county:** Crashes, Parties and Victims. TIMS names them `Crashes.csv`, `Parties.csv` and `Victims.csv`.
-
-**How this project's files were made.** Claude downloaded `Crashes.csv`, `Parties.csv` and `Victims.csv` from TIMS for each of the 58 counties using the settings above (dates 09/01/2016 to 05/31/2025, Day of Week Monday to Friday, no other filters). Claude then merged each county's three files into one county file in the chat "Merging CSVs in R by case_id". The downloaded data cover crashes from September 1, 2016 to May 31, 2025; Claude made the merged county files November 30 – December 2, 2026 (Pacific time). TIMS keeps only the last 10 years of final data, so a later download may start after September 2016.
-
-The merged files have this structure:
-
-1. Start from the Parties table and attach each party's crash from the Crashes table by `CASE_ID` (one row per party).
-2. Attach victims from the Victims table by `CASE_ID` + `PARTY_NUMBER`, keeping parties that have no victims (their victim columns are left blank). A party with several victims appears once per victim.
-3. Keep each shared column once: the 80 crash columns, then 32 party columns, then 9 victim columns (121 columns in all). `CASE_ID`, `PARTY_NUMBER`, `ACCIDENT_YEAR`, `COUNTY` and `CITY` are not repeated.
-4. Save as `<county>_merged_crashes_parties_victims.csv`, lower-case with underscores (for example `san_luis_obispo_merged_crashes_parties_victims.csv`), in `data/raw/`.
-
-**To rebuild them yourself:** every county's downloads have the same three names, so rename each set as you save it (for example `alpine_Crashes.csv`, `alpine_Parties.csv`, `alpine_Victims.csv`) into `data/downloads/`, then run `Rscript scripts/00_merge_tims_county.R`. That script is the R version of the merge from the same chat (paths and output names adapted to this project; join logic unchanged). A round-trip test on Alpine, Sierra and Alameda reproduced the same rows, columns and values. One formatting difference: the Alameda file writes missing values as the text NA, while the other files leave them blank; read both as missing.
-
-**Data dictionary:** TIMS SWITRS codebook, https://tims.berkeley.edu/help/crashdata/switrs-codebook.php
-
-## Check the download
-
-From the project folder, run:
-
-```
-Rscript scripts/00_check_raw_data.R
-```
-
-It reads the files in `data/raw/` without changing them (treating blank and NA as missing) and checks them against the totals used in this project:
-
-| Check | Expected |
-|---|---|
-| County files | 58, one county each |
-| Columns | 121, the same in every file |
-| Rows | 2,684,376 |
-| Duplicate `CASE_ID` + `PARTY_NUMBER` + `VICTIM_NUMBER` | 0 |
-| Crash dates | 2016-09-01 to 2025-05-30 |
-
-The script needs the R package `data.table`.
+- **What Claude did:**
+  - Downloaded and merged the TIMS county files.
+  - Wrote and ran the R scripts.
+  - Drafted the documentation, figures and model write-ups.
+  - Checked results against the data.
+- **What I decided:** every decision about the analysis, including the problem statements, which cleaning steps to apply, the predictors and model choices, and how each figure looks. Each decision is recorded with its date in the plans in `documentation/`.
+- **The rules Claude followed:** `CLAUDE.md`. Claude was never to change the raw data, to publish anything but aggregates, or to interpret results unless I asked.
+- **The record:** every prompt I gave and what was done in response is logged in `documentation/prompt_log.md`. I reviewed the outputs and wrote the interpretation in `documentation/model_interpretation.md`; Claude made only the wording fixes I accepted.
+- **What the results claim:** the results describe association, not cause.
 
 ## Credit
 
