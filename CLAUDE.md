@@ -60,3 +60,39 @@ This is a course project in exploratory data analysis. I am the analyst and deci
 - Ask before installing software, deleting any file, or creating anything on GitHub.
 - No passwords, keys or personal information in any file.
 - When a step is finished and checked, commit with a message that says what changed and why, then push. Never rewrite history.
+
+## Paper project (paper-project/): standing rules (Katie, 2026-12-10)
+These rules apply to every step of work on the paper, together with all the rules above.
+
+The paper
+- Title: Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After
+  California's SB 328. Author: Katie Fink. Length: about 10-14 pages.
+- Readers: Katie's BUAN-314 instructor; intended policy audience: the California Legislature and
+  other states' legislatures.
+
+LaTeX
+1. The paper is LaTeX, written to compile with pdfLaTeX on Overleaf.
+2. Use only packages found in a standard LaTeX installation.
+3. One main file, main.tex, at the top level, pulls in one file per section from sections/, in
+   this order: abstract, introduction, literature review, data, methods, results, discussion and
+   limitations, conclusion, and an appendix describing the replication package.
+4. Citations are author and year (natbib), drawn only from references.bib. Every entry in
+   references.bib has a DOI or a web address.
+5. All mathematics is typeset in math mode, with numbered display equations, in a math font that
+   matches the text font (Latin Modern text with Latin Modern math).
+6. Figures and tables are read from replication/output and are never typed by hand.
+
+Files
+7. The finished folder is exactly this, with nothing else added:
+   paper-project/
+   |-- main.tex           the paper; it must sit at the top level
+   |-- references.bib     every source cited, each with a DOI or web address
+   |-- sections/          one file per section of the paper
+   |-- replication/
+   |   |-- README.md      how to rerun everything, with a table of the scripts
+   |   |-- code/          numbered scripts and one master script
+   |   |-- data/          raw and processed data, or a script that downloads them
+   |   `-- output/        the figures and tables; the paper reads them from here
+   `-- README.md          what this project is; how to compile it and replicate it
+   Project-wide files (these rules, Git ignore rules) live in the THESIS folder, not in paper-project/.
+8. Ask before deleting or overwriting any of Katie's files.

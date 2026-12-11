@@ -1,0 +1,120 @@
+% Literature review
+\section{Literature Review}
+\label{sec:literature_review}
+
+% Drafted 2026-12-10 from documentation/literature_log.md only. Comments starting
+% "KATIE:" mark places where the log does not fully support a claim; please check them.
+
+\subsection*{Adolescent sleep and school start times}
+
+Research on adolescent sleep explains why the time high school starts could matter for
+teen drivers in particular. \citet{carskadon2011} argues that adolescents sleep less not
+because they need less sleep but because a pubertal delay in the body clock and a slower
+build-up of sleep pressure combine with social pressures and early school start times, so
+that early bells force teens to wake when they are still biologically inclined to sleep.
+On this evidence the American Academy of Pediatrics identified start times before 8:30
+a.m.\ as a key modifiable contributor to insufficient sleep and urged middle and high
+schools to start late enough for students to get 8.5 to 9.5 hours of sleep
+\citep{aap2014}. SB~328 later adopted the same 8:30 a.m.\ threshold for California high
+schools.
+
+Studies of actual delays agree that later starts lengthen teen sleep. A systematic review
+of six experimental studies found that delays of 25 to 60 minutes increased weeknight sleep
+by 25 to 77 minutes \citep{minges2016}. Two later studies point the same way and add that
+the extra sleep came from waking later rather than from going to bed earlier: Seattle high
+school students, measured with wrist monitors, gained a median of 34 minutes of daily sleep
+with no significant change in sleep onset \citep{dunster2018}, and Minnesota students
+at schools that delayed by 50 to 65 minutes slept about 41 to 43 minutes longer on school
+nights than students at comparison schools across two follow-up years \citep{widome2020}.
+Where these studies differ is in rigor rather than direction: \citet{minges2016} call for
+more rigorous designs with objective sleep measures, which the Seattle study's wrist
+monitors supply \citep{dunster2018}.
+
+\subsection*{Start times and teen crashes}
+
+A small set of studies links later start times to fewer teen crashes, and each examines one
+district or a pair of neighboring jurisdictions. The earliest, \citet{danner2008}, found that
+after a county-wide one-hour delay, teen crash rates in the county fell 16.5\% over two
+years while teen crash rates in the rest of the state rose 7.8\%. \citet{binhasan2020}
+report a similar pattern in Fairfax County, Virginia, where a 50-minute delay was followed
+by a fall in the crash rate of licensed drivers aged 16 to 18 from 31.63 to 29.59 per 1,000,
+with no significant change in the rest of the state.
+% KATIE: Bin-Hasan et al. was read from the abstract only; the sentence gives no more detail than the abstract.
+Two comparisons from Virginia point the same way: teen drivers in the jurisdiction whose
+high schools started earlier had higher crash rates than teens next door, both for two
+cities in 2007 and 2008 \citep{vorona2011} and for two counties in 2009--2011
+\citep{vorona2014}.
+
+These studies agree on direction but differ in design. The before-and-after studies compare
+an affected county with the rest of its state \citep{danner2008,binhasan2020}, while the
+Virginia studies compare neighboring places that already had different start times.
+\citet{vorona2014} also use adult drivers as a check, finding that adult crash rates did not
+differ between the two counties, and they note that their design cannot establish cause.
+None of these studies evaluates a statewide law.
+
+\subsection*{When teens drive: timing and displacement}
+
+A later bell also changes when teens are on the road, and here the evidence is less
+settled. \citet{vorona2011} found that the morning peak in teen crashes in the
+earlier-starting city came an hour earlier than in its neighbor, matching the school
+commute. \citet{bostwick2018}, using a difference-in-differences design with adult drivers
+as the control group, finds that later start times reduce late-night teen crashes,
+consistent with a lasting effect of sleep deprivation, but are associated with more teen
+crashes during the morning commute hours, because teens drive at different times and in
+different conditions.
+% KATIE: Bostwick was read from the abstract only. The abstract gives about 23% fewer
+% late-night and about 21% more morning-commute teen crashes per 15-minute delay; I left the
+% numbers out. The abstract does not say which hours count as the "morning commute", so it
+% may not match the 6-9 a.m. window.
+The sleep studies are consistent with such a shift, since the extra sleep came mainly from
+waking later \citep{dunster2018,widome2020}. Taken together, these findings imply that a
+study counting only morning crashes could understate a safety benefit, or show none, if teen
+driving moves later within or into the morning window.
+% KATIE: The sentence above is a synthesis of the three studies, not a finding of any one of
+% them. Check that you agree with it.
+
+\subsection*{Evaluating SB~328 and the methods it requires}
+
+The one evaluation of SB~328 found in this review, \citet{dou2026}, uses
+difference-in-differences designs and finds that the law increased the share of students
+sleeping at least eight hours by 13\%, with effects on test results, sports participation and
+parents' work hours, and with imprecisely estimated average effects on mental health. It does
+not study traffic crashes.
+% KATIE: (1) Dou et al. was read from the abstract only. (2) "One evaluation found in this
+% review" is all the log supports; I cannot say it is the only one that exists. (3) The
+% abstract says 13%; the log does not say whether that is a relative change or percentage
+% points. (4) "Does not study crashes" rests on the abstract, which does not mention them.
+
+Two methodological points apply to a before-and-after comparison like this one.
+\citet{lopezbernal2017} set out how to evaluate an intervention introduced at a clear point
+in time, stressing that the expected impact be specified in advance and that seasonality and
+confounders that change over time be addressed, both relevant to a monthly school-year series
+that spans 2016 to 2025.
+% KATIE: Lopez Bernal et al. describe interrupted time series with segmented regression. Your
+% descriptive comparison is a simple before/after contrast, not a segmented regression, so
+% this citation supports the cautions, not your method.
+\citet{barnett2005} show that regression to the mean can make natural variation look like real
+change, because unusually high or low values tend to be followed by values closer to the
+average; counties with unusually high teen shares before the law would therefore be expected
+to fall afterward even without any effect of the law. For county panel data, fixed effects
+and differences-in-differences are standard tools \citep{angrist2009}.
+% KATIE: Angrist and Pischke was checked from the publisher's description and table of
+% contents only. Its contents list fixed effects and differences-in-differences but not linear
+% probability models, so no entry in references.bib supports model (b).
+
+\subsection*{The gap this paper addresses}
+
+Prior research on this question relies on single districts that delayed their bell times
+voluntarily \citep{danner2008,binhasan2020}, or on neighboring jurisdictions that already
+differed \citep{vorona2011,vorona2014}, and the existing study of California's SB~328
+examines sleep, mental health and academic outcomes rather than crashes \citep{dou2026}.
+% KATIE: The log does not say that the Kentucky and Fairfax delays were voluntary; it only
+% describes them as a county-wide delay and a county delay. You wrote "voluntarily"; check
+% the full papers or drop the word. You also wrote "existing studies" (plural); the log has
+% one SB 328 study, so I wrote "study".
+This paper provides statewide crash evidence on a mandatory start-time law across all 58
+California counties. Comparing teen drivers with drivers aged 25 to 64, it finds a change of
+$-0.09$ percentage points in the teen share of 6--9 a.m.\ crashes between the before and
+after periods, alongside a one-hour shift in the morning peak of teen crashes from 7 a.m.\ to
+8 a.m., suggesting that teen crashes were displaced later in the morning rather than reduced,
+the pattern that \citet{bostwick2018} would lead one to expect.

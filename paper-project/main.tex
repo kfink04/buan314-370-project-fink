@@ -1,0 +1,55 @@
+% main.tex -- Later Bells, Later Crashes
+% Compile with pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX), then BibTeX, then pdfLaTeX twice.
+\documentclass[11pt]{article}
+
+% ---- Fonts: Latin Modern text with the matching Computer Modern / Latin Modern math ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% ---- Page, mathematics, figures and tables ----
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+
+% ---- Citations: author-year, from references.bib only ----
+\usepackage[round]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---- Figures and tables are read from the replication package, never typed by hand ----
+\graphicspath{{replication/output/}}
+\newcommand{\tablefile}[1]{\input{replication/output/#1}}
+
+% ---- Display equations are numbered within sections ----
+\numberwithin{equation}{section}
+
+\title{Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB~328}
+\author{Katie Fink}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/literature_review}
+\input{sections/data}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion_limitations}
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix_replication}
+
+\end{document}

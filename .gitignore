@@ -21,3 +21,20 @@ output/check/*.rds
 
 # Step-by-step output of run_all.R: rebuilt on every run
 output/logs/
+
+# Paper project: crash data in the replication package never go on GitHub
+paper-project/replication/data/*
+!paper-project/replication/data/.gitkeep
+# Paper project: LaTeX build files
+paper-project/*.aux
+paper-project/*.bbl
+paper-project/*.blg
+paper-project/*.log
+paper-project/*.out
+paper-project/*.toc
+paper-project/*.fls
+paper-project/*.fdb_latexmk
+paper-project/*.synctex.gz
+
+# R session history (RStudio): personal, not project work
+.Rhistory
