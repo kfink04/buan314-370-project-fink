@@ -64,9 +64,10 @@ The statements below are copied from `documentation/proposal.md`.
    | County | one county at a time, all 58 counties |
    | City | All |
    | State Route | leave blank |
-   | Day of Week (crash filter) | 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday |
+   | Day of Week (under the optional filters) | 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday |
    | All other filters | none (TIMS has only fatal and injury crashes; property-damage-only crashes are not available) |
 
+   Run the query, then click **Download**.
 4. For each county, download the **Crashes**, **Parties** and **Victims** tables. TIMS names every download `Crashes.csv`, `Parties.csv` and `Victims.csv`, so rename each county's set as you save it (for example `alpine_Crashes.csv`, `alpine_Parties.csv`, `alpine_Victims.csv`).
 5. Put all the renamed files in `data/downloads/`. When you run everything (below), `run_all.R` merges them into one file per county in `data/raw/` (`scripts/00_merge_tims_county.R`). If you already have the merged files `<county>_merged_crashes_parties_victims.csv`, put them in `data/raw/` instead.
 
@@ -86,7 +87,7 @@ The statements below are copied from `documentation/proposal.md`.
 | htmlwidgets, htmltools, jsonlite | 1.6.4, 0.5.7, 1.8.8 | interactive pages (script 14) |
 | dplyr, purrr, readr, stringr | 1.1.4, 1.0.2, 2.1.5, 1.5.1 | only for merging TIMS downloads (script 00_merge) |
 
-The version numbers are the ones that produced the committed results and the check run. They are recorded in `renv.lock` (which R can reinstall from) and in `documentation/package_versions.txt` (plain text). You don't need to install anything by hand: `run_all.R` installs any missing package from CRAN the first time, at the current version. To use exactly the recorded versions instead, run `install.packages("renv")` and then `renv::restore()` in the Console before running everything. Each run writes the R and package versions it used to `output/logs/session_info.txt`.
+The version numbers are the ones that produced the committed results and the check run. They are recorded in `renv.lock` (which R can reinstall from) and in `documentation/package_versions.txt` (plain text). You don't need to install anything by hand: `run_all.R` installs any missing package from CRAN the first time, at the current version. To use exactly the recorded versions instead, run `install.packages("renv")` and then `renv::restore()` in the Console before running everything. This step is optional. On a newer version of R, restoring older package versions may need build tools (Rtools on Windows, Xcode Command Line Tools on Mac). If `renv::restore()` fails, skip it and let `run_all.R` install the current versions. Each run writes the R and package versions it used to `output/logs/session_info.txt`.
 
 ## How to run everything
 
@@ -95,7 +96,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
 1. **Download this repository.** On GitHub click **Code > Download ZIP**, then unzip it.
 2. **Add the data.** Put the TIMS downloads in `data/downloads/`, or the 58 merged county files in `data/raw/`, as described in "How to get the data" above.
 3. **Open the project.** Double-click `sb328_teen_crashes.Rproj`. RStudio opens with the project folder as the working directory.
-4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/15] 03_clean_data.R  done  1m 44s`, and the run ends with "All 15 steps finished".
+4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/15] 03_clean_data.R  done  1m 44s`. The run ends with "All 15 steps finished", or "All 16 steps finished" if it first had to merge TIMS downloads from `data/downloads/`.
 5. **See the results.**
    - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
    - The interactive pages are in `output/interactive/`; open them in a web browser.
@@ -104,7 +105,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
 **Expected run time:** about 8 minutes (7 min 55 s in the check run on 2026-12-10), plus a few minutes the first time to install the packages. The longest steps are the raw-data audit (02, about 3 minutes) and cleaning (03, about 2 minutes). If `run_all.R` has to merge TIMS downloads first, allow extra time for that.
 
 **Checking the result:**
-- Step 05 must report `129 tests: 129 PASS, 0 FAIL`.
+- Step 05 (validation) must report `129 tests: 129 PASS, 0 FAIL`. This line is at the end of `output/logs/05_validate.log`.
 - The check run, from a clean copy of this repository, rebuilt every processed file and every committed figure and table identically.
 - Steps 03 and 09 add a block to `documentation/wrangling_log.md` on every run, because that file is the project's record of every data change.
 
