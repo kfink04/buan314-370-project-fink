@@ -96,11 +96,12 @@ You need only R and RStudio, plus an internet connection the first time (for the
 1. **Download this repository.** On GitHub click **Code > Download ZIP**, then unzip it.
 2. **Add the data.** Put the TIMS downloads in `data/downloads/`, or the 58 merged county files in `data/raw/`, as described in "How to get the data" above.
 3. **Open the project.** Double-click `sb328_teen_crashes.Rproj`. RStudio opens with the project folder as the working directory.
-4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/15] 03_clean_data.R  done  1m 44s`. The run ends with "All 15 steps finished", or "All 16 steps finished" if it first had to merge TIMS downloads from `data/downloads/`.
+4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/16] 03_clean_data.R  done  1m 44s`. The run ends with "All 16 steps finished", or "All 17 steps finished" if it first had to merge TIMS downloads from `data/downloads/`.
 5. **See the results.**
    - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
    - The interactive pages are in `output/interactive/`; open them in a web browser.
    - Each step's full output is in `output/logs/`.
+6. **Build the static report.** The last step (`scripts/15_paper_outputs.R`) writes every number, table and figure the report uses into `report/static/`. Upload the whole `report/static` folder to Overleaf (New Project > Upload Project, as a ZIP), set the compiler to pdfLaTeX (Menu > Compiler) and click Recompile; Overleaf runs BibTeX itself. Only standard packages are used. To compile on your own computer instead: `pdflatex main`, `bibtex main`, then `pdflatex main` twice, inside `report/static`.
 
 **Expected run time:** about 8 minutes (7 min 55 s in the check run on 2026-12-10), plus a few minutes the first time to install the packages. The longest steps are the raw-data audit (02, about 3 minutes) and cleaning (03, about 2 minutes). If `run_all.R` has to merge TIMS downloads first, allow extra time for that.
 
@@ -138,6 +139,8 @@ documentation/
   package_versions.txt        R and package versions (plain-text copy of renv.lock)
   prompt_log.md               every prompt given to the AI assistant and what was done
 scripts/                      numbered R scripts (see the table below) and figure_style.R
+report/
+  static/                     the static report in LaTeX: main.tex, sections/, references.bib, figures/ and tables/ (written by script 15)
 output/
   figures/                    static figures, PNG and PDF
   interactive/                interactive HTML pages
@@ -170,7 +173,7 @@ scratch/                      quick trials (not on GitHub)
 | 13 | `12_model_classification.R` | Model (b): linear probability model on the 120 after-period county-school-years | `data/processed/model_county_year.rds`, `documentation/codebook.md` | `output/tables/model_b_*.csv/.txt`, `output/figures/model_b_predicted_by_actual` (png/pdf), `output/check/model_b_fit.rds` |
 | 14 | `13_model_cases.R` | Predictions from models (a) and (b) for three cases (large urban, mid-size, small rural); flags values outside the data's range | `data/processed/county.rds`, `model_county_year.rds`, `output/check/model_a_fit.rds`, `model_b_fit.rds` | `output/tables/model_cases.csv` |
 | 15 | `14_interactive_figures.R` | Interactive pages: heat map, Figure 7, Figure 15 and the Figure 13 explorer | `output/tables/correlation_matrix*.csv`, `fig07_*_data.csv`, `fig15_*_data.csv`, `data/processed/drivers.rds` | `output/interactive/heatmap_interactive.html`, `fig07_interactive.html`, `fig15_interactive.html`, `fig13_explorer.html` |
-| 16 | `15_paper_outputs.R` | Numbers, tables and figures for the LaTeX paper: every number in the paper's text as a named LaTeX command, the paper's tables as .tex files, and copies of its figures | `data/processed/*.rds`, `output/tables/*.csv`, `output/check/model_*_fit.rds`, `output/figures/*.pdf`, `documentation/codebook.md`, `documentation/wrangling_log.md` | `paper-project/replication/output/numbers.tex`, `tab_*.tex`, `fig_*.pdf` |
+| 16 | `15_paper_outputs.R` | Numbers, tables and figures for the LaTeX paper: every number in the paper's text as a named LaTeX command, the paper's tables as .tex files, and copies of its figures | `data/processed/*.rds`, `output/tables/*.csv`, `output/check/model_*_fit.rds`, `output/figures/*.pdf`, `documentation/codebook.md`, `documentation/wrangling_log.md` | `paper-project/replication/output/numbers.tex`, `tab_*.tex`, `fig_*.pdf`; the same files copied to `report/static/tables/` and `report/static/figures/` |
 | (sourced) | `figure_style.R` | Shared figure style: one fixed color per category, sizes and drawing helpers | nothing | nothing |
 
 ## AI-use statement

@@ -349,8 +349,9 @@ print(f9[, .(age_group, drivers_Before, weekdays_Before, per_weekday_Before = ro
              drivers_After, weekdays_After, per_weekday_After = round(per_weekday_After, 2), pct_change = round(pct_change, 1))])
 
 title9 <- "Teen drivers fell by 27% (from 6.07 to 4.42 per weekday), while adults aged 25-64 also dropped by 26% (from 137.8 to 102.5 per weekday), rather than adult counts staying steady."
+# Katie 2026-12-12: the subtitle no longer says "(Figure 5)", which clashed with the figure numbers in the reports.
 sh9 <- m5[, .(share = 100 * mean(age_group == "16-18")), by = period]   # morning teen share, as in Figure 5
-subtitle9 <- sprintf("Drivers in crashes at 6:00-8:59 a.m. per school-month weekday (%d Before weekdays, 2016-17 to 2018-19; %d After weekdays, 2022-23 to 2024-25). Both groups fell by similar amounts, so the morning teen share moved only from %.2f%% to %.2f%% (Figure 5).",
+subtitle9 <- sprintf("Drivers in crashes at 6:00-8:59 a.m. per school-month weekday (%d Before weekdays, 2016-17 to 2018-19; %d After weekdays, 2022-23 to 2024-25). Both groups fell by similar amounts, so the morning teen share moved only from %.2f%% to %.2f%%.",
                      n_days13[["Before"]], n_days13[["After"]], sh9[period == "Before", share], sh9[period == "After", share])
 xlab9 <- cb_label("age_group")
 ylab9 <- "Change in drivers in morning crashes\nper weekday, Before to After (percent)"

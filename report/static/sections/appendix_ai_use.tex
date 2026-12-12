@@ -1,0 +1,21 @@
+% Appendix C: AI-use statement
+% DRAFT for Katie to edit (from the README's AI-use statement).
+\section{AI-Use Statement}
+\label{app:ai}
+
+I used Claude (Anthropic), an AI assistant, throughout this project.
+
+\begin{itemize}
+\item \textbf{What Claude did:} downloaded and merged the TIMS county files; wrote and ran the R
+scripts; drafted the documentation, figures, model write-ups and this paper; and checked results
+against the data.
+\item \textbf{What I decided:} every decision about the analysis, including the problem statements,
+which cleaning steps to apply, the predictors and model choices, and how each figure looks. Each
+decision is recorded with its date in the plans in \path{documentation/}.
+\item \textbf{The rules Claude followed:} \texttt{CLAUDE.md}. Claude was never to change the raw
+data, to publish anything but aggregates, or to interpret results unless I asked.
+\item \textbf{The record:} every prompt I gave and what was done in response is logged in
+\path{documentation/prompt_log.md}. I reviewed the outputs and wrote the interpretation in
+\path{documentation/model_interpretation.md}, which Section~\ref{sec:findings} follows.
+\item \textbf{What the results claim:} the results describe association, not cause.
+\end{itemize}

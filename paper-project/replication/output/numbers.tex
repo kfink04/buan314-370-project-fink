@@ -160,6 +160,22 @@
 \newcommand{\ShareEightBefore}{3.69}
 % fig13 data: teen share at the after-period peak hour, after
 \newcommand{\ShareEightAfter}{5.33}
+% fig13 data: teen drivers at the before-period peak hour, before
+\newcommand{\TeenSevenBefore}{1,797}
+% fig13 data: drivers at the before-period peak hour, before
+\newcommand{\DrvSevenBefore}{32,077}
+% fig13 data: teen drivers at the before-period peak hour, after
+\newcommand{\TeenSevenAfter}{865}
+% fig13 data: drivers at the before-period peak hour, after
+\newcommand{\DrvSevenAfter}{22,007}
+% fig13 data: teen drivers at the after-period peak hour, before
+\newcommand{\TeenEightBefore}{1,148}
+% fig13 data: drivers at the after-period peak hour, before
+\newcommand{\DrvEightBefore}{31,118}
+% fig13 data: teen drivers at the after-period peak hour, after
+\newcommand{\TeenEightAfter}{1,345}
+% fig13 data: drivers at the after-period peak hour, after
+\newcommand{\DrvEightAfter}{25,215}
 % fig13 data: teen drivers per school day at the before peak hour, before
 \newcommand{\DaySevenBefore}{3.24}
 % fig13 data: same hour, after
@@ -214,6 +230,20 @@
 \newcommand{\CorrMorningBelow}{\ensuremath{-0.52}}
 % correlation_matrix.csv: morning share vs baseline
 \newcommand{\CorrMorningBase}{0.43}
+% correlation_matrix.csv: morning share vs afternoon teen share
+\newcommand{\CorrMorningAft}{0.00}
+% correlation_matrix.csv: morning share vs county size
+\newcommand{\CorrMorningSize}{\ensuremath{-0.07}}
+% correlation_matrix.csv: below baseline vs baseline
+\newcommand{\CorrBelowBase}{0.22}
+% correlation_matrix.csv: below baseline vs mean party count
+\newcommand{\CorrBelowParty}{\ensuremath{-0.17}}
+% correlation_matrix.csv: below baseline vs afternoon teen share
+\newcommand{\CorrBelowAft}{0.03}
+% correlation_matrix.csv: below baseline vs county size
+\newcommand{\CorrBelowSize}{\ensuremath{-0.11}}
+% fig15 data: correlation across counties or groups between drivers and before-period morning teen share
+\newcommand{\CorrUnitSizeShare}{\ensuremath{-0.36}}
 % county_month.rds rows
 \newcommand{\NCountyMonths}{3,132}
 % model_county_year.rds: units
@@ -349,7 +379,7 @@
 % model_a_panel_estimates: p-value of theta
 \newcommand{\PPBase}{<0.001}
 % model_cases.csv: how the rural case was formed
-\newcommand{\CaseRuralNote}{typical of the 8 smallest counties modelled separately}
+\newcommand{\CaseRuralNote}{typical of the 8 smallest counties modeled separately}
 % model_a_estimates: fitted right-hand side
 \newcommand{\AFitRHS}{ 1.3118 + 0.3589\,b_{it} - 0.2392\,M_i - 0.6645\,L_i + 0.3637\,a_i}
 % model_b_estimates: fitted right-hand side

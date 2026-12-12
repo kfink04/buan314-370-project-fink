@@ -38,3 +38,14 @@ paper-project/*.synctex.gz
 
 # R session history (RStudio): personal, not project work
 .Rhistory
+# Static report (report/static): LaTeX build files
+report/static/*.aux
+report/static/*.bbl
+report/static/*.blg
+report/static/*.log
+report/static/*.out
+report/static/*.toc
+report/static/*.fls
+report/static/*.fdb_latexmk
+report/static/*.synctex.gz
+report/static/*.pdf

@@ -281,6 +281,7 @@ title_hm <- sprintf("Few variables move with the two targets: only %d of %d reac
                     n02[1], k_all <- length(vars) - 1, n02[2])
 # Katie 2026-12-09: static version must be legible at report size (landscape, 9 x 6.5 in).
 # Values printed only where |r| >= 0.2 (off the diagonal); labels larger; exact values in the HTML version.
+# Katie 2026-12-12: the caption no longer mentions the HTML version (the static report has none).
 source("scripts/figure_style.R")
 pt <- function(p) p / fig_pointsize                                   # cex for a size in points
 mfmt <- function(x) sub("^(-?)0\\.", "\\1.", sprintf("%.2f", x))       # -0.52 -> -.52
@@ -302,7 +303,7 @@ draw_hm <- function() {
   text(kx + 0.45, ys[202] + 1.3, "r", cex = pt(8), col = "#222222")
   mtext(paste(strwrap(title_hm, width = 110), collapse = "\n"), side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0,
         cex = pt(10.5), col = "#222222")
-  mtext(paste(strwrap(sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/county_month.rds. Pearson correlations between %d county-month variables. Rows: %s county-months; each pair uses only the rows where both values are present, from %s to %s rows (at most %s for pairs with below baseline, which is labelled for %s county-months only). Column numbers match the numbered rows. Values printed only where the correlation is 0.2 or more in size; NA: correlation not defined because one variable does not vary in the rows shared. Exact values for every pair are in the HTML version.",
+  mtext(paste(strwrap(sprintf("Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/county_month.rds. Pearson correlations between %d county-month variables. Rows: %s county-months; each pair uses only the rows where both values are present, from %s to %s rows (at most %s for pairs with below baseline, which is labelled for %s county-months only). Column numbers match the numbered rows. Values printed only where the correlation is 0.2 or more in size; NA: correlation not defined because one variable does not vary in the rows shared.",
                               length(vars), format(nrow(X), big.mark = ","), format(min(offd, na.rm = TRUE), big.mark = ","),
                               format(max(offd, na.rm = TRUE), big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ","), format(Nn[tg[2], tg[2]], big.mark = ",")), width = 190), collapse = "\n"),
         side = 1, outer = TRUE, adj = 0, line = 0.2, padj = 1, cex = pt(7), col = "#555555")

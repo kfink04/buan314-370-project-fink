@@ -3,6 +3,7 @@
 \label{sec:eda}
 
 % Opening paragraph removed (Katie, 2026-12-12): the six subsection headings already show the structure.
+% Figures are capped at about a third of the page height so two fit on a page with their text (Katie, 2026-12-12).
 
 \subsection{Did the morning teen share fall by more than one standard deviation?}
 \label{sec:eda-share}
@@ -20,7 +21,7 @@ standard deviation.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig05_share_before_after.pdf}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig05_share_before_after.pdf}
 \caption{Morning teen share before and after SB~328.}
 \label{fig:share}
 \end{figure}
@@ -36,7 +37,7 @@ deviation of the before-period mean.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig16_monthly_spread.pdf}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig16_monthly_spread.pdf}
 \caption{Spread of the monthly shares in each period, against the before-period mean plus or minus
 one before-period standard deviation.}
 \label{fig:spread}
@@ -54,9 +55,8 @@ moved.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig09_percent_change.pdf}
-\caption{Change in teen and adult drivers in morning crashes per school-month weekday. The figure's
-own note refers to the before-and-after share shown here in Figure~\ref{fig:share}.}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig09_percent_change.pdf}
+\caption{Change in teen and adult drivers in morning crashes per school-month weekday.}
 \label{fig:counts}
 \end{figure}
 
@@ -73,7 +73,7 @@ the law caused it.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig13_share_by_hour.pdf}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig13_share_by_hour.pdf}
 \caption{Morning teen share and teen drivers per school day by hour, before and after the law.}
 \label{fig:hour}
 \end{figure}
@@ -85,11 +85,12 @@ Figure~\ref{fig:severity} separates fatal and severe-injury crashes from other i
 the more serious crashes the teen share rose from \SevShareBefore\% to \SevShareAfter\%
 (\SevTeenBefore{} of \SevDrvBefore{} drivers, then \SevTeenAfter{} of \SevDrvAfter); in other
 injury crashes it fell from \OthShareBefore\% to \OthShareAfter\%. The serious-crash shares rest on
-small counts, so a change of this size could come from chance.
+small counts (\SevTeenBefore{} and \SevTeenAfter{} teen drivers), so this change should be read
+with caution.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig11_severity_share.pdf}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig11_severity_share.pdf}
 \caption{Morning teen share by crash severity, before and after the law.}
 \label{fig:severity}
 \end{figure}
@@ -105,7 +106,7 @@ went from \LargestBefore\% to \LargestAfter\% and \SecondUnit{} from \SecondBefo
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\textwidth]{fig_fig15_county_scatter.pdf}
+\includegraphics[width=0.62\textwidth,height=0.36\textheight,keepaspectratio]{fig_fig15_county_scatter.pdf}
 \caption{After-period against before-period morning teen share by county; the diagonal marks no
 change.}
 \label{fig:county}
@@ -126,7 +127,7 @@ year (Section~\ref{sec:model-a}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{fig_correlation_heatmap.pdf}
+\includegraphics[width=0.85\textwidth,height=0.42\textheight,keepaspectratio]{fig_correlation_heatmap.pdf}
 \caption{Correlation matrix of the county-month variables with the two model targets
 (\NCountyMonths{} county-months).}
 \label{fig:corr}

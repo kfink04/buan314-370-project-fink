@@ -1,0 +1,97 @@
+% main.tex -- Later Bells, Later Crashes: static report (report/static)
+% Compile with pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX), then BibTeX, then pdfLaTeX twice.
+% Layout follows Katie's report outline of 2026-12-11: title page, executive summary, sections 1-8,
+% references, appendices A-C, and the literature review as appendix D.
+\documentclass[11pt]{article}
+
+% ---- Fonts: Latin Modern text with the matching Computer Modern / Latin Modern math ----
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% ---- Page, mathematics, figures and tables ----
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float} % [H] prints a figure exactly where it is written (Katie, 2026-12-12)
+\usepackage[section]{placeins} % keeps every figure and table inside its own section (Katie, 2026-12-12)
+% Let figures and tables take more of a page, so fewer pages are left part-empty (Katie, 2026-12-12).
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+
+% ---- Citations: author-year, from references.bib only ----
+\usepackage[round]{natbib}
+\usepackage{bibentry} % prints single entries, so the paper and Appendix D get separate reference lists (Katie, 2026-12-12)
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---- Figures, tables and every number in the text are written by scripts/15_paper_outputs.R ----
+% figures/: copies of the figures from output/figures; tables/: tables built from output/tables,
+% and numbers.tex, every number in the text as a named command. Nothing here is typed by hand.
+\graphicspath{{figures/}}
+\newcommand{\tablefile}[1]{\input{tables/#1}}
+\input{tables/numbers.tex}
+
+% ---- Display equations are numbered within sections ----
+\numberwithin{equation}{section}
+
+\newcommand{\papertitle}{Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB~328}
+
+\begin{document}
+
+% ---- Title page ----
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\LARGE\bfseries \papertitle\par}
+\vspace{1.5cm}
+{\Large Katie Fink\par}
+\vspace{0.5cm}
+{\large BUAN-314: Descriptive Analytics and Data Management\par}
+\vspace{0.5cm}
+{\large \today\par}
+\vfill
+\begin{tabular}{ll}
+Repository & \url{https://github.com/kfink04/buan314-370-project-fink}\\
+Interactive report & \textit{link to add}\\
+Recording & \textit{link to add}\\
+\end{tabular}
+\vspace*{1cm}
+\end{titlepage}
+
+\input{sections/executive_summary}
+\input{sections/business_problem}
+\input{sections/data}
+\input{sections/preparing_data}
+\input{sections/exploratory_analysis}
+\input{sections/predictive_models}
+\input{sections/findings}
+\input{sections/limitations}
+\input{sections/next_steps}
+
+% References: only the works cited in the body of the paper (Katie, 2026-12-12). The works cited in the
+% literature review (Appendix D) are listed at the end of that appendix. Both lists come from
+% references.bib through one BibTeX run; \nobibliography reads the entries without printing them all.
+\bibliographystyle{plainnat}
+\nobibliography{references}
+\newenvironment{reflist}{\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.5\baselineskip}}\small}{\end{list}}
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{reflist}
+\item \bibentry{sb328}.
+\item \bibentry{tims2026}.
+\end{reflist}
+
+\appendix
+\input{sections/appendix_codebook}
+\input{sections/appendix_wrangling}
+\input{sections/appendix_ai_use}
+\input{sections/literature_review} % appendix D: not required for this report (Katie, 2026-12-11)
+
+\end{document}

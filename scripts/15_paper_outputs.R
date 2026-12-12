@@ -5,6 +5,7 @@
 #   fig_*.pdf        the figures, copied from output/figures
 # Reads: data/processed/*.rds, output/tables/*.csv, output/check/*.rds (model fits),
 #        documentation/codebook.md, documentation/wrangling_log.md.
+# Also copies them to report/static/tables and report/static/figures for the static report.
 # Changes nothing in data/ or output/. No number in the paper is typed by hand (Katie, 2026-12-11).
 # Run from the project folder after scripts 03-13: Rscript scripts/15_paper_outputs.R
 
@@ -174,6 +175,15 @@ num("ShareSevenBefore", h("Before", pk_b, "teen_share_pct", 2), "fig13 data: tee
 num("ShareSevenAfter", h("After", pk_b, "teen_share_pct", 2), "fig13 data: teen share at the before-period peak hour, after")
 num("ShareEightBefore", h("Before", pk_a, "teen_share_pct", 2), "fig13 data: teen share at the after-period peak hour, before")
 num("ShareEightAfter", h("After", pk_a, "teen_share_pct", 2), "fig13 data: teen share at the after-period peak hour, after")
+hc <- function(p, hr, v) fmt(f13[period == p & hour == hr][[v]])
+num("TeenSevenBefore", hc("Before", pk_b, "teen_drivers"), "fig13 data: teen drivers at the before-period peak hour, before")
+num("DrvSevenBefore", hc("Before", pk_b, "drivers"), "fig13 data: drivers at the before-period peak hour, before")
+num("TeenSevenAfter", hc("After", pk_b, "teen_drivers"), "fig13 data: teen drivers at the before-period peak hour, after")
+num("DrvSevenAfter", hc("After", pk_b, "drivers"), "fig13 data: drivers at the before-period peak hour, after")
+num("TeenEightBefore", hc("Before", pk_a, "teen_drivers"), "fig13 data: teen drivers at the after-period peak hour, before")
+num("DrvEightBefore", hc("Before", pk_a, "drivers"), "fig13 data: drivers at the after-period peak hour, before")
+num("TeenEightAfter", hc("After", pk_a, "teen_drivers"), "fig13 data: teen drivers at the after-period peak hour, after")
+num("DrvEightAfter", hc("After", pk_a, "drivers"), "fig13 data: drivers at the after-period peak hour, after")
 num("DaySevenBefore", h("Before", pk_b, "teen_per_day", 2), "fig13 data: teen drivers per school day at the before peak hour, before")
 num("DaySevenAfter", h("After", pk_b, "teen_per_day", 2), "fig13 data: same hour, after")
 num("DayEightBefore", h("Before", pk_a, "teen_per_day", 2), "fig13 data: teen drivers per school day at the after peak hour, before")
@@ -212,6 +222,14 @@ num("NCorrBelow", fmt(n02[2]), "correlation_matrix.csv: |r| >= 0.2 with below ba
 num("CorrCut", "0.2", "threshold used in the heat map (scripts/06_explore.R)")
 num("CorrMorningBelow", fmt(R[tg[1], tg[2]], 2), "correlation_matrix.csv: morning share vs below baseline")
 num("CorrMorningBase", fmt(R[tg[1], "Before-period baseline morning teen share"], 2), "correlation_matrix.csv: morning share vs baseline")
+cm <- function(t, v) fmt(R[t, v], 2)
+num("CorrMorningAft", cm(tg[1], "Afternoon teen share"), "correlation_matrix.csv: morning share vs afternoon teen share")
+num("CorrMorningSize", cm(tg[1], "County size"), "correlation_matrix.csv: morning share vs county size")
+num("CorrBelowBase", cm(tg[2], "Before-period baseline morning teen share"), "correlation_matrix.csv: below baseline vs baseline")
+num("CorrBelowParty", cm(tg[2], "Mean Party Count"), "correlation_matrix.csv: below baseline vs mean party count")
+num("CorrBelowAft", cm(tg[2], "Afternoon teen share"), "correlation_matrix.csv: below baseline vs afternoon teen share")
+num("CorrBelowSize", cm(tg[2], "County size"), "correlation_matrix.csv: below baseline vs county size")
+num("CorrUnitSizeShare", fmt(cor(f15$drivers, f15$share_Before), 2), "fig15 data: correlation across counties or groups between drivers and before-period morning teen share")
 num("NCountyMonths", fmt(nrow(readRDS("data/processed/county_month.rds"))), "county_month.rds rows")
 
 # ---- models (Section 5) --------------------------------------------------------------------
@@ -319,7 +337,7 @@ writeLines(c("\\begin{tabular}{lrrrrrr}", "\\toprule",
                      sapply(cs$bp_party_count, fmt, d = 2), sapply(cs$predicted_teen_share_morning_pct, fmt, d = 2),
                      sapply(cs$predicted_probability_below_baseline, fmt, d = 3)),
              "\\bottomrule", "\\end{tabular}"), file.path(out, "tab_cases.tex"))
-num("CaseRuralNote", tex_escape(sub(".*\\((.*)\\).*", "\\1", cs$case[3])), "model_cases.csv: how the rural case was formed")
+num("CaseRuralNote", sub("modelled", "modeled", tex_escape(sub(".*\\((.*)\\).*", "\\1", cs$case[3]))), "model_cases.csv: how the rural case was formed")
 
 # fitted equations, sign-aware, using the paper's symbols
 term_sym <- function(sym, v, first = FALSE) {
@@ -379,7 +397,7 @@ hdr <- c("\\toprule", "Step & What changed & Rows before & Rows after \\\\", "\\
 writeLines(c("\\begin{longtable}{rp{0.62\\textwidth}rr}",
              "\\caption{Wrangling log: every change made to the data, in order, from documentation/wrangling\\_log.md.}\\label{tab:wrangling}\\\\",
              hdr, "\\endfirsthead", hdr, "\\endhead",
-             sprintf("%s & %s & %s & %s \\\\", lr$step, tex_escape(gsub("`", "", lr$what)), lr$before, lr$after),
+             sprintf("%s & %s & %s & %s \\\\", lr$step, gsub("labelled", "labeled", tex_escape(gsub("`", "", lr$what))), lr$before, lr$after),  # American spelling, as in the report (Katie, 2026-12-12)
              "\\bottomrule", "\\end{longtable}"), file.path(out, "tab_wrangling.tex"))
 num("NLogSteps", fmt(nrow(lr)), "wrangling_log.md: steps shown in Appendix B")
 
@@ -467,3 +485,18 @@ lines <- c("% numbers.tex -- written by scripts/15_paper_outputs.R; do not edit 
 writeLines(lines, file.path(out, "numbers.tex"))
 cat(sprintf("Wrote %d numbers, %d tables and %d figures to %s\n", length(macros),
             length(list.files(out, "^tab_")), length(list.files(out, "^fig_")), out))
+
+# ---- static report (report/static, Katie 2026-12-12) ------------------------------------------
+# The static LaTeX report uses the same generated numbers, tables and figures as the paper:
+# tables and numbers.tex go to report/static/tables, figure PDFs to report/static/figures.
+static <- "report/static"
+dir.create(file.path(static, "tables"), recursive = TRUE, showWarnings = FALSE)
+dir.create(file.path(static, "figures"), recursive = TRUE, showWarnings = FALSE)
+old <- c(list.files(file.path(static, "tables"), "\\.tex$", full.names = TRUE),
+         list.files(file.path(static, "figures"), "\\.pdf$", full.names = TRUE))
+if (length(old)) invisible(file.remove(old))
+invisible(file.copy(c(file.path(out, "numbers.tex"), list.files(out, "^tab_.*\\.tex$", full.names = TRUE)),
+          file.path(static, "tables"), overwrite = TRUE))
+invisible(file.copy(list.files(out, "^fig_.*\\.pdf$", full.names = TRUE), file.path(static, "figures"), overwrite = TRUE))
+cat(sprintf("Copied %d tables and %d figures to %s\n", length(list.files(file.path(static, "tables"), "^tab_")),
+            length(list.files(file.path(static, "figures"))), static))
