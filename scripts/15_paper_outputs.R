@@ -76,6 +76,10 @@ law_day <- d[law_on == TRUE, min(crash_date)]
 num("LawDate", format(as.Date(law_day), "%B~%-d, %Y"), "drivers.rds: first date with law_on = TRUE (SB 328 in effect)")
 dec_last <- d[school_month == TRUE & month == 12, max(as.integer(format(crash_date, "%d")))]
 num("BreakStartDay", fmt(dec_last + 1), "drivers.rds: first December day outside the school month")
+num("BreakEndDay", fmt(d[month == 12 & school_month == FALSE, max(as.integer(format(crash_date, "%d")))]), "drivers.rds: last December day outside the school month")
+sy_w <- sort(unique(as.character(d[period == "Between", school_year])))
+num("SYBetweenFirst", sub("-", "--", sy_w[1]), "drivers.rds: first left-out school year (period Between)")
+num("SYBetweenLast", sub("-", "--", tail(sy_w, 1)), "drivers.rds: last left-out school year (period Between)")
 num("LawStartTime", "8:30", "SB 328: earliest high school start (a.m.); policy constant, also in the figure captions")
 num("CILevel", "95", "proposal.md prescriptive statement: confidence level for the constraints; policy constant")
 num("NCounties", fmt(uniqueN(d$county)), "drivers.rds: counties")
