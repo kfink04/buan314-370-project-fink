@@ -781,3 +781,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 189. Prompt: Katie's revised data section: the source and provenance paragraph (SWITRS, CHP, TIMS at UC Berkeley, 58 counties, weekday crashes September 1, 2016 through May 30, 2025, merge script, fatal and injury only, provisional 2025 records) and the "what one row is" paragraph.
     Done: Replaced sections 2.1 and 2.2 with Katie's wording. Numbers are commands from numbers.tex (\NCounties, \DateFirst, \DateLast, \YearAfterEnd); "(2026)" is the TIMS citation, printed as the year only; "Section 4" and "Section 5" are cross-references. Her row definition ("one county in one school year") leaves out the pooled group of small counties; section 2.3 still describes it. Compiled with no errors.
     Files changed: paper-project/sections/data.tex, documentation/prompt_log.md.
+
+190. Prompt: Katie's revised section 3 text: the opening paragraph ("Every change to the data is made by a numbered script ...") and the item "Smallest counties pooled for the models".
+    Done: Used Katie's wording for the opening paragraph (the semicolon became a full stop, as she wrote it; "Appendix B" and "Table 2" are cross-references) and for item 7. In item 7, removed the comma before "are pooled" (it split the subject from its verb); "19", "one", "40" and "240" are commands from numbers.tex. Compiled with no errors.
+    Files changed: paper-project/sections/preparing_data.tex, documentation/prompt_log.md.
+
+191. Prompt: "is table 2 in the correct location why is it in exploratory analysis"
+    Done: Explained that tables and figures in LaTeX are floats: LaTeX places each where it fits on a page, so Table 2 (written at the end of section 3) could print after the section 4 heading. In the current build it printed just before the section 4 heading. To guarantee it, added \usepackage[section]{placeins} to main.tex (a standard package), which keeps every figure and table inside its own section. Compiled with no errors (31 pages) and checked page by page: every table and figure now prints within its own section.
+    Files changed: paper-project/main.tex, documentation/prompt_log.md.

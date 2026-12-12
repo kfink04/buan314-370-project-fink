@@ -4,8 +4,9 @@
 
 Every change to the data is made by a numbered script and recorded in the wrangling log
 (Appendix~\ref{app:wrangling}). The decisions that matter for the results are below, each with its
-reason and its effect on the number of rows; Table~\ref{tab:cleaning} traces the count from the
+reason and its effect on the number of rows. Table~\ref{tab:cleaning} traces the count from the
 downloaded files to the drivers behind the morning teen share.
+% Paragraph above: Katie's wording, 2026-12-12.
 
 \begin{enumerate}
 \item \textbf{Privacy columns not read.} \NPrivacyCols{} of the \NRawCols{} columns (the reporting
@@ -36,10 +37,11 @@ same hours. Within the two periods this leaves out \NOtherAge{} drivers of other
 \WinEndClock~a.m., the hours of the school commute. \NMorning{} drivers remain; \NUnknownTime{}
 drivers in the two age groups have no crash time and are left out.
 
-\item \textbf{Smallest counties pooled for the models.} The \NSmallPooled{} counties with fewer than
-\SizeCutLow{} before-period crash per school-month weekday are pooled into one unit, because their
-yearly teen shares rest on a handful of drivers. The rule uses before-period data only. This gives
-\NUnits{} units and \NRowsA{} county-school-years.
+\item \textbf{Smallest counties pooled for the models.} To prevent tiny sample sizes from
+distorting the analysis, the \NSmallPooled{} counties averaging fewer than \SizeCutLow{} pre-law
+crash per school-month weekday are pooled into a single aggregate unit. Using before-period data
+alone to define this rule yields \NUnits{} units and \NRowsA{} county-school-years.
+% Item above: Katie's wording, 2026-12-12 (comma before "are pooled" removed).
 \end{enumerate}
 
 \begin{table}[htbp]
