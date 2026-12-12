@@ -438,7 +438,8 @@ num("NCountyMonthsAll", fmt(nrow(readRDS("data/processed/county_month.rds"))), "
 num("NSchoolMonths", fmt(uniqueN(d[school_month == TRUE, .(school_year, month)])), "drivers.rds: school months, all nine school years")
 
 # ---- figures ------------------------------------------------------------------------------------
-figs <- c("fig05_share_before_after", "fig07_monthly_shares", "fig09_percent_change", "fig11_severity_share",
+# fig07_monthly_shares left out of the paper: redundant with fig16 (Katie, 2026-12-12)
+figs <- c("fig05_share_before_after", "fig09_percent_change", "fig11_severity_share",
           "fig13_share_by_hour", "fig15_county_scatter", "fig16_monthly_spread", "correlation_heatmap",
           "model_a_pred_vs_actual", "model_a_panel_pred_vs_actual", "model_b_predicted_by_actual")
 for (f in figs) file.copy(file.path("output/figures", paste0(f, ".pdf")), file.path(out, paste0("fig_", f, ".pdf")), overwrite = TRUE)
