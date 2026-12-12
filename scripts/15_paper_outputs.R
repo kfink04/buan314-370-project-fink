@@ -299,6 +299,11 @@ est_table <- function(e, coefs, file) {
                "\\midrule", body, "\\bottomrule", "\\end{tabular}"), file.path(out, file))
 }
 est_table(ea, c("\\beta_0", "\\beta_1", "\\beta_2", "\\beta_3", "\\beta_4"), "tab_model_a.tex")
+# The paper reports the pooled regression; the panel version is summarised in a paragraph (Katie, 2026-12-12).
+pe_th <- pe[term == "baseline_share_year"]
+num("PBaseTwo", fmt(pe_th$estimate, 2), "model_a_panel_estimates: baseline slope theta, 2 decimals")
+num("PBaseAbsTwo", fmt(abs(pe_th$estimate), 2), "model_a_panel_estimates: baseline slope theta, absolute value, 2 decimals")
+num("PPBase", if (pe_th$p_value < 0.001) "<0.001" else fmt(pe_th$p_value, 3), "model_a_panel_estimates: p-value of theta")
 eb_o <- eb[match(c("(Intercept)", "baseline_share_year", "size_group1-10", "size_groupOver 10", "bp_party_count", "bp_share_afternoon"), term)]
 est_table(eb_o, c("\\gamma_0", "\\gamma_1", "\\gamma_2", "\\gamma_3", "\\gamma_4", "\\gamma_5"), "tab_model_b.tex")
 writeLines(c("\\begin{tabular}{lrrr}", "\\toprule", " & Predicted yes & Predicted no & Total \\\\", "\\midrule",
@@ -393,6 +398,11 @@ num("BMidPts", fmt(100 * co(eb, "size_group1-10"), 1), "model_b_estimates: size 
 num("BLargePts", fmt(100 * co(eb, "size_groupOver 10"), 1), "model_b_estimates: size over 10 in percentage points of probability")
 num("BPartyTenth", fmt(10 * co(eb, "bp_party_count"), 1), "model_b_estimates: party slope x 0.1, in percentage points of probability")
 num("BAftPts", fmt(100 * co(eb, "bp_share_afternoon"), 1), "model_b_estimates: afternoon slope in percentage points of probability")
+num("AMidAbs", fmt(abs(co(ea, "size_group1-10")), 2), "model_a_estimates: size 1-10, absolute value, 2 decimals")
+num("ALargeAbs", fmt(abs(co(ea, "size_groupOver 10")), 2), "model_a_estimates: size over 10, absolute value, 2 decimals")
+num("BMidAbs", fmt(abs(100 * co(eb, "size_group1-10")), 1), "model_b_estimates: size 1-10 in percentage points of probability, absolute value")
+num("BPartyTenthAbs", fmt(abs(10 * co(eb, "bp_party_count")), 1), "model_b_estimates: party slope x 0.1 in percentage points, absolute value")
+num("BAftAbs", fmt(abs(100 * co(eb, "bp_share_afternoon")), 1), "model_b_estimates: afternoon slope in percentage points, absolute value")
 num("BAdjRsq", fmt(fb$adj_r_squared, 3), "model_b_fit: adjusted R-squared")
 mb_rows <- mcy[period == "After"]
 num("PartyLow", fmt(min(mb_rows$bp_party_count), 2), "model_county_year.rds after rows: lowest parties per crash")
@@ -443,9 +453,10 @@ num("NSchoolMonths", fmt(uniqueN(d[school_month == TRUE, .(school_year, month)])
 
 # ---- figures ------------------------------------------------------------------------------------
 # fig07_monthly_shares left out of the paper: redundant with fig16 (Katie, 2026-12-12)
+# model_a_panel_pred_vs_actual left out: the panel version is summarised in words only (Katie, 2026-12-12)
 figs <- c("fig05_share_before_after", "fig09_percent_change", "fig11_severity_share",
           "fig13_share_by_hour", "fig15_county_scatter", "fig16_monthly_spread", "correlation_heatmap",
-          "model_a_pred_vs_actual", "model_a_panel_pred_vs_actual", "model_b_predicted_by_actual")
+          "model_a_pred_vs_actual", "model_b_predicted_by_actual")
 for (f in figs) file.copy(file.path("output/figures", paste0(f, ".pdf")), file.path(out, paste0("fig_", f, ".pdf")), overwrite = TRUE)
 
 # ---- numbers.tex ------------------------------------------------------------------------------
