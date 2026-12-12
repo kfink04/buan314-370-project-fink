@@ -789,3 +789,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 191. Prompt: "is table 2 in the correct location why is it in exploratory analysis"
     Done: Explained that tables and figures in LaTeX are floats: LaTeX places each where it fits on a page, so Table 2 (written at the end of section 3) could print after the section 4 heading. In the current build it printed just before the section 4 heading. To guarantee it, added \usepackage[section]{placeins} to main.tex (a standard package), which keeps every figure and table inside its own section. Compiled with no errors (31 pages) and checked page by page: every table and figure now prints within its own section.
     Files changed: paper-project/main.tex, documentation/prompt_log.md.
+
+192. Prompt: "is this necesary: The analysis is organised by the questions a lawmaker would ask, ... The symbols are collected in Table 3." then "remove the paragraph entirely because teh 6 subsection headings already show that"
+    Done: Explained the paragraph was not required (the subsection headings show the structure) and suggested keeping the Table 3 pointer. Removed the whole opening paragraph of section 4 as Katie decided. Table 3 (notation) is still referred to in section 5.1. Compiled with no errors.
+    Files changed: paper-project/sections/exploratory_analysis.tex, documentation/prompt_log.md.
