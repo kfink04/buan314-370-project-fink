@@ -992,3 +992,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 241. Prompt: "make sure this version is updated in github it is the overleaf download" (attached overleaf_report-2.pdf, compiled 2026-12-13 10:40).
     Done: Replaced report/Later_Bells_Later_Crashes.pdf with Katie's Overleaf download (26 pages; title page with the repository and interactive report links, no recording line). Noted for Katie that in this PDF Figures 2, 3, 8 and 9 still carry their old titles (Figure 5 has the new one), unlike report/static and the web page.
     Files changed: report/Later_Bells_Later_Crashes.pdf, documentation/prompt_log.md.
+
+242. Prompt: "when i click pdf report local copy it give me a 404 error"
+    Done: Explained the cause (the link pointed to ../report/, outside docs/, which GitHub Pages does not publish) and asked how to fix it; Katie chose to copy the PDF into docs/. Copied report/Later_Bells_Later_Crashes.pdf to docs/Later_Bells_Later_Crashes.pdf, changed the "PDF report (local copy)" link in docs/index.html to that file (the only change to the page), and added a step at the end of scripts/16_export_page_data.R that refreshes the copy from report/ on every run.
+    Files changed: docs/Later_Bells_Later_Crashes.pdf (new), docs/index.html, scripts/16_export_page_data.R, documentation/prompt_log.md.

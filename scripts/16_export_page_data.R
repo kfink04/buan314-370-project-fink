@@ -378,3 +378,11 @@ if (file.exists(page_file)) {
   cat(sprintf("Wrote the palette, %d numbers and the page data into %s (%s bytes)\n", length(used), page_file,
               format(file.size(page_file), big.mark = ",")))
 } else cat("No", page_file, "yet: the page data were written only to", out_file, "\n")
+
+# ---- Copy of the PDF report for the page's "PDF report (local copy)" link ----------------------
+# GitHub Pages publishes only the docs/ folder, so the page links to a copy of the report PDF kept
+# next to it (Katie, 2026-12-13). The copy is refreshed from report/ on every run.
+if (file.exists("report/Later_Bells_Later_Crashes.pdf")) {
+  invisible(file.copy("report/Later_Bells_Later_Crashes.pdf", "docs/Later_Bells_Later_Crashes.pdf", overwrite = TRUE))
+  cat("Copied report/Later_Bells_Later_Crashes.pdf to docs/ for the page's local PDF link\n")
+}
