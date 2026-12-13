@@ -101,7 +101,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
    - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
    - The interactive pages are in `output/interactive/`; open them in a web browser.
    - Each step's full output is in `output/logs/`.
-6. **Build the static report.** The last step (`scripts/15_paper_outputs.R`) writes every number, table and figure the report uses into `report/static/`. Upload the whole `report/static` folder to Overleaf (New Project > Upload Project, as a ZIP), set the compiler to pdfLaTeX (Menu > Compiler) and click Recompile; Overleaf runs BibTeX itself. Only standard packages are used. To compile on your own computer instead: `pdflatex main`, `bibtex main`, then `pdflatex main` twice, inside `report/static`.
+6. **Build the static report.** The last step (`scripts/15_paper_outputs.R`) writes every number, table and figure the report uses into `report/static/`. Upload the whole `report/static` folder to Overleaf (New Project > Upload Project, as a ZIP), set the compiler to pdfLaTeX (Menu > Compiler) and click Recompile; Overleaf runs BibTeX itself. Only standard packages are used. To compile on your own computer instead: `pdflatex main`, `bibtex main`, then `pdflatex main` twice, inside `report/static`. A ready-made upload, `report/overleaf_report.zip`, holds exactly these files, and the compiled report is `report/Later_Bells_Later_Crashes.pdf`.
 
 **Expected run time:** about 8 minutes (7 min 55 s in the check run on 2026-12-10), plus a few minutes the first time to install the packages. The longest steps are the raw-data audit (02, about 3 minutes) and cleaning (03, about 2 minutes). If `run_all.R` has to merge TIMS downloads first, allow extra time for that.
 
@@ -141,6 +141,8 @@ documentation/
 scripts/                      numbered R scripts (see the table below) and figure_style.R
 report/
   static/                     the static report in LaTeX: main.tex, sections/, references.bib, figures/ and tables/ (written by script 15)
+  overleaf_report.zip         the report/static files Overleaf needs, ready to upload
+  Later_Bells_Later_Crashes.pdf  the compiled report
 output/
   figures/                    static figures, PNG and PDF
   interactive/                interactive HTML pages

@@ -885,3 +885,11 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 215. Prompt: "make these changes:" (Katie's wording for the start of Section 6.1, the second and third paragraphs of Section 6.2, the BUAN 381 paragraph of Section 8.1 and the further-data item of Section 8.2; capitalize the first word after each colon in the prescriptive list)
     Done: Put her wording into report/static/sections/findings.tex and next_steps.tex with every number as a numbers.tex command and symbols in math mode ($R^2$, $\hat{\pi}_{it}$, $[0, 1]$, $M_i$, $L_i$). Capitalized Decision, Objective, Constraint and Further data needed items. Removed the DRAFT comment in Section 8.1, which her text replaces. Compiled with no errors (26 pages). No data changed.
     Files changed: report/static/sections/findings.tex, report/static/sections/next_steps.tex, documentation/prompt_log.md.
+
+216. Prompt: "Create a zip file of report/static containing only what Overleaf needs to compile..."
+    Done: Made report/overleaf_report.zip (229,080 bytes): main.tex and references.bib at the top level, the 13 section files, numbers.tex and the 8 table files, and the 9 figure PDFs, all of which the report uses. No data, scripts, PDFs or compile leftovers. Unzipped into an empty folder and compiled with pdflatex/bibtex: no errors, 26 pages.
+    Files changed: report/overleaf_report.zip (new), documentation/prompt_log.md.
+
+217. Prompt: "The report compiles in Overleaf with no errors, and the PDF is in your repository."
+    Done: Compiled the zip again from an empty folder (pdfTeX, TeX Live; 0 errors, 0 undefined references, 26 pages). Katie then compiled overleaf_report.zip in Overleaf and sent the PDF (pdfTeX 1.40.29, 26 pages); its text matches the local build word for word. Saved Overleaf's PDF as report/Later_Bells_Later_Crashes.pdf so the report PDF in the repository is the one Overleaf produced.
+    Files changed: report/Later_Bells_Later_Crashes.pdf (new), documentation/prompt_log.md.
