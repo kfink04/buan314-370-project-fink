@@ -141,6 +141,14 @@ thead th { border-bottom: 1.5px solid var(--neutral-axis-text, #444); }
 .chart .panel-note { font-size: 11px; fill: var(--neutral-axis-text, #444); }
 .chart text.tick { font-size: 13px; fill: var(--neutral-axis-text, #444); }
 @media (max-width: 560px) { .chart text.tick { font-size: 17px; } .chart .vlab { font-size: 15px; } .chart .serieslab { font-size: 17px; } .chart .panel-note { font-size: 14px; } }
+.chart .xlab { font-size: 13px; }
+.chart .xlab.strong { font-size: 14px; fill: var(--neutral-text, #222); }
+.chart .xlab.small { font-size: 11.5px; fill: var(--neutral-axis-text, #444); }
+.chart .bigval { font-size: 15px; }
+.chart .boldval { font-size: 14px; font-weight: 700; }
+.chart .meanline { stroke: var(--neutral-reference-line, #8a8a8a); stroke-width: 1; stroke-dasharray: 5 4; }
+.chart .connector { stroke: var(--neutral-reference-line, #8a8a8a); stroke-width: 1.5; }
+@media (max-width: 560px) { .chart .xlab { font-size: 15px; } .chart .xlab.strong { font-size: 16px; } .chart .xlab.small { font-size: 14px; } .chart .bigval { font-size: 18px; } .chart .boldval { font-size: 17px; } }
 figure { margin: 0; }
 figcaption { font-size: 0.92rem; color: var(--neutral-axis-text, #444); margin-top: -12px; margin-bottom: 18px; }
 ul.plain, ol.steps { padding-left: 1.3em; }
@@ -282,19 +290,23 @@ footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--neutra
 <p>The morning teen share measures the share of teen drivers involved in crashes between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. To judge whether the shift after the law took effect is meaningful, the change is compared against normal month-to-month fluctuations from before the law, specifically, the standard deviation across the <span data-n="NMonthsBefore">27</span> pre-law school months.</p>
 <p>The share was <span data-n="ShareBefore">4.22</span>% before the law (<span data-n="NTeenBefore">3,369</span> of <span data-n="NDrvBefore">79,852</span> drivers) and <span data-n="ShareAfter">4.13</span>% after it (<span data-n="NTeenAfter">2,455</span> of <span data-n="NDrvAfter">59,451</span>), a change of <span data-n="ShareChange">−0.09</span> percentage points (<a href="#fig1">Figure&nbsp;1</a>). With a before-period monthly standard deviation of <span data-n="SDMonthly">0.475</span> points, the change is <span data-n="ChangeInSD">−0.19</span> standard deviations so the share did not fall by more than one standard deviation.</p>
 <figure>
-  <div class="placeholder" id="fig1" data-view="fig05" role="img" aria-label="Placeholder for Figure 1">
-    <span class="ph-kind">Figure</span>
-    <div class="ph-label">Figure 1 will go here.</div>
-    <div class="ph-note">Static. Page data: fig05, and the Before mean and standard deviation in fig16_box for the band.</div>
+  <div class="chart" id="fig1" data-view="fig05">
+    <p class="chart-title" id="fig1-title">Figure 1 is drawn from the page data when the page opens.</p>
+    <p class="chart-sub" id="fig1-sub"></p>
+    <div class="chart-legend" id="fig1-legend"></div>
+    <div id="fig1-plot"></div>
+    <p class="chart-caption" id="fig1-caption"></p>
   </div>
   <figcaption>Figure 1: Morning teen share before and after SB&nbsp;328.</figcaption>
 </figure>
 <p>Before the law the <span data-n="NMonthsBefore">27</span> monthly shares averaged <span data-n="MeanMonthly">4.19</span>% and after it, <span data-n="MonthsBelowMean">15</span> of the <span data-n="NMonthsAfter">27</span> monthly shares fell below that mean (<a href="#fig2">Figure&nbsp;2</a>). The spread was similar as after-period months ranged from <span data-n="AfterMonthLow">3.33</span>% to <span data-n="AfterMonthHigh">5.01</span>% (standard deviation <span data-n="SDMonthlyAfter">0.463</span>), against <span data-n="BeforeMonthLow">3.50</span>% to <span data-n="BeforeMonthHigh">5.27</span>% before (standard deviation <span data-n="SDMonthly">0.475</span>), and <span data-n="MonthsInBand">18</span> of the <span data-n="NMonthsAfter">27</span> after-period months lie within one before-period standard deviation of the before-period mean.</p>
 <figure>
-  <div class="placeholder" id="fig2" data-view="fig16" role="img" aria-label="Placeholder for Figure 2">
-    <span class="ph-kind">Figure</span>
-    <div class="ph-label">Figure 2 will go here.</div>
-    <div class="ph-note">Static. Page data: fig16_monthly and fig16_box.</div>
+  <div class="chart" id="fig2" data-view="fig16">
+    <p class="chart-title" id="fig2-title">Figure 2 is drawn from the page data when the page opens.</p>
+    <p class="chart-sub" id="fig2-sub"></p>
+    <div class="chart-legend" id="fig2-legend"></div>
+    <div id="fig2-plot"></div>
+    <p class="chart-caption" id="fig2-caption"></p>
   </div>
   <figcaption>Figure 2: Spread of the monthly shares in each period, against the before-period mean plus or minus one before-period standard deviation.</figcaption>
 </figure>
@@ -302,10 +314,12 @@ footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--neutra
 <h3 id="eda-counts">4.2 Did teen and adult drivers in morning crashes both fall?</h3>
 <p>A share can stay flat while both of its parts move. <a href="#fig3">Figure&nbsp;3</a> divides each group's morning drivers by the number of school-month weekdays before and after. Teen drivers fell from <span data-n="TeenPerDayBefore">6.07</span> to <span data-n="TeenPerDayAfter">4.42</span> per weekday (<span data-n="TeenPctChange">−27</span>%) and adult drivers from <span data-n="AdultPerDayBefore">137.8</span> to <span data-n="AdultPerDayAfter">102.5</span> (<span data-n="AdultPctChange">−26</span>%). Because both fell at nearly the same rate, the morning teen share barely moved. The law is not the only change between the two periods. Both groups may have fallen because driving itself changed after the pandemic, for example more remote work cutting adult commutes, or because fewer teens held licenses or drove to school. This data cannot tell these explanations apart from an effect of the law.</p>
 <figure>
-  <div class="placeholder" id="fig3" data-view="fig09" role="img" aria-label="Placeholder for Figure 3">
-    <span class="ph-kind">Figure</span>
-    <div class="ph-label">Figure 3 will go here.</div>
-    <div class="ph-note">Static. Page data: fig09 and school_days.</div>
+  <div class="chart" id="fig3" data-view="fig09">
+    <p class="chart-title" id="fig3-title">Figure 3 is drawn from the page data when the page opens.</p>
+    <p class="chart-sub" id="fig3-sub"></p>
+    <div class="chart-legend" id="fig3-legend"></div>
+    <div id="fig3-plot"></div>
+    <p class="chart-caption" id="fig3-caption"></p>
   </div>
   <figcaption>Figure 3: Change in teen and adult drivers in morning crashes per school-month weekday.</figcaption>
 </figure>
@@ -577,7 +591,7 @@ footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--neutra
 <!-- DATA:END -->
 
 <script>
-/* Page script. Reads the page data written into this file and draws the figures that are built so far (Figures 4 and 6 and the explorer). */
+/* Page script. Reads the page data written into this file and draws the figures that are built so far (Figures 1, 2, 3, 4 and 6 and the explorer). */
 (function () {
   "use strict";
   var raw = document.getElementById("page-data");
@@ -784,6 +798,182 @@ footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--neutra
     render();
   }
 
+
+  /* ---- Shared helpers for the static figures (Figures 1, 2 and 3) ---- */
+  var SV = (function () {
+    var NS = "http://www.w3.org/2000/svg";
+    function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+    function txt(parent, x, y, s, attrs) { var t = el("text", Object.assign({x: x, y: y}, attrs || {}), parent); t.textContent = s; return t; }
+    function lines(parent, x, y, arr, attrs, dy) { arr.forEach(function (s, i) { txt(parent, x, y + i * (dy || 15), s, attrs); }); }
+    function comma(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function minus(s) { return String(s).replace(/^-/, "−"); }
+    function narrow(box) { return (box.clientWidth || 524) < 480; }
+    function frame(box, W, H, label) { while (box.firstChild) box.removeChild(box.firstChild); return el("svg", {"class": "plot", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": label}, box); }
+    function ytitle(svg, x, yMid, arr) { var t = txt(svg, 0, 0, "", {"text-anchor": "middle", "class": "axis-title", transform: "translate(" + x + "," + yMid + ") rotate(-90)"});
+      arr.forEach(function (line, i) { var ts = el("tspan", {x: 0, dy: i ? "1.2em" : (arr.length > 1 ? "-0.3em" : "0.35em")}, t); ts.textContent = line; }); }
+    function legend(id, items) {
+      var leg = document.getElementById(id); while (leg.firstChild) leg.removeChild(leg.firstChild);
+      items.forEach(function (it) { var span = document.createElement("span"); span.className = "item";
+        var sv = el("svg", {width: it.w || 22, height: 18, viewBox: "0 0 " + (it.w || 22) + " 18", "aria-hidden": "true"}); it.draw(sv, el);
+        span.appendChild(sv); span.appendChild(document.createTextNode(it.label)); leg.appendChild(span); });
+    }
+    function onResize(box, redraw) { var last = box.clientWidth; window.addEventListener("resize", function () { var w = box.clientWidth; if (w && (w < 480) !== (last < 480)) { last = w; redraw(); } }); }
+    return {el: el, txt: txt, lines: lines, comma: comma, minus: minus, narrow: narrow, frame: frame, ytitle: ytitle, legend: legend, onResize: onResize};
+  })();
+  var PERIOD_COL = {Before: "var(--period-before, #257de0)", After: "var(--period-after, #f47230)"};
+  var AGE_COL = {"16-18": "var(--age-group-16-18, #6a4ce2)", "25-64": "var(--age-group-25-64, #00b894)"};
+  var PERIOD_NAME = {Before: ["Before", "(2016-17 to 2018-19)"], After: ["After", "(2022-23 to 2024-25)"]};
+  var SOURCE = "Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/drivers.rds.";
+
+  /* ---- Figure 1: morning teen share before and after (static) ---- */
+  function drawFig1() {
+    var rows = data.fig05, box16 = data.fig16_box, lab = data.labels || {}, box = document.getElementById("fig1-plot");
+    if (!rows || !box16 || !box) return;
+    var r = {}; rows.forEach(function (x) { r[x.period] = {teen: x.teen_drivers, n: x.drivers, share: 100 * x.teen_drivers / x.drivers}; });
+    var bb = box16.filter(function (b) { return b.period === "Before"; })[0];
+    var shareLab = lab.teen_share_morning || "Morning teen share", unit = lab.teen_share_morning_units || "percent";
+    document.getElementById("fig1-title").textContent = "The morning teen share went from " + r.Before.share.toFixed(2) + "% to " + r.After.share.toFixed(2) + "%";
+    document.getElementById("fig1-sub").textContent = "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays. Change: " +
+      SV.minus((r.After.share - r.Before.share).toFixed(2)) + " percentage points (" + SV.comma(r.Before.teen) + " of " + SV.comma(r.Before.n) + " drivers before vs " + SV.comma(r.After.teen) + " of " + SV.comma(r.After.n) + " after).";
+    document.getElementById("fig1-caption").textContent = SOURCE + " Rows: " + SV.comma(r.Before.n + r.After.n) + " drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 on school-month weekdays, Before or After period. Band: mean ± 1 standard deviation of the " + bb.months + " before-period monthly shares.";
+    SV.legend("fig1-legend", [
+      {label: "Before (2016-17 to 2018-19)", draw: function (sv, el) { el("circle", {cx: 11, cy: 9, r: 7, "class": "pt", style: "fill:" + PERIOD_COL.Before}, sv); }},
+      {label: "After (2022-23 to 2024-25)", draw: function (sv, el) { el("circle", {cx: 11, cy: 9, r: 7, "class": "pt", style: "fill:" + PERIOD_COL.After}, sv); }},
+      {label: "before-period monthly mean ± 1 SD", w: 30, draw: function (sv, el) { el("rect", {x: 1, y: 2, width: 28, height: 14, "class": "window-band"}, sv); el("line", {x1: 1, x2: 29, y1: 9, y2: 9, "class": "meanline"}, sv); }}]);
+    function draw() {
+      var nar = SV.narrow(box), W = 524, L = nar ? 96 : 84, R = 12, T = 12, Hp = 230, P = W - L - R, H = T + Hp + 150;
+      var sv = SV.frame(box, W, H, "Dot chart: morning teen share " + r.Before.share.toFixed(2) + "% before and " + r.After.share.toFixed(2) + "% after, against the before-period monthly band");
+      var x0 = 0.4, x1 = 2.6, y0 = 3, y1 = 5.5;
+      function sx(v) { return L + (v - x0) / (x1 - x0) * P; } function sy(v) { return T + Hp - (v - y0) / (y1 - y0) * Hp; }
+      var lo = bb.mean - bb.sd, hi = bb.mean + bb.sd;
+      SV.el("rect", {x: sx(0.4), y: sy(hi), width: sx(2.6) - sx(0.4), height: sy(lo) - sy(hi), "class": "window-band"}, sv);
+      var g = SV.el("g", {"class": "grid"}, sv);
+      for (var v = 3; v <= 5.5001; v += 0.5) { SV.el("line", {x1: L, x2: L + P, y1: sy(v), y2: sy(v)}, g); SV.txt(sv, L - 8, sy(v) + 4, v.toFixed(1) + "%", {"text-anchor": "end", "class": "tick"}); }
+      SV.el("line", {x1: sx(0.4), x2: sx(2.6), y1: sy(bb.mean), y2: sy(bb.mean), "class": "meanline"}, sv);
+      SV.lines(sv, sx(2.6) - 4, sy(hi) - 26, ["Before-period monthly mean ± 1 SD", "(" + bb.mean.toFixed(2) + "% ± " + bb.sd.toFixed(3) + " pp, " + bb.months + " months)"], {"text-anchor": "end", "class": "panel-note"}, 14);
+      SV.el("line", {x1: sx(1), y1: sy(r.Before.share), x2: sx(2), y2: sy(r.After.share), "class": "connector"}, sv);
+      ["Before", "After"].forEach(function (p, i) {
+        SV.el("circle", {cx: sx(i + 1), cy: sy(r[p].share), r: 11, "class": "pt", style: "fill:" + PERIOD_COL[p] + ";stroke-width:2"}, sv);
+        SV.txt(sv, sx(i + 1), sy(r[p].share) + 34, r[p].share.toFixed(2) + "%", {"text-anchor": "middle", "class": "bigval"});
+        SV.lines(sv, sx(i + 1), T + Hp + 30, PERIOD_NAME[p], {"text-anchor": "middle", "class": "xlab strong"}, 17);
+        SV.lines(sv, sx(i + 1), T + Hp + 70, [SV.comma(r[p].teen) + " drivers aged 16-18", "of " + SV.comma(r[p].n) + " drivers", "aged 16-18 or 25-64"], {"text-anchor": "middle", "class": "xlab small"}, 15);
+      });
+      SV.txt(sv, L + P / 2, H - 6, lab.period || "Study period", {"text-anchor": "middle", "class": "axis-title"});
+      SV.ytitle(sv, 22, T + Hp / 2, [shareLab, "(" + unit + ")"]);
+    }
+    draw(); SV.onResize(box, draw);
+  }
+
+  /* ---- Figure 2: spread of the monthly shares in each period (static) ---- */
+  function drawFig2() {
+    var mon = data.fig16_monthly, stats = data.fig16_box, lab = data.labels || {}, box = document.getElementById("fig2-plot");
+    if (!mon || !stats || !box) return;
+    var st = {}; stats.forEach(function (b) { st[b.period] = b; });
+    var by = {Before: [], After: []};
+    mon.forEach(function (m) { by[m.period].push({share: 100 * m.teen_drivers / m.drivers, n: m.drivers, teen: m.teen_drivers}); });
+    function fivenum(v) {   // Tukey hinges, as R's boxplot
+      var x = v.slice().sort(function (a, b) { return a - b; }), n = x.length, n4 = Math.floor((n + 3) / 2) / 2;
+      var d = [1, n4, (n + 1) / 2, n + 1 - n4, n].map(function (k) { return 0.5 * (x[Math.floor(k) - 1] + x[Math.ceil(k) - 1]); });
+      var iqr = d[3] - d[1], lo = x.filter(function (y) { return y >= d[1] - 1.5 * iqr; })[0], hi = x.filter(function (y) { return y <= d[3] + 1.5 * iqr; }).pop();
+      return {lo: lo, q1: d[1], med: d[2], q3: d[3], hi: hi};
+    }
+    var band = {lo: st.Before.mean - st.Before.sd, hi: st.Before.mean + st.Before.sd};
+    function inBand(p) { return by[p].filter(function (m) { return m.share >= band.lo && m.share <= band.hi; }).length; }
+    var bMin = Math.min.apply(null, by.Before.map(function (m) { return m.share; })), bMax = Math.max.apply(null, by.Before.map(function (m) { return m.share; }));
+    var inRange = by.After.filter(function (m) { return m.share >= bMin && m.share <= bMax; }).length;
+    var sizes = mon.map(function (m) { return m.drivers; }), nMin = Math.min.apply(null, sizes), nMax = Math.max.apply(null, sizes);
+    var tot = {}; ["Before", "After"].forEach(function (p) { tot[p] = by[p].reduce(function (a, m) { return {teen: a.teen + m.teen, n: a.n + m.n}; }, {teen: 0, n: 0}); });
+    var shareLab = lab.teen_share_morning || "Morning teen share", unit = lab.teen_share_morning_units || "percent";
+    document.getElementById("fig2-title").textContent = "Monthly teen shares showed nearly identical spread before and after the law (SD " + st.Before.sd.toFixed(3) + " vs. " + st.After.sd.toFixed(3) + ")";
+    document.getElementById("fig2-sub").textContent = "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, one dot per school month. Gray band: Before mean ± 1 standard deviation (" +
+      band.lo.toFixed(2) + "% to " + band.hi.toFixed(2) + "%); " + inBand("Before") + " of " + by.Before.length + " Before and " + inBand("After") + " of " + by.After.length + " After months fall inside it. " + inRange + " of " + by.After.length + " After months fall inside the full Before range.";
+    document.getElementById("fig2-caption").textContent = SOURCE + " Rows: " + SV.comma(tot.Before.n + tot.After.n) + " drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, grouped into " + mon.length + " school months (" +
+      by.Before.length + " Before, " + by.After.length + " After). Box: middle half of the months, thick line = median; whiskers reach the furthest month within 1.5 box-lengths. Dot size: drivers in the month (" + SV.comma(nMin) + " to " + SV.comma(nMax) + "). Dots are spread sideways only so they do not overlap.";
+    function size7(n) { return 0.55 + 0.75 * (Math.sqrt(n) - Math.sqrt(1000)) / (Math.sqrt(4000) - Math.sqrt(1000)); }
+    function rad(n) { return 4.2 * 1.6 * size7(n); }   // same size rule as the prototype
+    SV.legend("fig2-legend", [
+      {label: "Before (2016-17 to 2018-19)", w: 28, draw: function (sv, el) { el("rect", {x: 2, y: 3, width: 24, height: 12, style: "fill:" + PERIOD_COL.Before + ";fill-opacity:0.15;stroke:" + PERIOD_COL.Before + ";stroke-width:1.5"}, sv); el("circle", {cx: 14, cy: 9, r: 4, "class": "pt", style: "fill:" + PERIOD_COL.Before}, sv); }},
+      {label: "After (2022-23 to 2024-25)", w: 28, draw: function (sv, el) { el("rect", {x: 2, y: 3, width: 24, height: 12, style: "fill:" + PERIOD_COL.After + ";fill-opacity:0.15;stroke:" + PERIOD_COL.After + ";stroke-width:1.5"}, sv); el("circle", {cx: 14, cy: 9, r: 4, "class": "pt", style: "fill:" + PERIOD_COL.After}, sv); }},
+      {label: "Before mean ± 1 SD", draw: function (sv, el) { el("rect", {x: 1, y: 2, width: 20, height: 14, "class": "window-band"}, sv); }},
+      {label: "dot size: " + SV.comma(nMin) + " to " + SV.comma(nMax) + " drivers in the month", w: 34, draw: function (sv, el) { el("circle", {cx: 6, cy: 9, r: Math.min(8, rad(nMin) * 0.7), "class": "pt", style: "fill:#888"}, sv); el("circle", {cx: 24, cy: 9, r: Math.min(8.5, rad(nMax) * 0.7), "class": "pt", style: "fill:#888"}, sv); }}]);
+    function dodge(vals, sy, unitPx) {   // deterministic sideways spread so dots do not overlap
+      var placed = [], order = vals.map(function (v, i) { return i; }).sort(function (a, b) { return vals[b].n - vals[a].n; }), off = new Array(vals.length);
+      order.forEach(function (i) {
+        var y = sy(vals[i].share), r = rad(vals[i].n), best = 0;
+        for (var k = 0; k < 60; k++) {
+          var cand = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 2;
+          var ok = placed.every(function (q) { var dx = cand - q.x, dy = y - q.y; return dx * dx + dy * dy >= (r + q.r + 0.5) * (r + q.r + 0.5); });
+          if (ok) { best = cand; break; }
+        }
+        best = Math.max(-unitPx, Math.min(unitPx, best));
+        placed.push({x: best, y: y, r: r}); off[i] = best;
+      });
+      return off;
+    }
+    function draw() {
+      var nar = SV.narrow(box), W = 524, L = nar ? 92 : 74, R = 12, T = 22, Hp = 300, P = W - L - R, H = T + Hp + (nar ? 150 : 130);
+      var sv = SV.frame(box, W, H, "Box plots with one dot per school month, Before and After, against the before-period band");
+      var x0 = 0.3, x1 = 2.5, y0 = 3, y1 = 5.5;
+      function sx(v) { return L + (v - x0) / (x1 - x0) * P; } function sy(v) { return T + Hp - (v - y0) / (y1 - y0) * Hp; }
+      SV.el("rect", {x: sx(0.3), y: sy(band.hi), width: sx(2.5) - sx(0.3), height: sy(band.lo) - sy(band.hi), "class": "window-band"}, sv);
+      var g = SV.el("g", {"class": "grid"}, sv);
+      for (var v = 3; v <= 5.5001; v += 0.5) { SV.el("line", {x1: L, x2: L + P, y1: sy(v), y2: sy(v)}, g); SV.txt(sv, L - 8, sy(v) + 4, v.toFixed(1) + "%", {"text-anchor": "end", "class": "tick"}); }
+      SV.txt(sv, sx(0.32), sy(band.hi) - 5, "Before mean ± 1 SD", {"class": "panel-note"});
+      var half = (sx(1.25) - sx(1));
+      ["Before", "After"].forEach(function (p, i) {
+        var x = sx(i + 1), c = PERIOD_COL[p], f = fivenum(by[p].map(function (m) { return m.share; }));
+        SV.el("rect", {x: x - half, y: sy(f.q3), width: 2 * half, height: sy(f.q1) - sy(f.q3), style: "fill:" + c + ";fill-opacity:0.15;stroke:" + c + ";stroke-width:1.5"}, sv);
+        [[f.lo, f.q1], [f.q3, f.hi]].forEach(function (s2) { SV.el("line", {x1: x, x2: x, y1: sy(s2[0]), y2: sy(s2[1]), style: "stroke:" + c + ";stroke-width:1.5"}, sv); });
+        [f.lo, f.hi].forEach(function (yv) { SV.el("line", {x1: x - half * 0.32, x2: x + half * 0.32, y1: sy(yv), y2: sy(yv), style: "stroke:" + c + ";stroke-width:1.5"}, sv); });
+        var off = dodge(by[p], sy, half * 0.9);
+        by[p].forEach(function (m, k) { SV.el("circle", {cx: x + off[k], cy: sy(m.share), r: rad(m.n), "class": "pt", style: "fill:" + c + ";stroke-width:1"}, sv); });
+        SV.el("line", {x1: x - half, x2: x + half, y1: sy(f.med), y2: sy(f.med), style: "stroke:#fff;stroke-width:6"}, sv);
+        SV.el("line", {x1: x - half, x2: x + half, y1: sy(f.med), y2: sy(f.med), style: "stroke:" + c + ";stroke-width:3.5"}, sv);
+        SV.txt(sv, x - half - 6, sy(st[p].median) + 4, "median " + st[p].median.toFixed(2) + "%", {"text-anchor": "end", "class": "panel-note"});
+        SV.lines(sv, x, T + Hp + 24, (nar ? PERIOD_NAME[p] : [PERIOD_NAME[p].join(" ")]).concat([by[p].length + " months", SV.comma(tot[p].teen) + " of " + SV.comma(tot[p].n) + " drivers", (nar ? "SD " : "standard deviation ") + st[p].sd.toFixed(3) + " points"]), {"text-anchor": "middle", "class": "xlab small"}, 16);
+      });
+      SV.txt(sv, L + P / 2, H - 6, lab.period || "Study period", {"text-anchor": "middle", "class": "axis-title"});
+      SV.ytitle(sv, 22, T + Hp / 2, [shareLab + " (" + unit + ")"]);
+    }
+    draw(); SV.onResize(box, draw);
+  }
+
+  /* ---- Figure 3: change in teen and adult drivers per school-month weekday (static) ---- */
+  function drawFig3() {
+    var rows = data.fig09, days = data.school_days || {}, lab = data.labels || {}, box = document.getElementById("fig3-plot");
+    if (!rows || !box) return;
+    var g9 = {}; rows.forEach(function (r) { (g9[r.age_group] = g9[r.age_group] || {})[r.period] = r.drivers; });
+    var groups = ["16-18", "25-64"], tot = 0;
+    groups.forEach(function (a) { var o = g9[a]; o.pdB = o.Before / days.Before; o.pdA = o.After / days.After; o.pct = 100 * (o.pdA - o.pdB) / o.pdB; tot += o.Before + o.After; });
+    function pd(v) { return v.toFixed(v < 10 ? 2 : 1); }
+    var share = {}; ["Before", "After"].forEach(function (p) { share[p] = 100 * g9["16-18"][p] / (g9["16-18"][p] + g9["25-64"][p]); });
+    var t = g9["16-18"], a = g9["25-64"];
+    document.getElementById("fig3-title").textContent = "Teen drivers fell by " + Math.round(-t.pct) + "% (from " + pd(t.pdB) + " to " + pd(t.pdA) + " per weekday), while adults aged 25-64 also dropped by " + Math.round(-a.pct) + "%";
+    document.getElementById("fig3-sub").textContent = "Drivers in crashes at 6:00-8:59 a.m. per school-month weekday (" + days.Before + " Before weekdays, 2016-17 to 2018-19; " + days.After + " After weekdays, 2022-23 to 2024-25). Both groups fell by similar amounts, so the morning teen share moved only from " +
+      share.Before.toFixed(2) + "% to " + share.After.toFixed(2) + "%.";
+    document.getElementById("fig3-caption").textContent = SOURCE + " Rows: " + SV.comma(tot) + " drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After. Percent change = (After per weekday - Before per weekday) / Before per weekday.";
+    SV.legend("fig3-legend", groups.map(function (gname) { return {label: "Drivers aged " + gname, draw: function (sv, el) { el("rect", {x: 2, y: 2, width: 18, height: 14, style: "fill:" + AGE_COL[gname]}, sv); }}; }));
+    function draw() {
+      var nar = SV.narrow(box), W = 524, L = nar ? 96 : 84, R = 12, T = 14, Hp = 300, P = W - L - R, H = T + Hp + 70;
+      var sv = SV.frame(box, W, H, "Bar chart: teen drivers per weekday changed by " + SV.minus(t.pct.toFixed(1)) + "%, adults by " + SV.minus(a.pct.toFixed(1)) + "%");
+      var x0 = 0.4, x1 = 2.6, y0 = -40, y1 = 0;
+      function sx(v) { return L + (v - x0) / (x1 - x0) * P; } function sy(v) { return T + (y1 - v) / (y1 - y0) * Hp; }
+      var g = SV.el("g", {"class": "grid"}, sv);
+      for (var v = -40; v <= 0; v += 10) { SV.el("line", {x1: L, x2: L + P, y1: sy(v), y2: sy(v)}, g); SV.txt(sv, L - 8, sy(v) + 4, SV.minus(v) + "%", {"text-anchor": "end", "class": "tick"}); }
+      groups.forEach(function (gname, i) {
+        var o = g9[gname], x = sx(i + 1), w = sx(1.3) - sx(1);
+        SV.el("rect", {x: x - w, y: sy(0), width: 2 * w, height: sy(o.pct) - sy(0), style: "fill:" + AGE_COL[gname]}, sv);
+        SV.txt(sv, x, sy(o.pct) + 22, SV.minus(o.pct.toFixed(1)) + "%", {"text-anchor": "middle", "class": "boldval"});
+        SV.lines(sv, x, sy(o.pct) + 42, [pd(o.pdB) + " → " + pd(o.pdA) + " per weekday", "(" + SV.comma(o.Before) + " → " + SV.comma(o.After) + " drivers)"], {"text-anchor": "middle", "class": "xlab small"}, 16);
+        SV.txt(sv, x, T + Hp + 26, "Drivers aged " + gname, {"text-anchor": "middle", "class": "xlab strong"});
+      });
+      SV.el("line", {x1: L, x2: L + P, y1: sy(0), y2: sy(0), style: "stroke:var(--neutral-reference-line,#8a8a8a);stroke-width:1.2"}, sv);
+      SV.txt(sv, L + P / 2, H - 8, lab.age_group || "Driver age group", {"text-anchor": "middle", "class": "axis-title"});
+      SV.ytitle(sv, 24, T + Hp / 2, ["Change in drivers in morning crashes", "per weekday, Before to After (percent)"]);
+    }
+    draw(); SV.onResize(box, draw);
+  }
+  drawFig1(); drawFig2(); drawFig3();
   /* ---- Figure 4: teen share and teen drivers per school day by hour (interactive) ---- */
   function drawFig4() {
     var cells = data.fig13, lab = data.labels || {}, days = data.school_days || {};
