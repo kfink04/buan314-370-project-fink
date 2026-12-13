@@ -17,8 +17,6 @@ An exploratory data analysis of whether California's SB 328, which since July 1,
 
 ## Problem statements
 
-The statements below are Katie's wording, the same as in Section 1.2 of the static report and the interactive report.
-
 Three problem statements frame the project, all relying on consistent definitions. A *school month* comprises weekdays from September through May, excluding December 18–31 to account for school break. The pre-law (*before*) period covers the 2016–17 through 2018–19 school years, and the post-law (*after*) period covers 2022–23 through 2024–25 with the 2019–20 through 2021–22 school years excluded to avoid pandemic-era disruptions. Within any given time window, the *teen share* is defined as the percentage of drivers aged 16–18 among all crash-involved drivers aged 16–18 or 25–64 in police-reported fatal and injury collisions in California.
 
 **Descriptive.** For lawmakers deciding whether to keep, repeal or adopt an 8:30 a.m. minimum, did the teen share (percent) in crashes between 6:00 and 8:59 a.m. on school-month weekdays fall from the before period to the after period by more than one standard deviation of the before-period monthly share? Each row is one driver; the answer shows whether the change is larger than an ordinary monthly swing.

@@ -1084,3 +1084,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 264. Prompts: "it didn't change in overleaf"; then "this is the new overleaf" (with overleaf_report.pdf attached).
     Done: Reloaded the Overleaf project and confirmed the compiled PDF already held the new statements (bottom of page 2 and top of page 3). Katie downloaded the new Overleaf PDF (26 pages; new problem statements; Figures 2, 3, 8 and 9 with the new titles). Copied it unchanged over report/Later_Bells_Later_Crashes.pdf and docs/Later_Bells_Later_Crashes.pdf, so the committed PDF now matches Overleaf.
     Files changed: report/Later_Bells_Later_Crashes.pdf, docs/Later_Bells_Later_Crashes.pdf, documentation/prompt_log.md.
+
+265. Prompt: "delete this from the read me: The statements below are Katie's wording, the same as in Section 1.2 of the static report and the interactive report."
+    Done: Deleted that sentence (and the blank line after it) from the Problem statements section of README.md. Nothing else changed.
+    Files changed: README.md, documentation/prompt_log.md.
