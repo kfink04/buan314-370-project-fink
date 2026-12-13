@@ -116,7 +116,8 @@ draw <- function() {
         cex = pt(11), col = fig_neutral[["text"]])
   mtext("Below baseline, actual (yes/no target)", side = 1, line = 3.2, cex = pt(12), col = fig_neutral[["text"]])
   mtext("Predicted probability of below baseline", side = 2, line = 2.8, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (b) rates below-baseline rows higher (%.2f vs %.2f), but the groups overlap", mean(p[y == 1]), mean(p[y == 0])), 68), collapse = "\n"),
+  # Katie 2026-12-12: same title as the interactive page
+  mtext(paste(strwrap(sprintf("Heavy overlap between groups leaves the model at %.1f%% accuracy\u2014barely beating the %.1f%% baseline of always guessing \u201cbelow\u201d", 100 * mean((p >= 0.5) == (y == 1)), 100 * max(mean(y), 1 - mean(y))), 68), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 100), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(10), col = fig_neutral[["axis_text"]])
 }

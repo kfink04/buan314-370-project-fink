@@ -115,7 +115,8 @@ draw_pa <- function() {
   text(lim[2] - 0.04 * diff(lim), lim[2] - 0.08 * diff(lim), "Predicted = actual", adj = c(1, 1), cex = pt(9), col = fig_neutral[["axis_text"]], srt = 45)
   mtext(paste0("Predicted ", tolower(lab_y)), side = 1, line = 2.3, cex = pt(12), col = fig_neutral[["text"]])
   mtext(paste0("Actual ", tolower(lab_y)), side = 2, line = 2.8, las = 0, cex = pt(12), col = fig_neutral[["text"]])
-  mtext(paste(strwrap(sprintf("Model (a): predictions are typically off by %.1f percentage points, and the predictors explain %.0f%% of the variation across %s county-school-years", rmse, 100 * r2, fmt(nobs(fit))), 60), collapse = "\n"),
+  # Katie 2026-12-12: same title as the interactive page
+  mtext(paste(strwrap(sprintf("Pre-law crash baselines and county size explain %.0f%% of the variation in county morning teen crash shares", 100 * r2), 60), collapse = "\n"),
         side = 3, outer = TRUE, adj = 0, line = 0.6, padj = 0, cex = pt(14), col = fig_neutral[["text"]])
   mtext(paste(strwrap(cap, 110), collapse = "\n"), side = 1, outer = TRUE, adj = 0, line = 0.3, padj = 1, cex = pt(8), col = fig_neutral[["axis_text"]])
 }

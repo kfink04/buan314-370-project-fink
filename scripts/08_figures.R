@@ -348,7 +348,9 @@ cat("\nFigure 9 data (", format(nrow(m5), big.mark = ","), " rows):\n", sep = ""
 print(f9[, .(age_group, drivers_Before, weekdays_Before, per_weekday_Before = round(per_weekday_Before, 2),
              drivers_After, weekdays_After, per_weekday_After = round(per_weekday_After, 2), pct_change = round(pct_change, 1))])
 
-title9 <- "Teen drivers fell by 27% (from 6.07 to 4.42 per weekday), while adults aged 25-64 also dropped by 26% (from 137.8 to 102.5 per weekday), rather than adult counts staying steady."
+# Katie 2026-12-12: same title as the interactive page (shorter; the per-weekday counts are in the figure)
+title9 <- sprintf("Teen drivers fell by %.0f%% (from %.2f to %.2f per weekday), while adults aged 25-64 also dropped by %.0f%%",
+                  -f9[age_group == "16-18", pct_change], f9[age_group == "16-18", per_weekday_Before], f9[age_group == "16-18", per_weekday_After], -f9[age_group == "25-64", pct_change])
 # Katie 2026-12-12: the subtitle no longer says "(Figure 5)", which clashed with the figure numbers in the reports.
 sh9 <- m5[, .(share = 100 * mean(age_group == "16-18")), by = period]   # morning teen share, as in Figure 5
 subtitle9 <- sprintf("Drivers in crashes at 6:00-8:59 a.m. per school-month weekday (%d Before weekdays, 2016-17 to 2018-19; %d After weekdays, 2022-23 to 2024-25). Both groups fell by similar amounts, so the morning teen share moved only from %.2f%% to %.2f%%.",
@@ -475,10 +477,9 @@ cat("\nFigure 16 data (", format(nrow(m5), big.mark = ","), " rows in 54 months)
 print(s16[, lapply(.SD, function(v) if (is.numeric(v) && !is.integer(v)) round(v, 3) else v)])
 cat("After months inside the Before min-max range:", in16, "of 27\n")
 
-# Katie 2026-12-08: keep the first (SD) title
-title16 <- sprintf("After-period monthly shares ranged from %.2f%% to %.2f%% (SD %.3f), compared with %.2f%% to %.2f%% (SD %.3f) before",
-                   s16[period == "After", min], s16[period == "After", max], s16[period == "After", sd],
-                   s16[period == "Before", min], s16[period == "Before", max], s16[period == "Before", sd])
+# Katie 2026-12-12: same title as the interactive page (replaces the 2026-12-08 min-max title)
+title16 <- sprintf("Monthly teen shares showed nearly identical spread before and after the law (SD %.3f vs. %.3f)",
+                   s16[period == "Before", sd], s16[period == "After", sd])
 band16 <- s16[period == "Before", c(lo = mean - sd, hi = mean + sd)]
 nin16 <- f16[, .(n = sum(teen_share_pct >= band16[["lo"]] & teen_share_pct <= band16[["hi"]])), by = period]
 size16 <- function(n) 1.6 * size7(n)                                  # dot size from drivers in the month, as in Figure 7
