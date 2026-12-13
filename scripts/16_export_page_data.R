@@ -19,6 +19,8 @@
 #   - Labels come from documentation/codebook.md.
 #   - Counts are exact. Only correlations and the box-plot statistics are rounded (3 decimals);
 #     each summary and rounding is recorded in documentation/wrangling_log.md by this script.
+# It then writes the same data, the project palette and the report's numbers (numbers.tex) into the
+# marked blocks of docs/index.html, the hand-written HTML report, so the page follows the data.
 # Changes no data in data/. Run from the project folder after scripts 03 and 09:
 #   source("scripts/16_export_page_data.R")
 
@@ -41,6 +43,9 @@ lab_dr <- lab_section("^## drivers.rds", "^## county_month.rds")
 lab_cm <- lab_section("^## county_month.rds", "^## county.rds")
 lab_ct <- lab_section("^## county.rds", "^## Check")
 LL <- function(v, m) { x <- m[v]; if (is.na(x) || !nzchar(x)) v else unname(x) }
+unit_cm <- local({ s <- grep("^## county_month.rds", cb); e <- grep("^## county.rds", cb)
+  r <- grep("^\\| [0-9]+ \\|", cb[s:e], value = TRUE); p <- strsplit(r, " | ", fixed = TRUE)
+  setNames(trimws(vapply(p, `[`, "", 5)), trimws(vapply(p, `[`, "", 2))) })
 
 # ---- Rows every driver view starts from ---------------------------------------------------
 in_scope <- dr[school_month == TRUE & period %in% c("Before", "After") & age_group %in% c("16-18", "25-64")]
@@ -153,6 +158,9 @@ labels <- list(
   teen_drivers_after  = paste0("Drivers: ", LL("teen", lab_dr), ", After"),  drivers_after  = "Drivers aged 16-18 or 25-64, After",
   teen_share = "Teen share (percent): 100 x teen drivers / drivers, computed on the page",
   school_days = "School-month weekdays in the period",
+  teen_share_morning = LL("teen_share_morning", lab_cm), teen_share_morning_units = unit_cm[["teen_share_morning"]],
+  share_change = "Change", share_change_units = "percentage points",
+  period_display = list(Before = "Before 2016-17 to 2018-19", After = "After 2022-23 to 2024-25"),
   severity_codes = list(`Fatal or severe injury (codes 1-2)` = "1 - Fatal injury; 2 - Suspected serious injury or severe injury",
                         `Other injury (codes 3-4)` = "3 - Suspected minor injury or visible injury; 4 - Possible injury or complaint of pain"))
 
@@ -191,7 +199,68 @@ log_rows <- c(
   sprintf("| P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | %s | 2,450 |", fmt(nrow(cm))),
   "| P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |")
 blk <- c("", sprintf("### Run of scripts/16_export_page_data.R on %s (R %s.%s)", format(Sys.time(), "%Y-%m-%d %H:%M %Z"), R.version$major, R.version$minor), "",
-         sprintf("Data for the HTML report page, saved as %s. No file in data/ is changed. Rows in = rows of the processed table summarised.", out_file), "",
+         sprintf("Data for the HTML report page, saved as %s and written into the marked data block of docs/index.html (with the palette and the report's numbers). No file in data/ is changed. Rows in = rows of the processed table summarised.", out_file), "",
          "| Step | What was summarised, grouped or rounded | Rows in | Records out |", "|---|---|---|---|", log_rows)
 cat(blk, file = "documentation/wrangling_log.md", sep = "\n", append = TRUE)
 cat("Added the page-data block to documentation/wrangling_log.md\n")
+
+# ---- Write the data into the HTML report (docs/index.html) -----------------------------------
+# The page is written by hand; this step only rewrites its three marked blocks, so the page
+# follows the data on every run:
+#   PALETTE  the project colors from output/style/palette.css
+#   NUMBERS  each <span data-n="Name"> gets the value of \Name from report/static/tables/numbers.tex,
+#            the same numbers as the PDF report
+#   DATA     the page data above, inside <script id="page-data" type="application/json">
+page_file <- "docs/index.html"
+if (file.exists(page_file)) {
+  html <- paste(readLines(page_file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  put_block <- function(html, start, end, content) {
+    i <- regexpr(start, html, fixed = TRUE); j <- regexpr(end, html, fixed = TRUE)
+    if (i < 0 || j < 0 || j < i) stop("Marker ", start, " or ", end, " missing in ", page_file)
+    a <- i + attr(i, "match.length") - 1
+    paste0(substr(html, 1, a), "\n", content, "\n", substr(html, j, nchar(html)))
+  }
+  # palette
+  pal <- readLines("output/style/palette.css", warn = FALSE)
+  pal <- pal[!grepl("^/\\*", pal)]
+  html <- put_block(html, "/* PALETTE:START (written by scripts/16_export_page_data.R from output/style/palette.css; do not edit) */",
+                    "/* PALETTE:END */", paste(pal, collapse = "\n"))
+  # numbers: LaTeX value -> HTML text
+  nt <- readLines("report/static/tables/numbers.tex", warn = FALSE, encoding = "UTF-8")
+  nt <- regmatches(nt, regexec("^\\\\newcommand\\{\\\\([A-Za-z]+)\\}\\{(.*)\\}\\s*(%.*)?$", nt))
+  nt <- Filter(length, nt)
+  num_val <- setNames(vapply(nt, `[`, "", 3), vapply(nt, `[`, "", 2))
+  minus <- "−"
+  to_html <- function(v) {
+    v <- trimws(v)
+    math <- grepl("\\\\ensuremath|_\\{|_[A-Za-z]|\\\\,", v)
+    v <- gsub("\\\\ensuremath\\{(.*)\\}", "\\1", v)
+    v <- gsub("--", "–", v, fixed = TRUE)
+    v <- gsub("~", " ", v, fixed = TRUE)
+    v <- gsub("\\,", " ", v, fixed = TRUE)
+    v <- gsub("&", "&amp;", v, fixed = TRUE); v <- gsub("<", "&lt; ", v, fixed = TRUE); v <- gsub(">", "&gt; ", v, fixed = TRUE)
+    v <- gsub("&lt;  ", "&lt; ", v, fixed = TRUE); v <- gsub("&gt;  ", "&gt; ", v, fixed = TRUE)
+    if (math) {
+      v <- gsub("-", minus, v, fixed = TRUE)
+      v <- gsub("([A-Za-z])_\\{([A-Za-z]+)\\}", "<i>\\1</i><sub>\\2</sub>", v)
+      v <- gsub("([A-Za-z])_([A-Za-z])", "<i>\\1</i><sub>\\2</sub>", v)
+    }
+    if (grepl("\\\\", v)) stop("Cannot show this LaTeX in the page: ", v)
+    v
+  }
+  used <- unique(regmatches(html, gregexpr('data-n="[A-Za-z]+"', html))[[1]])
+  used <- sub('data-n="([A-Za-z]+)"', "\\1", used)
+  missing <- setdiff(used, names(num_val))
+  if (length(missing)) stop("Not in numbers.tex: ", paste(missing, collapse = ", "))
+  for (nm in used) {
+    pat <- sprintf('(<span data-n="%s">).*?(</span>)', nm)
+    html <- gsub(pat, paste0("\\1", gsub("\\\\", "\\\\\\\\", to_html(num_val[[nm]])), "\\2"), html, perl = TRUE)
+  }
+  # data (escape "</" so the JSON cannot close the script element)
+  js <- gsub("</", "<\\/", toJSON(page, dataframe = "rows", na = "null", digits = NA, auto_unbox = TRUE), fixed = TRUE)
+  html <- put_block(html, "<!-- DATA:START (written by scripts/16_export_page_data.R; do not edit) -->", "<!-- DATA:END -->",
+                    paste0('<script id="page-data" type="application/json">', js, "</script>"))
+  con <- file(page_file, open = "w", encoding = "UTF-8"); writeLines(html, con, useBytes = TRUE); close(con)
+  cat(sprintf("Wrote the palette, %d numbers and the page data into %s (%s bytes)\n", length(used), page_file,
+              format(file.size(page_file), big.mark = ",")))
+} else cat("No", page_file, "yet: the page data were written only to", out_file, "\n")

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB 328</title>
+<!--
+  Interactive report, written by hand. One file: styling, script and data are all inside it.
+  Nothing is loaded from the internet. Three blocks are rewritten by scripts/16_export_page_data.R
+  on every run, so the page follows the data:
+    PALETTE  the project colors, copied from output/style/palette.css
+    NUMBERS  every <span data-n="..."> gets its value from report/static/tables/numbers.tex
+    DATA     the page data (output/interactive/page_data.json)
+  Do not edit inside those blocks by hand.
+-->
+<style>
+/* PALETTE:START (written by scripts/16_export_page_data.R from output/style/palette.css; do not edit) */
+:root {
+  --period-before: #257de0;
+  --period-after: #f47230;
+  --age-group-16-18: #6a4ce2;
+  --age-group-25-64: #00b894;
+  --severity-group-fatal-or-severe-injury: #ee7fac;
+  --severity-group-other-injury: #008a17;
+  --neutral-background: #ffffff;
+  --neutral-text: #222222;
+  --neutral-axis-text: #444444;
+  --neutral-gridline: #e6e6e6;
+  --neutral-reference-band: #efefef;
+  --neutral-reference-line: #8a8a8a;
+}
+/* PALETTE:END */
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--neutral-background, #fff); color: var(--neutral-text, #222);
+  font-family: Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.55;
+}
+a { color: var(--period-before, #257de0); }
+.page { max-width: 820px; margin: 0 auto; padding: 0 18px 60px; }
+header.title { padding: 28px 0 12px; border-bottom: 1px solid var(--neutral-gridline, #e6e6e6); }
+header.title h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 10px; }
+header.title p { margin: 2px 0; color: var(--neutral-axis-text, #444); }
+.links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.95rem; }
+nav.toc { margin: 22px 0; padding: 14px 18px; background: #f7f7f7; border-radius: 6px; font-size: 0.95rem; }
+nav.toc h2 { font-size: 1rem; margin: 0 0 6px; }
+nav.toc ol { margin: 0; padding-left: 1.3em; }
+nav.toc li { margin: 3px 0; }
+nav.toc ol ol { padding-left: 1.1em; }
+h2 { font-size: 1.4rem; margin: 40px 0 10px; padding-top: 6px; border-top: 1px solid var(--neutral-gridline, #e6e6e6); }
+h3 { font-size: 1.12rem; margin: 26px 0 8px; }
+p { margin: 0 0 14px; }
+.lead b, p b { font-weight: 600; }
+.statement { margin: 0 0 14px; }
+.eq { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 16px 0; overflow-x: auto; font-family: "Times New Roman", Times, serif; font-size: 1.08rem; }
+.eq .no { font-family: Helvetica, Arial, sans-serif; font-size: 0.95rem; color: var(--neutral-axis-text, #444); margin-left: auto; padding-left: 10px; }
+.eq .body { margin-left: auto; white-space: nowrap; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 3px; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+.frac > span:last-child { padding: 1px 3px 0; }
+.m { font-family: "Times New Roman", Times, serif; font-size: 1.05em; }
+.tablewrap { overflow-x: auto; margin: 10px 0 18px; }
+table { border-collapse: collapse; font-size: 0.92rem; min-width: 100%; }
+caption { caption-side: top; text-align: left; font-size: 0.92rem; color: var(--neutral-axis-text, #444); padding-bottom: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--neutral-gridline, #e6e6e6); }
+thead th { border-bottom: 1.5px solid var(--neutral-axis-text, #444); }
+/* Placeholders: where each figure, table and the explorer will be drawn */
+.placeholder {
+  margin: 18px 0 22px; padding: 16px; min-height: 180px;
+  border: 2px dashed var(--neutral-reference-line, #8a8a8a); border-radius: 6px;
+  background: repeating-linear-gradient(45deg, #fafafa, #fafafa 10px, #f3f3f3 10px, #f3f3f3 20px);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.placeholder.small { min-height: 110px; }
+.placeholder.explorer { min-height: 320px; }
+.placeholder .ph-label { font-weight: 600; margin-bottom: 4px; }
+.placeholder .ph-note { font-size: 0.88rem; color: var(--neutral-axis-text, #444); }
+.placeholder .ph-kind { display: inline-block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 10px; background: #e9e9e9; margin-bottom: 6px; align-self: flex-start; }
+.placeholder .ph-kind.interactive { background: var(--period-before, #257de0); color: #fff; }
+/* Charts drawn by the page's own script (SVG, no library) */
+.chart { margin: 18px 0 8px; position: relative; }
+.chart-title { font-size: 1.08rem; font-weight: 600; line-height: 1.3; margin: 0 0 4px; }
+.chart-sub { font-size: 0.88rem; color: var(--neutral-axis-text, #444); margin: 0 0 8px; }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 0.82rem; color: var(--neutral-text, #222); margin: 0 0 6px; }
+.chart-legend .item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend svg { display: block; }
+.chart-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.82rem; color: var(--neutral-axis-text, #444); margin: 0 0 4px; }
+.chart-tools button { font: inherit; font-size: 0.82rem; padding: 3px 10px; border: 1px solid var(--neutral-reference-line, #8a8a8a); border-radius: 4px; background: #fff; color: var(--neutral-text, #222); cursor: pointer; }
+.chart-tools button[hidden] { display: none; }
+.chart svg.plot { display: block; width: 100%; height: auto; max-width: 560px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.chart svg text { font-family: Helvetica, Arial, sans-serif; fill: var(--neutral-text, #222); }
+.chart .tick text { fill: var(--neutral-axis-text, #444); font-size: 13px; }
+.chart .grid line { stroke: var(--neutral-gridline, #e6e6e6); stroke-width: 1; }
+.chart .fell-area { fill: var(--neutral-reference-band, #efefef); opacity: 0.9; }
+.chart .diag { stroke: var(--neutral-reference-line, #8a8a8a); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.chart .note { fill: var(--neutral-axis-text, #444); font-size: 12px; }
+.chart .axis-title { font-size: 13px; }
+.chart .dot { fill: var(--neutral-axis-text, #444); fill-opacity: 0.70; stroke: var(--neutral-axis-text, #444); stroke-width: 1; cursor: pointer; }
+.chart .dot.faint { fill-opacity: 0.30; stroke-opacity: 0.75; }
+.chart .dot.group { fill: #fff; fill-opacity: 1; stroke: var(--neutral-text, #222); stroke-width: 1.6; }
+.chart .dot:hover, .chart .dot:focus, .chart .dot.active { stroke: var(--neutral-text, #222); stroke-width: 2.2; outline: none; }
+.chart .lab text { font-size: 11.5px; }
+.chart .lab line { stroke: var(--neutral-axis-text, #444); stroke-width: 0.8; }
+.chart .brush { fill: rgba(37, 125, 224, 0.08); stroke: var(--period-before, #257de0); stroke-width: 1; stroke-dasharray: 3 2; }
+.chart-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 270px; background: #fff; border: 1px solid var(--neutral-reference-line, #8a8a8a); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); padding: 7px 9px; font-size: 0.8rem; line-height: 1.4; color: var(--neutral-text, #222); }
+.chart-tip[hidden] { display: none; }
+.chart-tip b { display: block; font-size: 0.86rem; margin-bottom: 2px; }
+.chart-caption { font-size: 0.8rem; color: var(--neutral-axis-text, #444); margin: 6px 0 22px; }
+@media (max-width: 560px) {
+  .chart .tick text { font-size: 17px; }
+  .chart .axis-title { font-size: 16px; }
+  .chart .note { font-size: 15px; }
+  .chart .lab text { font-size: 15px; }
+}
+figure { margin: 0; }
+figcaption { font-size: 0.92rem; color: var(--neutral-axis-text, #444); margin-top: -12px; margin-bottom: 18px; }
+ul.plain, ol.steps { padding-left: 1.3em; }
+ol.steps li, ul.plain li { margin-bottom: 10px; }
+.refs p { font-size: 0.92rem; padding-left: 1.4em; text-indent: -1.4em; }
+.refs a { overflow-wrap: anywhere; word-break: break-word; }
+footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--neutral-gridline, #e6e6e6); font-size: 0.85rem; color: var(--neutral-axis-text, #444); }
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .page { padding: 0 14px 48px; }
+  header.title h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.25rem; }
+  .eq { justify-content: flex-start; font-size: 1rem; }
+  .eq { flex-wrap: wrap; }
+  .eq .body { margin-left: 0; white-space: normal; }
+  .eq .no { margin-left: 0; padding-left: 0; }
+  .placeholder { min-height: 150px; }
+  .placeholder.explorer { min-height: 260px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="title">
+  <h1>Later Bells, Later Crashes: Teen Drivers' Share of Morning Crashes Before and After California's SB&nbsp;328</h1>
+  <p>Katie Fink</p>
+  <p>BUAN-314: Descriptive Analytics and Data Management</p>
+  <div class="links">
+    <a href="https://github.com/kfink04/buan314-370-project-fink">Repository</a>
+    <a href="https://github.com/kfink04/buan314-370-project-fink/blob/main/report/Later_Bells_Later_Crashes.pdf">PDF report</a>
+    <a href="../report/Later_Bells_Later_Crashes.pdf">PDF report (local copy)</a>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#summary">Executive Summary</a></li>
+    <li><a href="#problem">1 Business Problem</a>
+      <ol><li><a href="#setting">1.1 Setting and decision-maker</a></li><li><a href="#statements">1.2 Problem statements</a></li><li><a href="#scope">1.3 Scope of this report</a></li></ol></li>
+    <li><a href="#data">2 Data</a> and <a href="#preparing">3 Preparing the Data</a></li>
+    <li><a href="#eda">4 Exploratory Analysis</a>
+      <ol>
+        <li><a href="#eda-share">4.1 Did the morning teen share fall by more than one standard deviation?</a></li>
+        <li><a href="#eda-counts">4.2 Did teen and adult drivers in morning crashes both fall?</a></li>
+        <li><a href="#eda-hour">4.3 Did the timing of teen crashes shift within the morning?</a></li>
+        <li><a href="#eda-severity">4.4 Did the change differ by crash severity?</a></li>
+        <li><a href="#eda-county">4.5 Did the change differ across counties?</a></li>
+        <li><a href="#eda-corr">4.6 Which variables move with the two model targets?</a></li>
+      </ol></li>
+    <li><a href="#models">5 Predictive Models</a></li>
+    <li><a href="#explorer">Explorer: does the result depend on the morning window or the crash severity?</a></li>
+    <li><a href="#findings">6 Findings and Recommendations</a></li>
+    <li><a href="#limitations">7 Limitations</a></li>
+    <li><a href="#next">8 Next Steps</a></li>
+    <li><a href="#ai">AI-Use Statement</a></li>
+    <li><a href="#references">References and links</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============================== Executive summary ============================== -->
+<section id="summary">
+<h2>Executive Summary</h2>
+<p><b>Problem.</b> Starting <span data-n="LawDate">July 1, 2022</span>, California law (SB&nbsp;328) banned high schools from beginning before <span data-n="LawStartTime">8:30</span>&nbsp;a.m. (<a href="#ref-sb328">California Legislature, 2019</a>). Before lawmakers decide to keep, repeal, or model new laws after this rule, they need to see if teen drivers actually accounted for fewer morning crashes once it took effect.</p>
+<p><b>Data.</b> The data comes from police-reported fatal and injury crashes in TIMS (<a href="#ref-tims">Safe Transportation Research and Education Center, 2026</a>), covering <span data-n="NDrivers">2,099,850</span> drivers. Of these, <span data-n="NMorning">139,303</span> drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> or <span data-n="AgeAdultLow">25</span>–<span data-n="AgeAdultHigh">64</span> crashed between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. on school-month weekdays in the <span data-n="NSYEach">3</span> school years before and after the law.</p>
+<p><b>Findings.</b> (1)&nbsp;The teen share moved from <span data-n="ShareBefore">4.22</span>% to <span data-n="ShareAfter">4.13</span>% (<span data-n="ShareChange">−0.09</span> percentage points), a tiny shift equal to just <span data-n="ChangeInSDAbs">0.19</span> of a typical monthly fluctuation, with no drop exceeding one standard deviation. (2)&nbsp;Teen drivers per weekday fell by <span data-n="TeenPctFall">27</span>% and adults by <span data-n="AdultPctFall">26</span>%, so the share barely moved. (3)&nbsp;The teen share's peak hour moved from <span data-n="PeakHourBefore">7</span>&nbsp;a.m. to <span data-n="PeakHourAfter">8</span>&nbsp;a.m.</p>
+<p><b>Models.</b> A pooled regression explains <span data-n="ARsqPct">28</span>% of the variation in county-school-year teen shares, with a typical error of <span data-n="ARmse">2.40</span> percentage points. A yes/no model classifies <span data-n="BCorrect">70.0</span>% of rows correctly against <span data-n="BMajority">64.2</span>% for always guessing “below”. Both were judged on the rows they were fitted to, and neither can say the law caused any change.</p>
+<p><b>Recommendation.</b> Do not use the statewide crash share to judge whether SB&nbsp;328 helped or harmed teen drivers. Instead, evaluate hour-by-hour crash timing.</p>
+</section>
+
+<!-- ============================== 1 Business problem ============================== -->
+<section id="problem">
+<h2>1 Business Problem</h2>
+
+<h3 id="setting">1.1 Setting and decision-maker</h3>
+<p>California's Senate Bill&nbsp;328 added section&nbsp;46148 to the Education Code: from <span data-n="LawDate">July 1, 2022</span>, high schools may not begin the regular school day before <span data-n="LawStartTime">8:30</span>&nbsp;a.m. (<a href="#ref-sb328">California Legislature, 2019</a>). Optional early classes (“zero periods”) remain allowed, and rural school districts are exempt. The argument for the law rests on adolescent sleep, as teenagers' body clocks run late, and early starts cut their sleep. Drowsy teen drivers commuting to school are one place that lost sleep could show up.</p>
+<p>The decision-makers are the California Legislature, deciding whether to keep or repeal the <span data-n="LawStartTime">8:30</span>&nbsp;a.m. minimum, and legislatures in other states deciding whether to adopt one. What they need from crash data is whether teen drivers' part in morning crashes changed after the law took effect, how large any change was compared with ordinary swings, and where in the state it differed.</p>
+
+<h3 id="statements">1.2 Problem statements</h3>
+<p>Three problem statements frame the project, all relying on consistent definitions. A <em>school month</em> comprises weekdays from September through May, excluding December&nbsp;<span data-n="BreakStartDay">18</span>–<span data-n="BreakEndDay">31</span> to account for school break. The pre-law (<em>before</em>) period covers the <span data-n="SYBeforeFirst">2016–17</span> through <span data-n="SYBeforeLast">2018–19</span> school years, and the post-law (<em>after</em>) period covers <span data-n="SYAfterFirst">2022–23</span> through <span data-n="SYAfterLast">2024–25</span> with the <span data-n="SYBetweenFirst">2019–20</span> through <span data-n="SYBetweenLast">2021–22</span> school years excluded to avoid pandemic-era disruptions. Within any given time window, the <em>teen share</em> is defined as the percentage of drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> among all crash-involved drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> or <span data-n="AgeAdultLow">25</span>–<span data-n="AgeAdultHigh">64</span> in police-reported fatal and injury collisions.</p>
+<p class="statement"><b>Descriptive.</b> For lawmakers deciding whether to keep, repeal or adopt an <span data-n="LawStartTime">8:30</span>&nbsp;a.m. minimum, did the teen share in crashes between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. fall from the before period to the after period by more than one standard deviation of the before-period monthly share?</p>
+<p class="statement"><b>Predictive.</b> (a)&nbsp;A regression: what is the morning teen share in each county and school year, given what was known about the county before the law? (b)&nbsp;A classification: will a county's morning teen share in an after-period school year fall below that county's before-period share (yes or no)?</p>
+<p class="statement"><b>Prescriptive.</b> Should the California Legislature keep or repeal its minimum start time, and should other states adopt one, with the objective of minimizing the statewide morning teen share subject to the afternoon and all-day teen shares not rising? <a href="#prescriptive">Section&nbsp;8.2</a> restates this statement in full.</p>
+
+<h3 id="scope">1.3 Scope of this report</h3>
+<p>This report examines the descriptive statement (<a href="#eda">Section&nbsp;4</a>) and the predictive statement (<a href="#models">Section&nbsp;5</a>). The prescriptive statement needs data the project does not have, so <a href="#next">Section&nbsp;8</a> outlines what answering it would require.</p>
+<p><a href="#data">Section&nbsp;2</a> describes the data and <a href="#preparing">Section&nbsp;3</a> how they were prepared. <a href="#findings">Section&nbsp;6</a> answers the descriptive statement and says what the models add, <a href="#limitations">Section&nbsp;7</a> sets out the limits of both, and <a href="#ai">Appendix&nbsp;C</a> states how AI was used.</p>
+</section>
+
+<!-- ============================== 2 Data ============================== -->
+<section id="data">
+<h2>2 Data</h2>
+
+<h3 id="source">2.1 Source and provenance</h3>
+<p>This report uses crash records from California's Statewide Integrated Traffic Records System (SWITRS), which the California Highway Patrol compiles from law-enforcement reports. The dataset was obtained via the Transportation Injury Mapping System (TIMS), hosted by the Safe Transportation Research and Education Center at UC Berkeley (<a href="#ref-tims">2026</a>). For each of California's <span data-n="NCounties">58</span> counties, the Crashes, Parties, and Victims tables were downloaded via the TIMS query tool and filtered to weekday crashes occurring from <span data-n="DateFirst">September 1, 2016</span>, through <span data-n="DateLast">May 30, 2025</span>. These tables were then merged into one file per county using scripts/00_merge_tims_county.R. Because TIMS tracks only fatal and injury collisions, property-damage-only crashes are excluded. Additionally, records from January to May <span data-n="YearAfterEnd">2025</span> remain provisional.</p>
+
+<h3 id="row">2.2 What one row is</h3>
+<p>In the downloaded files one row is one victim of one party in one crash, so a driver with several injured passengers appears several times. The analysis counts <em>drivers</em>: one row per party in a crash whose party type is driver. Figures in <a href="#eda">Section&nbsp;4</a> are shares and counts of these drivers. The models in <a href="#models">Section&nbsp;5</a> use a coarser row, one <em>county-school-year</em>: one county in one school year.</p>
+
+<h3 id="size">2.3 Size and coverage</h3>
+<p>The county files hold <span data-n="NRawRows">2,684,376</span> rows and <span data-n="NRawCols">121</span> columns, which become <span data-n="NDrivers">2,099,850</span> driver rows (<a href="#preparing">Section&nbsp;3</a>). Of these, <span data-n="NScope">1,081,341</span> crashed on school-month weekdays in the before or after period and <span data-n="NMorning">139,303</span> were in the study's age groups and crashed between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. The model table has <span data-n="NRowsA">240</span> rows: <span data-n="NUnits">40</span> units (<span data-n="NSingleCounties">39</span> single counties and one group of <span data-n="NSmallPooled">19</span> small counties) over <span data-n="NSY">6</span> school years. <a href="#tab1">Table&nbsp;1</a> lists the variables the analysis relies on; <a href="https://github.com/kfink04/buan314-370-project-fink/blob/main/report/Later_Bells_Later_Crashes.pdf">Appendix&nbsp;A</a> gives the full codebook.</p>
+
+<div class="placeholder small" id="tab1" role="img" aria-label="Placeholder for Table 1">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 1 will go here.</div>
+  <div class="ph-note">Key variables. “Driver” variables are columns of the driver table; “County-school-year” variables are columns of the model table.</div>
+</div>
+</section>
+
+<!-- ============================== 3 Preparing the data ============================== -->
+<section id="preparing">
+<h2>3 Preparing the Data</h2>
+<p>Every change to the data is made by a numbered script and recorded in the wrangling log (<a href="https://github.com/kfink04/buan314-370-project-fink/blob/main/report/Later_Bells_Later_Crashes.pdf">Appendix&nbsp;B</a>). The decisions that matter for the results are below, each with its reason and its effect on the number of rows. <a href="#tab2">Table&nbsp;2</a> traces the count from the downloaded files to the drivers behind the morning teen share.</p>
+<ol class="steps">
+  <li><b>Privacy columns not read.</b> <span data-n="NPrivacyCols">12</span> of the <span data-n="NRawCols">121</span> columns (the reporting officer, crash coordinates, street names, race and sobriety fields) are never read, because they could identify people and no statement uses them. No rows change.</li>
+  <li><b>One row per driver.</b> Rows are reduced to one per party in a crash, keeping drivers only, because the statements count drivers and a driver with several injured passengers would otherwise count several times. This removes <span data-n="NRepeatRows">339,955</span> repeated rows of the same party and <span data-n="NNonDrivers">244,571</span> non-driver parties, leaving <span data-n="NDrivers">2,099,850</span> rows.</li>
+  <li><b>Unknown ages and crash times set to missing, rows kept.</b> The unknown age code was recoded for <span data-n="NAgeMissing">108,840</span> drivers, and the unknown crash time code was recoded for <span data-n="NTimeMissing">2,887</span> drivers. Doing so prevents these codes from being misread as real ages or hours. The <span data-n="NOddAge">2,651</span> recorded ages outside a plausible range are kept as recorded; they fall outside the two age groups. No rows are removed.</li>
+  <li><b>School months and periods.</b> Each driver is labeled with school month, school year and period from the crash date. The <span data-n="NBetween">466,006</span> drivers in the <span data-n="NSYEach">3</span> school years spanning the pandemic and the law's phase-in, and the <span data-n="NNotSchool">552,503</span> drivers outside school months, stay in the table but are left out of every count, leaving <span data-n="NScope">1,081,341</span> drivers in the before and after periods.</li>
+  <li><b>Age groups.</b> The teen share counts only drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> or <span data-n="AgeAdultLow">25</span>–<span data-n="AgeAdultHigh">64</span>, so that teens are compared with working-age adults commuting at the same hours. Within the two periods this leaves out <span data-n="NOtherAge">262,022</span> drivers of other ages and <span data-n="NUnknownAge">54,924</span> of unknown age (<span data-n="PctUnknownAge">5.08</span>%), leaving <span data-n="NAgeScope">764,395</span>.</li>
+  <li><b>Morning window.</b> A crash counts as a morning crash if it occurred between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m., during the school commute. After excluding <span data-n="NUnknownTime">859</span> drivers in the two age groups with missing crash times, <span data-n="NMorning">139,303</span> drivers remain.</li>
+  <li><b>Smallest counties pooled for the models.</b> To prevent tiny sample sizes from distorting the analysis, the <span data-n="NSmallPooled">19</span> counties averaging fewer than <span data-n="SizeCutLow">1</span> pre-law crash per school-month weekday are pooled into a single aggregate unit. Using before-period data alone to define this rule yields <span data-n="NUnits">40</span> units and <span data-n="NRowsA">240</span> county-school-years.</li>
+</ol>
+
+<div class="placeholder small" id="tab2" role="img" aria-label="Placeholder for Table 2">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 2 will go here.</div>
+  <div class="ph-note">Drivers behind the morning teen share. Steps 13–15 label rows rather than delete them; the counts are the drivers each label keeps in the share. Source: wrangling log and data/processed/drivers.rds.</div>
+</div>
+</section>
+
+<!-- ============================== 4 Exploratory analysis ============================== -->
+<section id="eda">
+<h2>4 Exploratory Analysis</h2>
+
+<h3 id="eda-share">4.1 Did the morning teen share fall by more than one standard deviation?</h3>
+<p>The morning teen share measures the share of teen drivers involved in crashes between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. To judge whether the shift after the law took effect is meaningful, the change is compared against normal month-to-month fluctuations from before the law, specifically, the standard deviation across the <span data-n="NMonthsBefore">27</span> pre-law school months.</p>
+<p>The share was <span data-n="ShareBefore">4.22</span>% before the law (<span data-n="NTeenBefore">3,369</span> of <span data-n="NDrvBefore">79,852</span> drivers) and <span data-n="ShareAfter">4.13</span>% after it (<span data-n="NTeenAfter">2,455</span> of <span data-n="NDrvAfter">59,451</span>), a change of <span data-n="ShareChange">−0.09</span> percentage points (<a href="#fig1">Figure&nbsp;1</a>). With a before-period monthly standard deviation of <span data-n="SDMonthly">0.475</span> points, the change is <span data-n="ChangeInSD">−0.19</span> standard deviations so the share did not fall by more than one standard deviation.</p>
+<figure>
+  <div class="placeholder" id="fig1" data-view="fig05" role="img" aria-label="Placeholder for Figure 1">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 1 will go here.</div>
+    <div class="ph-note">Static. Page data: fig05, and the Before mean and standard deviation in fig16_box for the band.</div>
+  </div>
+  <figcaption>Figure 1: Morning teen share before and after SB&nbsp;328.</figcaption>
+</figure>
+<p>Before the law the <span data-n="NMonthsBefore">27</span> monthly shares averaged <span data-n="MeanMonthly">4.19</span>% and after it, <span data-n="MonthsBelowMean">15</span> of the <span data-n="NMonthsAfter">27</span> monthly shares fell below that mean (<a href="#fig2">Figure&nbsp;2</a>). The spread was similar as after-period months ranged from <span data-n="AfterMonthLow">3.33</span>% to <span data-n="AfterMonthHigh">5.01</span>% (standard deviation <span data-n="SDMonthlyAfter">0.463</span>), against <span data-n="BeforeMonthLow">3.50</span>% to <span data-n="BeforeMonthHigh">5.27</span>% before (standard deviation <span data-n="SDMonthly">0.475</span>), and <span data-n="MonthsInBand">18</span> of the <span data-n="NMonthsAfter">27</span> after-period months lie within one before-period standard deviation of the before-period mean.</p>
+<figure>
+  <div class="placeholder" id="fig2" data-view="fig16" role="img" aria-label="Placeholder for Figure 2">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 2 will go here.</div>
+    <div class="ph-note">Static. Page data: fig16_monthly and fig16_box.</div>
+  </div>
+  <figcaption>Figure 2: Spread of the monthly shares in each period, against the before-period mean plus or minus one before-period standard deviation.</figcaption>
+</figure>
+
+<h3 id="eda-counts">4.2 Did teen and adult drivers in morning crashes both fall?</h3>
+<p>A share can stay flat while both of its parts move. <a href="#fig3">Figure&nbsp;3</a> divides each group's morning drivers by the number of school-month weekdays before and after. Teen drivers fell from <span data-n="TeenPerDayBefore">6.07</span> to <span data-n="TeenPerDayAfter">4.42</span> per weekday (<span data-n="TeenPctChange">−27</span>%) and adult drivers from <span data-n="AdultPerDayBefore">137.8</span> to <span data-n="AdultPerDayAfter">102.5</span> (<span data-n="AdultPctChange">−26</span>%). Because both fell at nearly the same rate, the morning teen share barely moved. The law is not the only change between the two periods. Both groups may have fallen because driving itself changed after the pandemic, for example more remote work cutting adult commutes, or because fewer teens held licenses or drove to school. This data cannot tell these explanations apart from an effect of the law.</p>
+<figure>
+  <div class="placeholder" id="fig3" data-view="fig09" role="img" aria-label="Placeholder for Figure 3">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 3 will go here.</div>
+    <div class="ph-note">Static. Page data: fig09 and school_days.</div>
+  </div>
+  <figcaption>Figure 3: Change in teen and adult drivers in morning crashes per school-month weekday.</figcaption>
+</figure>
+
+<h3 id="eda-hour">4.3 Did the timing of teen crashes shift within the morning?</h3>
+<p><a href="#fig4">Figure&nbsp;4</a> splits the morning window by hour. The teen share peaked at <span data-n="PeakHourBefore">7</span>&nbsp;a.m. before the law (<span data-n="ShareSevenBefore">5.60</span>%, falling to <span data-n="ShareSevenAfter">3.93</span>% after) and at <span data-n="PeakHourAfter">8</span>&nbsp;a.m. after it (<span data-n="ShareEightAfter">5.33</span>%, up from <span data-n="ShareEightBefore">3.69</span>%). Behind these shares are <span data-n="TeenSevenBefore">1,797</span> of <span data-n="DrvSevenBefore">32,077</span> drivers at <span data-n="PeakHourBefore">7</span>&nbsp;a.m. before and <span data-n="TeenSevenAfter">865</span> of <span data-n="DrvSevenAfter">22,007</span> after, and <span data-n="TeenEightBefore">1,148</span> of <span data-n="DrvEightBefore">31,118</span> at <span data-n="PeakHourAfter">8</span>&nbsp;a.m. before and <span data-n="TeenEightAfter">1,345</span> of <span data-n="DrvEightAfter">25,215</span> after. In counts, teen drivers in <span data-n="PeakHourBefore">7</span>&nbsp;a.m. crashes fell from <span data-n="DaySevenBefore">3.24</span> to <span data-n="DaySevenAfter">1.56</span> per school day, while those in <span data-n="PeakHourAfter">8</span>&nbsp;a.m. crashes rose from <span data-n="DayEightBefore">2.07</span> to <span data-n="DayEightAfter">2.42</span>. The shift of an hour matches the later start times, but a before-and-after comparison cannot show that the law caused it. Other explanations are possible: adult commuting at <span data-n="PeakHourBefore">7</span>&nbsp;a.m. may have dropped more than at <span data-n="PeakHourAfter">8</span>&nbsp;a.m., which would raise the teen share at <span data-n="PeakHourAfter">8</span>&nbsp;a.m. even if teen driving did not move.</p>
+<figure>
+  <div class="placeholder" id="fig4" data-view="fig13" role="img" aria-label="Placeholder for Figure 4, interactive">
+    <span class="ph-kind interactive">Interactive</span>
+    <div class="ph-label">Figure 4 will go here.</div>
+    <div class="ph-note">Interactive: turn the Before and After lines on and off, switch between teen share and teen drivers per school day, hover over an hour. Page data: fig13 and school_days.</div>
+  </div>
+  <figcaption>Figure 4: Morning teen share and teen drivers per school day by hour, before and after the law.</figcaption>
+</figure>
+
+<h3 id="eda-severity">4.4 Did the change differ by crash severity?</h3>
+<p><a href="#fig5">Figure&nbsp;5</a> separates fatal and severe-injury crashes from other injury crashes. In more serious crashes, the teen share rose from <span data-n="SevShareBefore">3.48</span>% before the law (<span data-n="SevTeenBefore">126</span> of <span data-n="SevDrvBefore">3,621</span> drivers) to <span data-n="SevShareAfter">4.25</span>% after (<span data-n="SevTeenAfter">146</span> of <span data-n="SevDrvAfter">3,437</span> drivers). By contrast, in other injury crashes, the share fell from <span data-n="OthShareBefore">4.25</span>% to <span data-n="OthShareAfter">4.12</span>%. Because the serious-crash percentages are based on small sample sizes (<span data-n="SevTeenBefore">126</span> and <span data-n="SevTeenAfter">146</span> teen drivers), this increase should be interpreted with caution.</p>
+<figure>
+  <div class="placeholder" id="fig5" data-view="fig11" role="img" aria-label="Placeholder for Figure 5">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 5 will go here.</div>
+    <div class="ph-note">Static. Page data: fig11, and fig05 for the all-driver line.</div>
+  </div>
+  <figcaption>Figure 5: Morning teen share by crash severity, before and after the law.</figcaption>
+</figure>
+
+<h3 id="eda-county">4.5 Did the change differ across counties?</h3>
+<p><a href="#fig6">Figure&nbsp;6</a> plots each county's after-period share against its before-period share, with the <span data-n="NPooledFig">19</span> smallest counties grouped. The share fell in <span data-n="NUnitsFell">26</span> of the <span data-n="NUnitsFig">40</span> counties or groups, but the largest counties sat close to no change. <span data-n="LargestUnit">Los Angeles</span> went from <span data-n="LargestBefore">2.82</span>% to <span data-n="LargestAfter">2.99</span>% and <span data-n="SecondUnit">San Diego</span> from <span data-n="SecondBefore">3.94</span>% to <span data-n="SecondAfter">3.81</span>%.</p>
+<figure>
+  <div class="chart" id="fig6" data-view="fig15">
+    <p class="chart-title" id="fig6-title">Figure 6 is drawn from the page data when the page opens.</p>
+    <p class="chart-sub" id="fig6-sub"></p>
+    <div class="chart-legend" id="fig6-legend"></div>
+    <div class="chart-tools"><span id="fig6-hint">Hover over or tap a dot to see its county. Drag a box to zoom; double-click to reset.</span> <button type="button" id="fig6-zoom">Zoom to the crowded cluster</button> <button type="button" id="fig6-reset" hidden>Reset zoom</button></div>
+    <div id="fig6-plot"></div>
+    <div class="chart-tip" id="fig6-tip" role="status" hidden></div>
+    <p class="chart-caption" id="fig6-caption"></p>
+  </div>
+  <figcaption>Figure 6: After-period against before-period morning teen share by county; the diagonal marks no change.</figcaption>
+</figure>
+
+<h3 id="eda-corr">4.6 Which variables move with the two model targets?</h3>
+<p>Before choosing predictors, every numeric variable in the county-month table was correlated with the two targets of <a href="#models">Section&nbsp;5</a>, the morning teen share and the yes/no indicator of falling below the county's before-period share. <a href="#fig7">Figure&nbsp;7</a> shows the matrix. Of the <span data-n="NCorrVars">34</span> other variables, only <span data-n="NCorrMorning">3</span> reach a correlation of <span data-n="CorrCut">0.2</span> or more in absolute value with the morning teen share, and <span data-n="NCorrBelow">3</span> with the yes/no target. The two targets correlate at <span data-n="CorrMorningBelow">−0.52</span>. The before-period baseline share correlates at <span data-n="CorrMorningBase">0.43</span> with the morning share, but that baseline includes each row's own month, which inflates the correlation. The models therefore use a baseline that leaves out the row's own school year (<a href="#model-a">Section&nbsp;5.2</a>).</p>
+<figure>
+  <div class="placeholder" id="fig7" data-view="heatmap" role="img" aria-label="Placeholder for Figure 7, interactive">
+    <span class="ph-kind interactive">Interactive</span>
+    <div class="ph-label">Figure 7 will go here.</div>
+    <div class="ph-note">Interactive: hover over any cell for both variable names, r and the county-months behind it; click a variable's name to sort the matrix by it. Page data: heatmap.</div>
+  </div>
+  <figcaption>Figure 7: Correlation matrix of the county-month variables with the two model targets (<span data-n="NCountyMonths">3,132</span> county-months).</figcaption>
+</figure>
+</section>
+
+<!-- ============================== 5 Predictive models ============================== -->
+<section id="models">
+<h2>5 Predictive Models</h2>
+<p>Using ordinary least squares regression, I predicted each county's morning teen crash share based on its size group and its pre-law morning and afternoon teen crash shares. In a second model, I used the same predictors to estimate whether that share fell below the county's own pre-law baseline.</p>
+
+<h3 id="notation">5.1 Notation and variables</h3>
+<p>Each model row is a unit <i class="m">i</i>, one of <span data-n="NUnits">40</span> units (<span data-n="NSingleCounties">39</span> single counties and the pooled group of the smallest counties), in a school year <i class="m">t</i>. The regression target <i class="m">y</i><sub>it</sub> is the unit's morning teen share in that school year, in percent. Its baseline <i class="m">b</i><sub>it</sub> is the same share pooled over the before-period school years other than the row's own. With <span class="m">𝓑</span> the set of the <span data-n="NSYEach">3</span> before-period school years, <i class="m">n</i><sub>iu</sub> the number of drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> or <span data-n="AgeAdultLow">25</span>–<span data-n="AgeAdultHigh">64</span> in morning crashes in unit <i class="m">i</i> during the school months of year <i class="m">u</i>, and <i class="m">n</i><sub>iu</sub><sup>teen</sup> the number of them aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span>,</p>
+<div class="eq" id="eq-baseline"><span class="body"><i>b</i><sub>it</sub> = 100 × <span class="frac"><span>∑<sub><i>u</i>∈𝓑, <i>u</i>≠<i>t</i></sub> <i>n</i><sub>iu</sub><sup>teen</sup></span><span>∑<sub><i>u</i>∈𝓑, <i>u</i>≠<i>t</i></sub> <i>n</i><sub>iu</sub></span></span>.</span><span class="no">(5.1)</span></div>
+<p>For a before-period row this uses the other before-period years; for an after-period row it uses all <span data-n="NSYEach">3</span>. Leaving the row's own year out keeps the target from appearing on both sides of the model.</p>
+<p>Three more predictors describe the unit before the law. County size enters as a group: <i class="m">M</i><sub>i</sub> is 1 for a unit with <span data-n="SizeCutLow">1</span> to <span data-n="SizeCutHigh">10</span> before-period crashes per school-month weekday and <i class="m">L</i><sub>i</sub> is 1 for a unit with more than <span data-n="SizeCutHigh">10</span>, so the reference group is the pooled unit of the <span data-n="NSmallPooled">19</span> counties with fewer than <span data-n="SizeCutLow">1</span>. The afternoon share <i class="m">a</i><sub>i</sub> is the unit's before-period teen share of crashes from <span data-n="AftStartClock">3:00</span> to <span data-n="AftEndClock">6:59</span>&nbsp;p.m., and <i class="m">q</i><sub>i</sub> is the mean number of parties per crash among its before-period school-month drivers. Both models are judged by <i class="m">R</i><sup>2</sup>, the share of the variation in the target that the model explains, and the root mean squared error (RMSE), the typical size of a prediction error, each computed on the rows the model was fitted to. <a href="#tab3">Table&nbsp;3</a> lists the symbols.</p>
+
+<div class="tablewrap" id="tab3">
+<table>
+  <caption>Table 3: Notation. Each symbol has one meaning throughout the paper.</caption>
+  <thead><tr><th>Symbol</th><th>Meaning</th><th>Defined in</th></tr></thead>
+  <tbody>
+    <tr><td class="m"><i>i</i>, <i>t</i>, <i>u</i></td><td>Unit (county or pooled group); school year of the row; school year in a sum</td><td>Section 5.1</td></tr>
+    <tr><td class="m">𝓑</td><td>Set of before-period school years</td><td>(5.1)</td></tr>
+    <tr><td class="m"><i>n</i><sub>iu</sub>, <i>n</i><sub>iu</sub><sup>teen</sup></td><td>Morning drivers in the two age groups in unit <i class="m">i</i>, year <i class="m">u</i>; those aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span></td><td>(5.1)</td></tr>
+    <tr><td class="m"><i>y</i><sub>it</sub></td><td>Morning teen share of unit <i class="m">i</i> in year <i class="m">t</i> (%), target of model (a)</td><td>Section 5.1</td></tr>
+    <tr><td class="m"><i>b</i><sub>it</sub></td><td>Baseline share, own year left out (%)</td><td>(5.1)</td></tr>
+    <tr><td class="m"><i>M</i><sub>i</sub>, <i>L</i><sub>i</sub></td><td>Indicators of size group <span data-n="SizeCutLow">1</span>–<span data-n="SizeCutHigh">10</span> and over <span data-n="SizeCutHigh">10</span></td><td>Section 5.1</td></tr>
+    <tr><td class="m"><i>a</i><sub>i</sub></td><td>Before-period afternoon teen share (%)</td><td>Section 5.1</td></tr>
+    <tr><td class="m"><i>q</i><sub>i</sub></td><td>Before-period parties per crash</td><td>Section 5.1</td></tr>
+    <tr><td class="m">β<sub>0</sub>, …, β<sub>4</sub>; ε<sub>it</sub></td><td>Coefficients and error of model (a)</td><td>(5.2)</td></tr>
+    <tr><td class="m"><i>ŷ</i><sub>it</sub></td><td>Model (a) prediction (%)</td><td>(5.3)</td></tr>
+    <tr><td class="m"><i>d</i><sub>it</sub></td><td>1 if <i class="m">y</i><sub>it</sub> &lt; <i class="m">b</i><sub>it</sub> in an after-period year, else 0; target of model (b)</td><td>Section 5.3</td></tr>
+    <tr><td class="m">γ<sub>0</sub>, …, γ<sub>5</sub>; η<sub>it</sub></td><td>Coefficients and error of model (b)</td><td>(5.4)</td></tr>
+    <tr><td class="m"><i>π̂</i><sub>it</sub></td><td>Model (b) prediction, read as a probability that <i class="m">d</i><sub>it</sub> = 1</td><td>(5.5)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="model-a">5.2 Regression: the morning teen share</h3>
+<p><b>Target and predictors.</b> Model (a) predicts <i class="m">y</i><sub>it</sub> for all <span data-n="NRowsA">240</span> county-school-years, before and after the law, by ordinary least squares with no weights:</p>
+<div class="eq" id="eq-model-a"><span class="body"><i>y</i><sub>it</sub> = β<sub>0</sub> + β<sub>1</sub><i>b</i><sub>it</sub> + β<sub>2</sub><i>M</i><sub>i</sub> + β<sub>3</sub><i>L</i><sub>i</sub> + β<sub>4</sub><i>a</i><sub>i</sub> + ε<sub>it</sub>.</span><span class="no">(5.2)</span></div>
+<p>Before fitting the model, each predictor was selected with an expected directional effect. The baseline share should have a positive coefficient because counties with high teen crash shares in the past tend to keep them. Smaller counties are expected to have higher teen shares due to fewer adult commuters and more teens driving themselves to school, so <span class="m">β<sub>2</sub></span> and <span class="m">β<sub>3</sub></span> should be negative. The afternoon share (<i class="m">a</i><sub>i</sub>) should be weakly positive, since counties where teens account for a large share of afternoon crashes likely have a larger teen driving population overall. Exploratory analysis supports the baseline predictor, as in the <a href="#eda-corr">Section&nbsp;4.6</a> correlation matrix: the before-period baseline is one of the few variables correlating at <span data-n="CorrCut">0.2</span> or higher with the morning teen share (<i class="m">r</i> = <span data-n="CorrMorningBase">0.43</span>). County size shows a much weaker monthly correlation (<i class="m">r</i> = <span data-n="CorrMorningSize">−0.07</span>). Across the <span data-n="NUnitsFig">40</span> counties in <a href="#fig6">Figure&nbsp;6</a>, counties with fewer total drivers had higher before-period shares (<i class="m">r</i> = <span data-n="CorrUnitSizeShare">−0.36</span>), which is why size enters the model as a group variable. Finally, the afternoon share shows no correlation with the morning share (<i class="m">r</i> = <span data-n="CorrMorningAft">0.00</span>) and was retained because logic says it still matters.</p>
+<p><b>Fitted equation.</b> <a href="#tab4">Table&nbsp;4</a> gives the estimates. The fitted equation is</p>
+<div class="eq" id="eq-fit-a"><span class="body"><i>ŷ</i><sub>it</sub> = <span data-n="AFitRHS">1.3118 + 0.3589 <i>b</i><sub>it</sub> − 0.2392 <i>M</i><sub>i</sub> − 0.6645 <i>L</i><sub>i</sub> + 0.3637 <i>a</i><sub>i</sub></span>.</span><span class="no">(5.3)</span></div>
+<div class="placeholder small" id="tab4" role="img" aria-label="Placeholder for Table 4">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 4 will go here.</div>
+  <div class="ph-note">Model (a), equation (5.2): ordinary least squares on <span data-n="NRowsA">240</span> county-school-years.</div>
+</div>
+<p><b>Interpreting the slopes.</b> Holding all other predictors constant, each 1-percentage-point increase in baseline morning share is associated with a <span data-n="ABaseTwo">0.36</span>-percentage-point higher predicted morning share (<span class="m">β<sub>1</sub></span> = <span data-n="ABaseTwo">0.36</span>, <i class="m">p</i> <span data-n="APBase">&lt; 0.001</span>), while each 1-percentage-point increase in pre-law afternoon share corresponds to a <span data-n="AAftTwo">0.36</span>-point increase (<span class="m">β<sub>4</sub></span> = <span data-n="AAftTwo">0.36</span>, <i class="m">p</i> = <span data-n="APAft">0.002</span>). Relative to the pooled smallest counties, county-school-years in the <span data-n="SizeCutLow">1</span>–<span data-n="SizeCutHigh">10</span> size group have a predicted share <span data-n="AMidAbs">0.24</span> percentage points lower (<span class="m">β<sub>2</sub></span> = <span data-n="AMidTwo">−0.24</span>, <i class="m">p</i> = <span data-n="APMid">0.815</span>), and those in the over-<span data-n="SizeCutHigh">10</span> group are <span data-n="ALargeAbs">0.66</span> percentage points lower (<span class="m">β<sub>3</sub></span> = <span data-n="ALargeTwo">−0.66</span>, <i class="m">p</i> = <span data-n="APLarge">0.543</span>). Although both estimates point in the expected direction, they are small and statistically indistinguishable from zero.</p>
+<p><b>Fit.</b> <i class="m">R</i><sup>2</sup> = <span data-n="ARsq">0.277</span> (adjusted <span data-n="AAdjRsq">0.265</span>), meaning the predictors explain <span data-n="ARsqPct">28</span>% of the variation in <i class="m">y</i><sub>it</sub>. RMSE = <span data-n="ARmse">2.40</span> percentage points, and <span data-n="AWithinThree">84</span>% of rows are predicted within <span data-n="AWithinCut">3</span> points (<a href="#fig8">Figure&nbsp;8</a>). Predictions run from <span data-n="AMinPred">1.94</span>% to <span data-n="AMaxPred">9.22</span>%, inside the possible range. Because model (a) is fitted to after-period rows as well and has no term for the law, it describes how shares vary with county characteristics. It is not an estimate of what the after-period shares would have been without SB&nbsp;328.</p>
+<figure>
+  <div class="placeholder" id="fig8" data-view="model_a" role="img" aria-label="Placeholder for Figure 8">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 8 will go here.</div>
+    <div class="ph-note">Static. Page data: not yet in the page data (the model figures were left out on 2026-12-12).</div>
+  </div>
+  <figcaption>Figure 8: Model (a): predicted <i class="m">ŷ</i><sub>it</sub> from (5.3) against actual <i class="m">y</i><sub>it</sub>.</figcaption>
+</figure>
+<p><b>Panel version.</b> I also ran the regression as a panel, giving each county its own level in place of the size groups and afternoon share, which never change within a county. It fit more closely (<i class="m">R</i><sup>2</sup> = <span data-n="PRsq">0.576</span>, RMSE = <span data-n="PRmse">1.84</span> percentage points), but its one slope, on the baseline, came out at <span data-n="PBaseTwo">−2.11</span> (<i class="m">p</i> <span data-n="PPBase">&lt; 0.001</span>), the opposite of the expected sign. The sign comes from how the baseline is built: within a county, a before-period year's baseline is the average of the other before-period years. Therefore a year with a high share automatically has a low baseline. Because the panel compares each county only with itself, it picks up that mirror effect rather than a real link between past and current shares, so this paper reports the pooled model.</p>
+<p><b>Predictions for the decision-maker's cases.</b> <a href="#tab5">Table&nbsp;5</a> applies the fitted equations to three typical county profiles. Model (a) predicts a morning teen crash share of <span data-n="CaseLargePredA">4.19</span>% for a typical large urban county, <span data-n="CaseMidPredA">5.97</span>% for a mid-size county, and <span data-n="CaseRuralPredA">6.76</span>% for a small rural county (<span data-n="CaseRuralNote">typical of the 8 smallest counties modeled separately</span>). Because these three profiles differ across all model predictors at once, the gap cannot be attributed to county size alone. The model's typical prediction error (<span data-n="ARmse">2.40</span> percentage points) is roughly as large as the entire urban-to-rural gap of <span data-n="CaseGap">2.57</span> points.</p>
+<div class="placeholder small" id="tab5" role="img" aria-label="Placeholder for Table 5">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 5 will go here.</div>
+  <div class="ph-note">Predictions for three county profiles from (5.3) and (5.5). Units: counties behind each profile's values. The mid-size and small rural profiles are both in size group <span data-n="SizeCutLow">1</span>–<span data-n="SizeCutHigh">10</span>. The large urban profile is over <span data-n="SizeCutHigh">10</span>.</div>
+</div>
+
+<h3 id="model-b">5.3 Classification: falling below the before-period share</h3>
+<p><b>Target and predictors.</b> For each of the <span data-n="NRowsB">120</span> after-period county-school-years, the target <i class="m">d</i><sub>it</sub> is 1 if the unit's morning teen share fell below its baseline (<i class="m">y</i><sub>it</sub> &lt; <i class="m">b</i><sub>it</sub>) and 0 otherwise. <span data-n="BYes">77</span> rows have <i class="m">d</i><sub>it</sub> = 1 and <span data-n="BNo">43</span> have <i class="m">d</i><sub>it</sub> = 0. Model (b) is a linear probability model, ordinary least squares on the 0/1 target:</p>
+<div class="eq" id="eq-model-b"><span class="body"><i>d</i><sub>it</sub> = γ<sub>0</sub> + γ<sub>1</sub><i>b</i><sub>it</sub> + γ<sub>2</sub><i>M</i><sub>i</sub> + γ<sub>3</sub><i>L</i><sub>i</sub> + γ<sub>4</sub><i>q</i><sub>i</sub> + γ<sub>5</sub><i>a</i><sub>i</sub> + η<sub>it</sub>.</span><span class="no">(5.4)</span></div>
+<p>As before, the expected signs of the predictors were set prior to fitting the model. The baseline coefficient (<span class="m">γ<sub>1</sub></span>) should be positive because counties with high starting shares have more room to fall, and unusually high averages tend to revert toward the mean. Smaller counties are expected to fall below their baseline more often, making <span class="m">γ<sub>2</sub></span> and <span class="m">γ<sub>3</sub></span> negative. The coefficient on parties per crash (<span class="m">γ<sub>4</sub></span>) should also be negative, as counties with more multi-vehicle commuter crashes calculate their shares from larger driver pools and experience smaller swings. Meanwhile, the afternoon share (<span class="m">γ<sub>5</sub></span>) should be weakly positive because counties with larger teen driving populations have more teen crashes that a later start time could shift out of the morning. Part of the relationship with the pre-law baseline (<i class="m">b</i><sub>it</sub>) is mechanical, because the outcome variable (<i class="m">d</i><sub>it</sub>) is defined by comparing each school year against that exact baseline, so a higher starting benchmark naturally makes it easier to fall below it. In the correlation matrix, the baseline shows the strongest link with falling below baseline (<i class="m">r</i> = <span data-n="CorrBelowBase">0.22</span>), followed by parties per crash (<i class="m">r</i> = <span data-n="CorrBelowParty">−0.17</span>), while county size (<i class="m">r</i> = <span data-n="CorrBelowSize">−0.11</span>) and the afternoon share (<i class="m">r</i> = <span data-n="CorrBelowAft">0.03</span>) have much weaker correlations. Because this project uses ordinary least squares (OLS) exclusively, this binary outcome was estimated as a linear probability model. This approach makes the coefficients easy to interpret directly as percentage-point changes in probability, though it carries the trade-off that predicted probabilities can occasionally fall outside the valid 0 to 1 range.</p>
+<p><b>Fitted equation.</b> <a href="#tab6">Table&nbsp;6</a> gives the estimates:</p>
+<div class="eq" id="eq-fit-b"><span class="body"><i>π̂</i><sub>it</sub> = <span data-n="BFitRHS">0.6905 + 0.0986 <i>b</i><sub>it</sub> − 0.1994 <i>M</i><sub>i</sub> + 0.1210 <i>L</i><sub>i</sub> − 0.1586 <i>q</i><sub>i</sub> − 0.0273 <i>a</i><sub>i</sub></span>.</span><span class="no">(5.5)</span></div>
+<div class="placeholder small" id="tab6" role="img" aria-label="Placeholder for Table 6">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 6 will go here.</div>
+  <div class="ph-note">Model (b), equation (5.4): linear probability model on <span data-n="NRowsB">120</span> after-period county-school-years.</div>
+</div>
+<p><b>Interpreting the slopes.</b> Holding all other predictors constant, each 1-percentage-point increase in baseline morning share is associated with a <span data-n="BBasePts">10</span>-percentage-point higher probability of falling below baseline (<span class="m">γ<sub>1</sub></span> = <span data-n="BBaseTwo">0.10</span>, <i class="m">p</i> = <span data-n="BPBase">0.002</span>), making it the only predictor with a statistically significant relationship. Relative to the pooled smallest counties, the <span data-n="SizeCutLow">1</span>–<span data-n="SizeCutHigh">10</span> size group is associated with a <span data-n="BMidAbs">19.9</span>-percentage-point lower probability (<i class="m">p</i> = <span data-n="BPMid">0.488</span>), while the over-<span data-n="SizeCutHigh">10</span> size group is associated with a <span data-n="BLargePts">12.1</span>-percentage-point higher probability (<i class="m">p</i> = <span data-n="BPLarge">0.710</span>). Because parties per crash span a narrow range (<span data-n="PartyLow">1.70</span> to <span data-n="PartyHigh">2.46</span>) in this sample, a 0.1-party increase corresponds to a <span data-n="BPartyTenthAbs">1.6</span>-percentage-point lower probability (<i class="m">p</i> = <span data-n="BPParty">0.689</span>), and each percentage point of pre-law afternoon share corresponds to a <span data-n="BAftAbs">2.7</span>-percentage-point lower probability (<i class="m">p</i> = <span data-n="BPAft">0.380</span>). Two estimates (<span class="m">γ<sub>3</sub></span> and <span class="m">γ<sub>5</sub></span>) carry signs opposite to theoretical expectations, though both are statistically indistinguishable from zero.</p>
+<p><b>Fit and classification.</b> <i class="m">R</i><sup>2</sup> = <span data-n="BRsq">0.186</span> (adjusted <span data-n="BAdjRsq">0.151</span>). A row is predicted “below baseline” when its predicted probability <i class="m">π̂</i><sub>it</sub> is <span data-n="BCutoff">0.5</span> or more. <a href="#tab7">Table&nbsp;7</a> compares these predictions with <i class="m">d</i><sub>it</sub>. The model classifies <span data-n="BCorrect">70.0</span>% of rows correctly, only slightly better than the <span data-n="BMajority">64.2</span>% achieved by always guessing “below”. It catches <span data-n="BYesCaught">87</span>% of the rows that fell below baseline but only <span data-n="BNoCaught">40</span>% of those that did not. <a href="#fig9">Figure&nbsp;9</a> shows why because rows that fell below baseline have a higher mean prediction (<span data-n="BMeanYes">0.71</span>) than those that did not (<span data-n="BMeanNo">0.52</span>).</p>
+<div class="placeholder small" id="tab7" role="img" aria-label="Placeholder for Table 7">
+  <span class="ph-kind">Table</span>
+  <div class="ph-label">Table 7 will go here.</div>
+  <div class="ph-note">Model (b): classification table at a cut-off of <span data-n="BCutoff">0.5</span>.</div>
+</div>
+<p><b>Predictions outside [0, 1].</b> The predictions <i class="m">π̂</i><sub>it</sub> run from <span data-n="BMinPred">0.246</span> to <span data-n="BMaxPred">1.015</span>: <span data-n="BBelowZero">0</span> fall below 0 and <span data-n="BAboveOne">9</span> rise above 1, so <span data-n="BShareOutside">7.5</span>% of predictions lie outside the range a probability can take.</p>
+<figure>
+  <div class="placeholder" id="fig9" data-view="model_b" role="img" aria-label="Placeholder for Figure 9">
+    <span class="ph-kind">Figure</span>
+    <div class="ph-label">Figure 9 will go here.</div>
+    <div class="ph-note">Static. Page data: not yet in the page data (the model figures were left out on 2026-12-12).</div>
+  </div>
+  <figcaption>Figure 9: Model (b): predicted <i class="m">π̂</i><sub>it</sub> from (5.5) for rows with <i class="m">d</i><sub>it</sub> = 1 and <i class="m">d</i><sub>it</sub> = 0.</figcaption>
+</figure>
+<p><b>Predictions for the decision-maker's cases.</b> Model (b) estimates a greater-than-even probability of falling below baseline after <span data-n="YearAfterStart">2022</span> for every county profile in <a href="#tab5">Table&nbsp;5</a>: <span data-n="CaseLargePredB">0.735</span> for large urban, <span data-n="CaseMidPredB">0.574</span> for mid-size and <span data-n="CaseRuralPredB">0.759</span> for small rural. This mirrors the raw data, where <span data-n="BShareYes">64</span>% of post-law county-school-years fell below their pre-law baseline.</p>
+</section>
+
+<!-- ============================== Explorer ============================== -->
+<section id="explorer">
+<h2>Explorer: does the result depend on the morning window or the crash severity?</h2>
+<div class="placeholder explorer" id="explorer-box" data-view="fig13" role="img" aria-label="Placeholder for the explorer">
+  <span class="ph-kind interactive">Explorer</span>
+  <div class="ph-label">The explorer will go here.</div>
+  <div class="ph-note">Two controls: morning window (5:00–7:59, 6:00–8:59, 7:00–9:59, 8:00–10:59; starts at 6:00–8:59) and crash severity (all injury crashes, fatal or severe injury, other injury; starts at all injury crashes). They redraw the hourly chart and update a summary table: teen drivers and all drivers, the morning teen share Before and After, the change in percentage points, and teen drivers per school day. Page data: fig13 and school_days.</div>
+</div>
+</section>
+
+<!-- ============================== 6 Findings ============================== -->
+<section id="findings">
+<h2>6 Findings and Recommendations</h2>
+
+<h3 id="answer">6.1 Answer to the descriptive statement</h3>
+<p>No, the morning teen share did not fall by more than one before-period monthly standard deviation (<span data-n="ShareChange">−0.09</span> points, <span data-n="ChangeInSD">−0.19</span> standard deviations). The overall share of teen drivers' morning crashes remained essentially unchanged after <span data-n="YearAfterStart">2022</span>, though their peak collision hour shifted roughly one hour later. Between <span data-n="WinStartClock">6:00</span> and <span data-n="WinEndClock">8:59</span>&nbsp;a.m. on school-month weekdays, crash-involved drivers aged <span data-n="AgeTeenLow">16</span>–<span data-n="AgeTeenHigh">18</span> declined by <span data-n="TeenPctFall">27</span>%, closely matching the <span data-n="AdultPctFall">26</span>% decline among drivers aged <span data-n="AgeAdultLow">25</span>–<span data-n="AgeAdultHigh">64</span> (<a href="#fig3">Figure&nbsp;3</a>). Because both groups dropped at near the same pace, the teen share edged down only slightly from <span data-n="ShareBefore">4.22</span>% to <span data-n="ShareAfter">4.13</span>% (<a href="#eda-share">Section&nbsp;4.1</a>). However, the peak crash hour for teen drivers shifted from <span data-n="PeakHourBefore">7</span>:00&nbsp;a.m. to <span data-n="PeakHourAfter">8</span>:00&nbsp;a.m. (<a href="#fig4">Figure&nbsp;4</a>). While this hourly redistribution aligns with later school start times under SB&nbsp;328, these figures represent descriptive before-and-after comparisons and demonstrate association rather than causal proof that the law drove either the overall decline or the timing shift.</p>
+
+<h3 id="models-add">6.2 What the models add</h3>
+<p><b>Predicted teen shares are higher in smaller, rural counties, though the gap is about the size of the model's typical error.</b> Model (a) predicts a morning teen crash share of <span data-n="CaseLargePredA">4.19</span>% for a typical large urban county, <span data-n="CaseMidPredA">5.97</span>% for a mid-size county, and <span data-n="CaseRuralPredA">6.76</span>% for a small rural county (<a href="#tab5">Table&nbsp;5</a>). Because these three profiles differ across all model predictors at once, the gap cannot be attributed to county size alone. The model's typical prediction error (<span data-n="ARmse">2.40</span> percentage points) is roughly as large as the entire urban-to-rural gap. Because the model was evaluated on the same data used to fit it, out-of-sample predictions may be less accurate.</p>
+<p><b>Those higher predictions follow past teen crash shares more than county size.</b> Holding all other predictors constant, each 1-percentage-point increase in a county's pre-law morning or afternoon teen crash share is associated with a <span data-n="ABaseTwo">0.36</span>-percentage-point increase in the predicted morning teen share (<span class="m">β<sub>1</sub></span> and <span class="m">β<sub>4</sub></span> in <a href="#eq-fit-a">Equation&nbsp;(5.3)</a>). Although the small rural case starts with substantially higher baselines than the large urban case, <span data-n="CaseRuralBase">8.09</span>% versus <span data-n="CaseLargeBase">4.49</span>% in the morning, and <span data-n="CaseRuralAft">7.64</span>% versus <span data-n="CaseLargeAft">5.31</span>% in the afternoon, the remaining differences across county size groups are minor (<span data-n="AMidTwo">−0.24</span> and <span data-n="ALargeTwo">−0.66</span> percentage points) and statistically indistinguishable from zero once those historical baselines are controlled for. Also, because the small rural and mid-size cases fall into the same size category in the model, the difference between their predictions is driven entirely by their pre-law morning and afternoon crash shares.</p>
+<p><b>Falling below pre-law teen crash shares is common across all county types, a pattern consistent with regression to the mean.</b> Model (b) estimates a greater-than-even probability of falling below baseline after <span data-n="YearAfterStart">2022</span> for every county profile: <span data-n="CaseLargePredB">0.735</span> for large urban, <span data-n="CaseMidPredB">0.574</span> for mid-size, and <span data-n="CaseRuralPredB">0.759</span> for small rural. This mirrors the raw data, where <span data-n="BShareYes">64</span>% of post-law county-school-years fell below their pre-law baseline. A county's pre-law morning share is the only predictor with a clear relationship as each additional percentage point on the baseline goes with a <span data-n="BBaseTwo">0.10</span> higher probability (<span data-n="BBasePts">10</span> percentage points) of falling below it. This fits regression to the mean, as counties that started unusually high tend to drift back down. Model (b) classifies <span data-n="BCorrect">70.0</span>% of rows correctly, only modestly better than the <span data-n="BMajority">64.2</span>% achieved by always guessing “below”. It cannot show whether specific county types responded differently to SB&nbsp;328, or whether the law caused the decline.</p>
+
+<h3 id="recommend">6.3 Recommendations</h3>
+<ol class="steps">
+  <li><b>Do not cite the statewide morning teen share as evidence for or against SB&nbsp;328.</b> Its change was only <span data-n="ChangeInSD">−0.19</span> standard deviations of its ordinary monthly swing (<a href="#eda-share">Section&nbsp;4.1</a>), because teen and adult crash counts fell together.</li>
+  <li><b>Look at timing, not only the share.</b> The one clear change is the hour at which teen drivers crash (<a href="#fig4">Figure&nbsp;4</a>). Lawmakers weighing the law should ask whether the later teen crashes fall on roads and hours with more traffic.</li>
+  <li><b>County-level increases and decreases should be interpreted with caution.</b> Model (b) indicates that falling below a county's own historical share is the typical outcome and is largely predictable from how high that baseline share started. This means that a county that appears to have “improved” after the law may simply be reverting from an unusually high pre-law level.</li>
+</ol>
+</section>
+
+<!-- ============================== 7 Limitations ============================== -->
+<section id="limitations">
+<h2>7 Limitations</h2>
+<p><b>Coverage.</b> Crashes that damaged property alone are not in TIMS (<a href="#ref-tims">Safe Transportation Research and Education Center, 2026</a>), and records from January to May <span data-n="YearAfterEnd">2025</span> are provisional. The <span data-n="NSYEach">3</span> school years between <span data-n="SYBeforeLast">2018–19</span> and <span data-n="SYAfterFirst">2022–23</span>, which span the pandemic and the law's start, are left out by design, so the comparison is between two periods several years apart.</p>
+<p><b>Who is missing.</b> <span data-n="NUnknownAge">54,924</span> in-period drivers (<span data-n="PctUnknownAge">5.08</span>%) have no recorded age and <span data-n="NUnknownTime">859</span> drivers in the two age groups have no crash time. If teens are over- or under-represented among them, the shares are off. Drivers older than <span data-n="AgeTeenHigh">18</span> but younger than <span data-n="AgeAdultLow">25</span>, and those older than <span data-n="AgeAdultHigh">64</span>, are outside the comparison. Rural school districts are exempt from SB&nbsp;328 and zero periods are still allowed (<a href="#ref-sb328">California Legislature, 2019</a>), so some students kept the old times. The data does not say which drivers were students or which schools they attended.</p>
+<p><b>Measurement.</b> The teen share measures teens' part of morning crashes, not their risk per driver or per mile. Anything that changes adult morning driving, such as more remote work after <span data-n="YearBeforeEnd">2019</span>, moves the share without any change in teen behavior. A county's share rests on few teen drivers in small counties, which is why the smallest counties were pooled.</p>
+<p><b>What description cannot establish.</b> <a href="#eda">Section&nbsp;4</a> compares two periods. It cannot separate SB&nbsp;328 from anything else that changed between them, and nothing in this report shows that the law caused the shift in timing or the fall in crash counts.</p>
+<p><b>Models judged on their own rows.</b> Both models were fitted to all their rows, with no rows held back, and <i class="m">R</i><sup>2</sup>, RMSE and the classification table were computed on those same rows. Their accuracy on new counties or new school years is therefore unknown and likely lower. Model (a) includes after-period rows and no term for the law, so it does not estimate what the shares would have been without SB&nbsp;328, and model (b)'s link with the baseline is partly built into its target, which is defined against that baseline.</p>
+</section>
+
+<!-- ============================== 8 Next steps ============================== -->
+<section id="next">
+<h2>8 Next Steps</h2>
+
+<h3 id="buan381">8.1 Testing and improving the predictions in BUAN&nbsp;381</h3>
+<p>Because the current models were evaluated on the same data used to fit them (<a href="#limitations">Section&nbsp;7</a>), the first step toward stronger validation is out-of-sample testing. Model (a) should be fitted exclusively on pre-law observations so its post-law predictions can be compared against observed outcomes, while Model (b) should be fitted with entire counties held out so each prediction is tested on an unseen county. Repeating this county-level split through cross-validation would quantify how much <i class="m">R</i><sup>2</sup> and RMSE degrade on new data. Model (b) could also be re-estimated using logistic regression, ensuring every predicted probability (<i class="m">π̂</i><sub>it</sub>) remains within [0, 1], and compared against the linear probability model (<a href="#eq-model-b">Equation&nbsp;(5.4)</a>) at the same <span data-n="BCutoff">0.5</span> classification cutoff. Finally, direct exposure metrics, such as licensed teen drivers or school enrollment per county, could replace the coarse size-group indicators (<i class="m">M</i><sub>i</sub>, <i class="m">L</i><sub>i</sub>), which contributed little explanatory power.</p>
+
+<h3 id="prescriptive">8.2 The prescriptive statement</h3>
+<p>The prescriptive statement asks: should the California Legislature keep or repeal its <span data-n="LawStartTime">8:30</span>&nbsp;a.m. minimum high school start time, and should other states' legislatures adopt one?</p>
+<ul class="plain">
+  <li><b>Decision:</b> Keep, repeal or adopt the minimum start time.</li>
+  <li><b>Objective:</b> Minimize the statewide teen share in <span data-n="WinStartClock">6:00</span>–<span data-n="WinEndClock">8:59</span>&nbsp;a.m. crashes per school year.</li>
+  <li><b>Constraint:</b> The teen shares in <span data-n="AftStartHour">3</span>–<span data-n="AftEndHour">7</span>&nbsp;p.m. crashes and in all-day crashes must not rise from the before period to the after period, where a rise counts only if its <span data-n="CILevel">95</span>% confidence interval excludes zero.</li>
+  <li><b>Further data needed:</b> First, each high school's actual start time and district exemption status are needed to link crashes directly to schools that changed schedules. Second, teen licensing counts and vehicle miles traveled would allow crash shares to be converted into per-driver risk rates. Third, crash data from comparison states without a minimum start-time law would separate nationwide trends from the policy's effect.</li>
+</ul>
+</section>
+
+<!-- ============================== AI use ============================== -->
+<section id="ai">
+<h2>AI-Use Statement</h2>
+<p>I used Claude (Anthropic), an AI assistant, throughout this project.</p>
+<ul class="plain">
+  <li><b>What Claude did:</b> downloaded and merged the TIMS county files; wrote and ran the R scripts; drafted the documentation, figures, model write-ups and this paper; and checked results against the data.</li>
+  <li><b>What I decided:</b> every decision about the analysis, including the problem statements, which cleaning steps to apply, the predictors and model choices, and how each figure looks. Each decision is recorded with its date in the plans in documentation/.</li>
+  <li><b>The rules Claude followed:</b> CLAUDE.md. Claude was never to change the raw data, to publish anything but aggregates, or to interpret results unless I asked.</li>
+  <li><b>The record:</b> every prompt I gave and what was done in response is logged in documentation/prompt_log.md. I reviewed the outputs and wrote the interpretation in documentation/model_interpretation.md, which <a href="#findings">Section&nbsp;6</a> follows.</li>
+  <li><b>What the results claim:</b> the results describe association, not cause.</li>
+</ul>
+</section>
+
+<!-- ============================== References and links ============================== -->
+<section id="references" class="refs">
+<h2>References and links</h2>
+<p id="ref-sb328">California Legislature. Senate Bill 328: Pupil Attendance: School Start Time. Chapter 868, Statutes of 2019 (Education Code Section 46148), 2019. <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=201920200SB328">https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=201920200SB328</a>.</p>
+<p id="ref-tims">Safe Transportation Research and Education Center. Transportation Injury Mapping System (TIMS): SWITRS Crashes, Parties and Victims, All 58 California Counties, September 2016 to May 2025. University of California, Berkeley. Data compiled by the California Highway Patrol from law-enforcement crash reports, 2026. <a href="https://tims.berkeley.edu/">https://tims.berkeley.edu/</a>. Downloaded November 30 to December 2, 2026.</p>
+<p>Repository: <a href="https://github.com/kfink04/buan314-370-project-fink">github.com/kfink04/buan314-370-project-fink</a></p>
+<p>PDF report, with the codebook, the wrangling log and the literature review in its appendices: <a href="https://github.com/kfink04/buan314-370-project-fink/blob/main/report/Later_Bells_Later_Crashes.pdf">report/Later_Bells_Later_Crashes.pdf</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p id="data-note">Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data. Every number on this page is written into it by scripts/16_export_page_data.R from the project's processed data. Association, not cause.</p>
+</footer>
+
+</div>
+
+<!-- DATA:START (written by scripts/16_export_page_data.R; do not edit) -->
+<script id="page-data" type="application/json">{"about":{"title":"Later Bells, Later Crashes: data for the HTML report","source":"TIMS (UC Berkeley SafeTREC), SWITRS crash data; processed files data/processed/drivers.rds, county_month.rds and county.rds.","made_by":"scripts/16_export_page_data.R","made_on":"2026-12-12 17:01 PST","rows":"School-month weekdays, period Before (2016-17 to 2018-19) or After (2022-23 to 2024-25), drivers aged 16-18 or 25-64. Morning = 6:00-8:59.","privacy":"Aggregates only: no driver, crash or party identifiers and no county-month values. Counties with fewer than 5 teen drivers in a period are combined; every teen count here is 5 or more.","rounding":"Counts are exact. Correlations (heatmap$r) and the monthly box statistics (fig16_box) are rounded to 3 decimals. Shares are computed on the page from the counts.","association":"Association, not cause."},"labels":{"period":"Study period","school_year":"School year","month":"Crash month","hour":"Crash hour","age_group":"Driver age group","county_or_group":"County","severity_group":"Crash Severity","teen_drivers":"Drivers: Teen driver (16-18)","drivers":"Drivers: Driver age group 16-18 or 25-64","teen_drivers_before":"Drivers: Teen driver (16-18), Before","drivers_before":"Drivers aged 16-18 or 25-64, Before","teen_drivers_after":"Drivers: Teen driver (16-18), After","drivers_after":"Drivers aged 16-18 or 25-64, After","teen_share":"Teen share (percent): 100 x teen drivers / drivers, computed on the page","school_days":"School-month weekdays in the period","teen_share_morning":"Morning teen share","teen_share_morning_units":"percent","share_change":"Change","share_change_units":"percentage points","period_display":{"Before":"Before 2016-17 to 2018-19","After":"After 2022-23 to 2024-25"},"severity_codes":{"Fatal or severe injury (codes 1-2)":"1 - Fatal injury; 2 - Suspected serious injury or severe injury","Other injury (codes 3-4)":"3 - Suspected minor injury or visible injury; 4 - Possible injury or complaint of pain"}},"school_days":{"Before":555,"After":556},"fig05":[{"period":"Before","teen_drivers":3369,"drivers":79852},{"period":"After","teen_drivers":2455,"drivers":59451}],"fig09":[{"period":"Before","age_group":"16-18","drivers":3369},{"period":"Before","age_group":"25-64","drivers":76483},{"period":"After","age_group":"16-18","drivers":2455},{"period":"After","age_group":"25-64","drivers":56996}],"fig11":[{"severity_group":"Fatal or severe injury (codes 1-2)","period":"Before","teen_drivers":126,"drivers":3621},{"severity_group":"Fatal or severe injury (codes 1-2)","period":"After","teen_drivers":146,"drivers":3437},{"severity_group":"Other injury (codes 3-4)","period":"Before","teen_drivers":3243,"drivers":76231},{"severity_group":"Other injury (codes 3-4)","period":"After","teen_drivers":2309,"drivers":56014}],"fig13":[{"period":"Before","hour":5,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":17,"drivers":983},{"period":"Before","hour":5,"severity_group":"Other injury (codes 3-4)","teen_drivers":119,"drivers":7885},{"period":"Before","hour":6,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":24,"drivers":1122},{"period":"Before","hour":6,"severity_group":"Other injury (codes 3-4)","teen_drivers":400,"drivers":15535},{"period":"Before","hour":7,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":64,"drivers":1406},{"period":"Before","hour":7,"severity_group":"Other injury (codes 3-4)","teen_drivers":1733,"drivers":30671},{"period":"Before","hour":8,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":38,"drivers":1093},{"period":"Before","hour":8,"severity_group":"Other injury (codes 3-4)","teen_drivers":1110,"drivers":30025},{"period":"Before","hour":9,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":24,"drivers":879},{"period":"Before","hour":9,"severity_group":"Other injury (codes 3-4)","teen_drivers":576,"drivers":18954},{"period":"Before","hour":10,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":37,"drivers":814},{"period":"Before","hour":10,"severity_group":"Other injury (codes 3-4)","teen_drivers":541,"drivers":16086},{"period":"After","hour":5,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":19,"drivers":921},{"period":"After","hour":5,"severity_group":"Other injury (codes 3-4)","teen_drivers":101,"drivers":6662},{"period":"After","hour":6,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":30,"drivers":1108},{"period":"After","hour":6,"severity_group":"Other injury (codes 3-4)","teen_drivers":215,"drivers":11121},{"period":"After","hour":7,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":49,"drivers":1152},{"period":"After","hour":7,"severity_group":"Other injury (codes 3-4)","teen_drivers":816,"drivers":20855},{"period":"After","hour":8,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":67,"drivers":1177},{"period":"After","hour":8,"severity_group":"Other injury (codes 3-4)","teen_drivers":1278,"drivers":24038},{"period":"After","hour":9,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":21,"drivers":784},{"period":"After","hour":9,"severity_group":"Other injury (codes 3-4)","teen_drivers":481,"drivers":14092},{"period":"After","hour":10,"severity_group":"Fatal or severe injury (codes 1-2)","teen_drivers":25,"drivers":762},{"period":"After","hour":10,"severity_group":"Other injury (codes 3-4)","teen_drivers":417,"drivers":12139}],"fig15":[{"county_or_group":"Los Angeles","teen_drivers_before":709,"drivers_before":25169,"teen_drivers_after":437,"drivers_after":14635},{"county_or_group":"San Diego","teen_drivers_before":249,"drivers_before":6316,"teen_drivers_after":189,"drivers_after":4959},{"county_or_group":"Orange","teen_drivers_before":293,"drivers_before":6425,"teen_drivers_after":211,"drivers_after":4752},{"county_or_group":"Riverside","teen_drivers_before":292,"drivers_before":4778,"teen_drivers_after":190,"drivers_after":4073},{"county_or_group":"San Bernardino","teen_drivers_before":175,"drivers_before":4313,"teen_drivers_after":125,"drivers_after":3608},{"county_or_group":"Sacramento","teen_drivers_before":214,"drivers_before":4070,"teen_drivers_after":176,"drivers_after":3418},{"county_or_group":"Alameda","teen_drivers_before":93,"drivers_before":3588,"teen_drivers_after":74,"drivers_after":2642},{"county_or_group":"Santa Clara","teen_drivers_before":133,"drivers_before":3403,"teen_drivers_after":86,"drivers_after":2442},{"county_or_group":"Contra Costa","teen_drivers_before":105,"drivers_before":2048,"teen_drivers_after":73,"drivers_after":1483},{"county_or_group":"San Joaquin","teen_drivers_before":81,"drivers_before":1803,"teen_drivers_after":72,"drivers_after":1569},{"county_or_group":"Ventura","teen_drivers_before":94,"drivers_before":1587,"teen_drivers_after":65,"drivers_after":1373},{"county_or_group":"Fresno","teen_drivers_before":87,"drivers_before":1250,"teen_drivers_after":66,"drivers_after":1415},{"county_or_group":"Kern","teen_drivers_before":77,"drivers_before":1333,"teen_drivers_after":52,"drivers_after":1237},{"county_or_group":"San Mateo","teen_drivers_before":42,"drivers_before":1273,"teen_drivers_after":46,"drivers_after":1141},{"county_or_group":"Stanislaus","teen_drivers_before":76,"drivers_before":1145,"teen_drivers_after":70,"drivers_after":1143},{"county_or_group":"San Francisco","teen_drivers_before":16,"drivers_before":1176,"teen_drivers_after":10,"drivers_after":782},{"county_or_group":"Tulare","teen_drivers_before":52,"drivers_before":802,"teen_drivers_after":55,"drivers_after":873},{"county_or_group":"Sonoma","teen_drivers_before":63,"drivers_before":1037,"teen_drivers_after":30,"drivers_after":604},{"county_or_group":"Solano","teen_drivers_before":45,"drivers_before":853,"teen_drivers_after":38,"drivers_after":745},{"county_or_group":"19 small counties combined","teen_drivers_before":70,"drivers_before":839,"teen_drivers_after":31,"drivers_after":729},{"county_or_group":"Monterey","teen_drivers_before":30,"drivers_before":790,"teen_drivers_after":37,"drivers_after":703},{"county_or_group":"Santa Barbara","teen_drivers_before":48,"drivers_before":789,"teen_drivers_after":35,"drivers_after":689},{"county_or_group":"Placer","teen_drivers_before":48,"drivers_before":515,"teen_drivers_after":44,"drivers_after":544},{"county_or_group":"Merced","teen_drivers_before":21,"drivers_before":508,"teen_drivers_after":25,"drivers_after":453},{"county_or_group":"Marin","teen_drivers_before":25,"drivers_before":452,"teen_drivers_after":30,"drivers_after":376},{"county_or_group":"Santa Cruz","teen_drivers_before":16,"drivers_before":463,"teen_drivers_after":18,"drivers_after":331},{"county_or_group":"San Luis Obispo","teen_drivers_before":30,"drivers_before":378,"teen_drivers_after":21,"drivers_after":362},{"county_or_group":"Yolo","teen_drivers_before":17,"drivers_before":372,"teen_drivers_after":13,"drivers_after":342},{"county_or_group":"Madera","teen_drivers_before":24,"drivers_before":272,"teen_drivers_after":16,"drivers_after":256},{"county_or_group":"Napa","teen_drivers_before":11,"drivers_before":320,"teen_drivers_after":8,"drivers_after":192},{"county_or_group":"Butte","teen_drivers_before":14,"drivers_before":305,"teen_drivers_after":12,"drivers_after":198},{"county_or_group":"Kings","teen_drivers_before":11,"drivers_before":251,"teen_drivers_after":9,"drivers_after":229},{"county_or_group":"Shasta","teen_drivers_before":26,"drivers_before":241,"teen_drivers_after":10,"drivers_after":179},{"county_or_group":"Sutter","teen_drivers_before":14,"drivers_before":223,"teen_drivers_after":14,"drivers_after":183},{"county_or_group":"El Dorado","teen_drivers_before":22,"drivers_before":199,"teen_drivers_after":22,"drivers_after":184},{"county_or_group":"Yuba","teen_drivers_before":12,"drivers_before":168,"teen_drivers_after":14,"drivers_after":169},{"county_or_group":"San Benito","teen_drivers_before":8,"drivers_before":121,"teen_drivers_after":5,"drivers_after":133},{"county_or_group":"Humboldt","teen_drivers_before":11,"drivers_before":125,"teen_drivers_after":7,"drivers_after":126},{"county_or_group":"Tuolumne","teen_drivers_before":9,"drivers_before":83,"teen_drivers_after":11,"drivers_after":84},{"county_or_group":"Tehama","teen_drivers_before":6,"drivers_before":69,"teen_drivers_after":8,"drivers_after":95}],"fig16_monthly":[{"period":"Before","school_year":"2016-17","month":9,"teen_drivers":166,"drivers":3721},{"period":"Before","school_year":"2016-17","month":10,"teen_drivers":141,"drivers":3596},{"period":"Before","school_year":"2016-17","month":11,"teen_drivers":121,"drivers":3097},{"period":"Before","school_year":"2016-17","month":12,"teen_drivers":80,"drivers":1802},{"period":"Before","school_year":"2016-17","month":1,"teen_drivers":131,"drivers":2965},{"period":"Before","school_year":"2016-17","month":2,"teen_drivers":98,"drivers":2628},{"period":"Before","school_year":"2016-17","month":3,"teen_drivers":168,"drivers":3434},{"period":"Before","school_year":"2016-17","month":4,"teen_drivers":104,"drivers":2654},{"period":"Before","school_year":"2016-17","month":5,"teen_drivers":150,"drivers":3088},{"period":"Before","school_year":"2017-18","month":9,"teen_drivers":178,"drivers":3380},{"period":"Before","school_year":"2017-18","month":10,"teen_drivers":168,"drivers":3841},{"period":"Before","school_year":"2017-18","month":11,"teen_drivers":163,"drivers":3330},{"period":"Before","school_year":"2017-18","month":12,"teen_drivers":61,"drivers":1687},{"period":"Before","school_year":"2017-18","month":1,"teen_drivers":125,"drivers":2997},{"period":"Before","school_year":"2017-18","month":2,"teen_drivers":115,"drivers":2848},{"period":"Before","school_year":"2017-18","month":3,"teen_drivers":129,"drivers":3024},{"period":"Before","school_year":"2017-18","month":4,"teen_drivers":132,"drivers":2730},{"period":"Before","school_year":"2017-18","month":5,"teen_drivers":133,"drivers":3037},{"period":"Before","school_year":"2018-19","month":9,"teen_drivers":152,"drivers":3536},{"period":"Before","school_year":"2018-19","month":10,"teen_drivers":157,"drivers":3910},{"period":"Before","school_year":"2018-19","month":11,"teen_drivers":101,"drivers":2883},{"period":"Before","school_year":"2018-19","month":12,"teen_drivers":70,"drivers":1664},{"period":"Before","school_year":"2018-19","month":1,"teen_drivers":104,"drivers":2893},{"period":"Before","school_year":"2018-19","month":2,"teen_drivers":97,"drivers":2598},{"period":"Before","school_year":"2018-19","month":3,"teen_drivers":104,"drivers":2868},{"period":"Before","school_year":"2018-19","month":4,"teen_drivers":105,"drivers":2947},{"period":"Before","school_year":"2018-19","month":5,"teen_drivers":116,"drivers":2694},{"period":"After","school_year":"2022-23","month":9,"teen_drivers":117,"drivers":2715},{"period":"After","school_year":"2022-23","month":10,"teen_drivers":90,"drivers":2541},{"period":"After","school_year":"2022-23","month":11,"teen_drivers":93,"drivers":2191},{"period":"After","school_year":"2022-23","month":12,"teen_drivers":61,"drivers":1251},{"period":"After","school_year":"2022-23","month":1,"teen_drivers":81,"drivers":2109},{"period":"After","school_year":"2022-23","month":2,"teen_drivers":88,"drivers":1937},{"period":"After","school_year":"2022-23","month":3,"teen_drivers":86,"drivers":2301},{"period":"After","school_year":"2022-23","month":4,"teen_drivers":74,"drivers":1934},{"period":"After","school_year":"2022-23","month":5,"teen_drivers":102,"drivers":2075},{"period":"After","school_year":"2023-24","month":9,"teen_drivers":116,"drivers":2564},{"period":"After","school_year":"2023-24","month":10,"teen_drivers":130,"drivers":2872},{"period":"After","school_year":"2023-24","month":11,"teen_drivers":86,"drivers":2259},{"period":"After","school_year":"2023-24","month":12,"teen_drivers":60,"drivers":1319},{"period":"After","school_year":"2023-24","month":1,"teen_drivers":82,"drivers":2307},{"period":"After","school_year":"2023-24","month":2,"teen_drivers":94,"drivers":2272},{"period":"After","school_year":"2023-24","month":3,"teen_drivers":90,"drivers":2280},{"period":"After","school_year":"2023-24","month":4,"teen_drivers":76,"drivers":2263},{"period":"After","school_year":"2023-24","month":5,"teen_drivers":93,"drivers":2234},{"period":"After","school_year":"2024-25","month":9,"teen_drivers":114,"drivers":2684},{"period":"After","school_year":"2024-25","month":10,"teen_drivers":127,"drivers":3010},{"period":"After","school_year":"2024-25","month":11,"teen_drivers":104,"drivers":2075},{"period":"After","school_year":"2024-25","month":12,"teen_drivers":62,"drivers":1503},{"period":"After","school_year":"2024-25","month":1,"teen_drivers":73,"drivers":2191},{"period":"After","school_year":"2024-25","month":2,"teen_drivers":86,"drivers":2077},{"period":"After","school_year":"2024-25","month":3,"teen_drivers":100,"drivers":2129},{"period":"After","school_year":"2024-25","month":4,"teen_drivers":77,"drivers":2091},{"period":"After","school_year":"2024-25","month":5,"teen_drivers":93,"drivers":2267}],"fig16_box":[{"period":"Before","months":27,"min":3.503,"q1":3.82,"median":4.207,"q3":4.429,"max":5.266,"mean":4.194,"sd":0.475},{"period":"After","months":27,"min":3.332,"q1":3.817,"median":4.141,"q3":4.525,"max":5.012,"mean":4.147,"sd":0.463}],"heatmap":{"variables":["Morning teen share","Below baseline (yes/no target)","Before-period baseline morning teen share","Study period (After = 1)","Month of school year (Sep = 1)","Morning drivers aged 16-18 or 25-64","Morning teen drivers","Afternoon drivers aged 16-18 or 25-64","Afternoon teen drivers","Afternoon teen share","All-day drivers aged 16-18 or 25-64","All-day teen drivers","All-day teen share","County size","Before-period crashes","Mean Crash Year","Mean Party Age","Mean Crash hour","Mean Party Count","Mean Killed victims","Mean Injured victims","Mean Severe Injury count","Mean Other Visible Injury count","Mean Complaint of Pain Injury count","Mean Bicyclist Killed count","Mean Bicyclist Injured count","Mean Motorcyclist Killed count","Mean Motorcyclist Injured count","Mean Party Number Killed","Mean Party Number Injured","Mean Vehicle Year","Mean Victim Age","Mean Distance","Mean Postmile","Share At Fault = 1"],"r":[[1,-0.517,0.426,-0.059,-0.007,-0.069,0.056,-0.071,-0.071,0,-0.07,-0.051,0.481,-0.07,-0.07,-0.059,-0.068,-0.017,-0.109,0.03,-0.001,0.028,0.043,-0.044,-0.011,-0.056,0.014,0.002,0.048,0.107,-0.11,-0.068,0.033,0.041,0.092],[-0.517,1,0.216,null,0.017,-0.111,-0.35,-0.113,-0.11,0.027,-0.108,-0.153,-0.159,-0.114,-0.114,-0.011,0.099,-0.055,-0.169,0.072,-0.014,0.13,0.074,-0.121,0.004,-0.085,0.04,0.06,0.081,0.149,-0.067,0.089,0.096,0.037,0.152],[0.426,0.216,1,0,0,-0.1,-0.077,-0.103,-0.107,0.042,-0.1,-0.103,0.172,-0.1,-0.1,-0.009,0.078,-0.012,-0.15,0.009,-0.024,0.106,0.035,-0.089,-0.006,-0.073,-0.003,-0.049,0.007,0.127,-0.069,0.075,0.042,0.073,0.13],[-0.059,null,0,1,0,-0.059,-0.076,-0.053,-0.056,0.017,-0.046,-0.052,-0.001,0,-0,0.953,0.089,0.047,-0.039,-0.01,-0.057,0.021,0.183,-0.202,-0.026,0.019,0.037,0.034,-0.004,-0.032,0.707,0.073,-0.058,0.106,-0.065],[-0.007,0.017,0,0,1,-0.025,-0.037,-0.009,-0.006,-0.006,-0.008,-0.011,-0.031,0,-0,0.137,-0.013,0.008,-0.012,-0.014,0.022,0.011,0.032,-0.013,-0.007,0.009,0.005,-0.029,-0.006,0.034,0.056,-0.001,-0.012,0.001,0.009],[-0.069,-0.111,-0.1,-0.059,-0.025,1,0.904,0.988,0.941,-0.063,0.994,0.966,-0.078,0.944,0.944,-0.058,-0.112,0.003,0.317,-0.091,0.062,-0.164,-0.154,0.243,-0.009,0.042,-0.022,0.01,-0.098,-0.198,0.111,-0.103,-0.13,-0.071,-0.256],[0.056,-0.35,-0.077,-0.076,-0.037,0.904,1,0.89,0.89,-0.057,0.889,0.932,-0.031,0.838,0.838,-0.08,-0.141,-0,0.353,-0.099,0.074,-0.187,-0.174,0.279,-0.007,0.042,-0.023,0.001,-0.108,-0.218,0.102,-0.126,-0.149,-0.073,-0.29],[-0.071,-0.113,-0.103,-0.053,-0.009,0.988,0.89,1,0.954,-0.066,0.996,0.971,-0.079,0.956,0.956,-0.051,-0.113,0.022,0.328,-0.093,0.064,-0.169,-0.159,0.251,-0.01,0.043,-0.022,0.01,-0.101,-0.205,0.121,-0.104,-0.135,-0.075,-0.265],[-0.071,-0.11,-0.107,-0.056,-0.006,0.941,0.89,0.954,1,0.014,0.945,0.978,-0.037,0.897,0.897,-0.057,-0.145,0.025,0.376,-0.104,0.081,-0.192,-0.177,0.289,-0.009,0.047,-0.026,0.001,-0.115,-0.232,0.128,-0.13,-0.154,-0.084,-0.308],[0,0.027,0.042,0.017,-0.006,-0.063,-0.057,-0.066,0.014,1,-0.064,-0.034,0.602,-0.066,-0.066,0.011,-0.196,-0.005,-0.017,-0.018,-0.009,0.038,-0.011,-0.016,-0.003,-0.025,-0.021,0.036,-0.021,-0.007,-0.036,-0.14,-0.023,0.027,0.029],[-0.07,-0.108,-0.1,-0.046,-0.008,0.994,0.889,0.996,0.945,-0.064,1,0.969,-0.079,0.959,0.959,-0.044,-0.109,0.014,0.314,-0.09,0.062,-0.162,-0.151,0.24,-0.01,0.041,-0.021,0.011,-0.097,-0.196,0.121,-0.101,-0.13,-0.069,-0.254],[-0.051,-0.153,-0.103,-0.052,-0.011,0.966,0.932,0.971,0.978,-0.034,0.969,1,-0.037,0.922,0.922,-0.053,-0.143,0.018,0.37,-0.104,0.078,-0.192,-0.175,0.285,-0.011,0.046,-0.025,0.003,-0.114,-0.229,0.131,-0.129,-0.153,-0.08,-0.303],[0.481,-0.159,0.172,-0.001,-0.031,-0.078,-0.031,-0.079,-0.037,0.602,-0.079,-0.037,1,-0.08,-0.08,-0.013,-0.322,-0.04,-0.053,-0.014,-0.067,-0.002,0.002,-0.055,-0.011,0.074,-0.016,0.01,-0,-0.021,-0.106,-0.223,-0,0.032,0.029],[-0.07,-0.114,-0.1,0,0,0.944,0.838,0.956,0.897,-0.066,0.959,0.922,-0.08,1,1,-0,-0.1,0.018,0.302,-0.088,0.055,-0.154,-0.141,0.223,-0.01,0.04,-0.021,0.009,-0.095,-0.193,0.15,-0.094,-0.128,-0.065,-0.245],[-0.07,-0.114,-0.1,-0,-0,0.944,0.838,0.956,0.897,-0.066,0.959,0.922,-0.08,1,1,-0,-0.1,0.018,0.302,-0.088,0.055,-0.154,-0.141,0.223,-0.01,0.04,-0.021,0.009,-0.095,-0.193,0.15,-0.094,-0.128,-0.065,-0.245],[-0.059,-0.011,-0.009,0.953,0.137,-0.058,-0.08,-0.051,-0.057,0.011,-0.044,-0.053,-0.013,-0,-0,1,0.098,0.039,-0.037,-0.013,-0.045,0.02,0.206,-0.21,-0.015,0.028,0.03,0.023,-0.008,-0.023,0.732,0.083,-0.062,0.105,-0.063],[-0.068,0.099,0.078,0.089,-0.013,-0.112,-0.141,-0.113,-0.145,-0.196,-0.109,-0.143,-0.322,-0.1,-0.1,0.098,1,0.086,-0.195,0.036,-0.12,0.117,0.086,-0.216,-0.02,-0.032,0.034,0.111,0.055,0.071,0.042,0.858,0.132,0.024,0.14],[-0.017,-0.055,-0.012,0.047,0.008,0.003,-0,0.022,0.025,-0.005,0.014,0.018,-0.04,0.018,0.018,0.039,0.086,1,0.064,0.009,0.031,-0.008,0.002,0.027,-0.013,0.077,0.06,0.093,0.007,-0.063,0.044,0.068,-0.022,-0.02,-0.085],[-0.109,-0.169,-0.15,-0.039,-0.012,0.317,0.353,0.328,0.376,-0.017,0.314,0.37,-0.053,0.302,0.302,-0.037,-0.195,0.064,1,-0.117,0.269,-0.287,-0.223,0.519,0.021,0.159,-0.03,-0.125,-0.21,-0.612,0.221,-0.19,-0.377,-0.247,-0.734],[0.03,0.072,0.009,-0.01,-0.014,-0.091,-0.099,-0.093,-0.104,-0.018,-0.09,-0.104,-0.014,-0.088,-0.088,-0.013,0.036,0.009,-0.117,1,-0.136,0.187,-0.007,-0.184,0.088,-0.077,0.435,0.028,0.906,-0.016,-0.086,0.057,0.106,0.083,0.11],[-0.001,-0.014,-0.024,-0.057,0.022,0.062,0.074,0.064,0.081,-0.009,0.062,0.078,-0.067,0.055,0.055,-0.045,-0.12,0.031,0.269,-0.136,1,0.131,0.325,0.497,0.005,-0.08,-0.09,-0.126,-0.187,0.499,0.022,-0.164,-0.063,-0.053,-0.181],[0.028,0.13,0.106,0.021,0.011,-0.164,-0.187,-0.169,-0.192,0.038,-0.162,-0.192,-0.002,-0.154,-0.154,0.02,0.117,-0.008,-0.287,0.187,0.131,1,0.045,-0.351,0.032,-0.073,0.104,0.199,0.162,0.34,-0.1,0.093,0.211,0.136,0.25],[0.043,0.074,0.035,0.183,0.032,-0.154,-0.174,-0.159,-0.177,-0.011,-0.151,-0.175,0.002,-0.141,-0.141,0.206,0.086,0.002,-0.223,-0.007,0.325,0.045,1,-0.558,0.02,-0.022,-0.035,0.007,-0.011,0.446,0.042,0.062,0.124,0.156,0.205],[-0.044,-0.121,-0.089,-0.202,-0.013,0.243,0.279,0.251,0.289,-0.016,0.24,0.285,-0.055,0.223,0.223,-0.21,-0.216,0.027,0.519,-0.184,0.497,-0.351,-0.558,1,-0.025,-0.017,-0.089,-0.191,-0.212,-0.095,0.026,-0.223,-0.24,-0.217,-0.417],[-0.011,0.004,-0.006,-0.026,-0.007,-0.009,-0.007,-0.01,-0.009,-0.003,-0.01,-0.011,-0.011,-0.01,-0.01,-0.015,-0.02,-0.013,0.021,0.088,0.005,0.032,0.02,-0.025,1,-0.006,0.006,-0.034,0.042,-0.019,-0.022,-0.013,-0.019,-0.015,-0.018],[-0.056,-0.085,-0.073,0.019,0.009,0.042,0.042,0.043,0.047,-0.025,0.041,0.046,0.074,0.04,0.04,0.028,-0.032,0.077,0.159,-0.077,-0.08,-0.073,-0.022,-0.017,-0.006,1,-0.022,0.024,-0.065,-0.276,0.055,0.002,-0.074,-0.095,-0.22],[0.014,0.04,-0.003,0.037,0.005,-0.022,-0.023,-0.022,-0.026,-0.021,-0.021,-0.025,-0.016,-0.021,-0.021,0.03,0.034,0.06,-0.03,0.435,-0.09,0.104,-0.035,-0.089,0.006,-0.022,1,0.145,0.35,-0.033,-0.016,0.036,0.001,-0.008,0.031],[0.002,0.06,-0.049,0.034,-0.029,0.01,0.001,0.01,0.001,0.036,0.011,0.003,0.01,0.009,0.009,0.023,0.111,0.093,-0.125,0.028,-0.126,0.199,0.007,-0.191,-0.034,0.024,0.145,1,0.036,-0.002,0.036,0.115,0.09,0.012,0.091],[0.048,0.081,0.007,-0.004,-0.006,-0.098,-0.108,-0.101,-0.115,-0.021,-0.097,-0.114,-0,-0.095,-0.095,-0.008,0.055,0.007,-0.21,0.906,-0.187,0.162,-0.011,-0.212,0.042,-0.065,0.35,0.036,1,0.009,-0.09,0.075,0.152,0.094,0.188],[0.107,0.149,0.127,-0.032,0.034,-0.198,-0.218,-0.205,-0.232,-0.007,-0.196,-0.229,-0.021,-0.193,-0.193,-0.023,0.071,-0.063,-0.612,-0.016,0.499,0.34,0.446,-0.095,-0.019,-0.276,-0.033,-0.002,0.009,1,-0.171,0.03,0.298,0.189,0.52],[-0.11,-0.067,-0.069,0.707,0.056,0.111,0.102,0.121,0.128,-0.036,0.121,0.131,-0.106,0.15,0.15,0.732,0.042,0.044,0.221,-0.086,0.022,-0.1,0.042,0.026,-0.022,0.055,-0.016,0.036,-0.09,-0.171,1,0.024,-0.089,-0.012,-0.25],[-0.068,0.089,0.075,0.073,-0.001,-0.103,-0.126,-0.104,-0.13,-0.14,-0.101,-0.129,-0.223,-0.094,-0.094,0.083,0.858,0.068,-0.19,0.057,-0.164,0.093,0.062,-0.223,-0.013,0.002,0.036,0.115,0.075,0.03,0.024,1,0.135,0.037,0.148],[0.033,0.096,0.042,-0.058,-0.012,-0.13,-0.149,-0.135,-0.154,-0.023,-0.13,-0.153,-0,-0.128,-0.128,-0.062,0.132,-0.022,-0.377,0.106,-0.063,0.211,0.124,-0.24,-0.019,-0.074,0.001,0.09,0.152,0.298,-0.089,0.135,1,0.147,0.323],[0.041,0.037,0.073,0.106,0.001,-0.071,-0.073,-0.075,-0.084,0.027,-0.069,-0.08,0.032,-0.065,-0.065,0.105,0.024,-0.02,-0.247,0.083,-0.053,0.136,0.156,-0.217,-0.015,-0.095,-0.008,0.012,0.094,0.189,-0.012,0.037,0.147,1,0.196],[0.092,0.152,0.13,-0.065,0.009,-0.256,-0.29,-0.265,-0.308,0.029,-0.254,-0.303,0.029,-0.245,-0.245,-0.063,0.14,-0.085,-0.734,0.11,-0.181,0.25,0.205,-0.417,-0.018,-0.22,0.031,0.091,0.188,0.52,-0.25,0.148,0.323,0.196,1]],"n":[[2605,1055,2563,2605,2605,2605,2605,2605,2605,2511,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2605,2337,2605],[1055,1055,1055,1055,1055,1055,1055,1055,1055,1040,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055],[2563,1055,2898,2898,2898,2898,2898,2898,2898,2724,2898,2898,2869,2898,2898,2882,2880,2882,2882,2882,2882,2882,2882,2882,2882,2882,2882,2882,2882,2882,2880,2880,2882,2497,2882],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2511,1040,2724,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2835,2834,2835,2471,2835],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2869,3057,3057,3057,3057,3057,3057,2835,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3057,3056,3057,2592,3057],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2898,3132,3132,3132,3132,3132,3132,2835,3132,3132,3057,3132,3132,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2880,3082,3082,3082,3082,3082,3082,2835,3082,3082,3057,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3081,3082,2603,3082],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2605,1055,2880,3082,3082,3082,3082,3082,3082,2835,3082,3082,3057,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3082,3081,3082,2603,3082],[2605,1055,2880,3081,3081,3081,3081,3081,3081,2834,3081,3081,3056,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,3081,2603,3081],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084],[2337,1055,2497,2603,2603,2603,2603,2603,2603,2471,2603,2603,2592,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603,2603],[2605,1055,2882,3084,3084,3084,3084,3084,3084,2835,3084,3084,3057,3084,3084,3084,3082,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3084,3082,3081,3084,2603,3084]]}}</script>
+<!-- DATA:END -->
+
+<script>
+/* Page script. Reads the page data written into this file and draws the figures that are built so far (Figure 6). */
+(function () {
+  "use strict";
+  var raw = document.getElementById("page-data");
+  var data = {};
+  try { data = JSON.parse(raw.textContent); } catch (e) { data = {}; }
+  window.pageData = data;
+  var note = document.getElementById("data-note");
+  if (note && data.about && data.about.made_on) {
+    note.appendChild(document.createTextNode(" Data written on " + data.about.made_on + "."));
+  }
+
+  /* ---- Figure 6: county shares, After against Before (interactive scatter) ---- */
+  function drawFig6() {
+    var rows = data.fig15, lab = data.labels || {};
+    var box = document.getElementById("fig6-plot");
+    if (!rows || !rows.length || !box) return;
+    var NS = "http://www.w3.org/2000/svg", MINUS = "−";
+    function el(name, attrs, parent) {
+      var e = document.createElementNS(NS, name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function txt(parent, x, y, s, attrs) { var t = el("text", Object.assign({x: x, y: y}, attrs || {}), parent); t.textContent = s; return t; }
+    function comma(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function pct(v) { return v.toFixed(2) + "%"; }
+    function signed(v) { var r = v.toFixed(2); return (v > 0 ? "+" : v < 0 ? MINUS : "") + r.replace("-", ""); }
+
+    // derived values (shares computed from the counts)
+    var pts = rows.map(function (r) {
+      var b = 100 * r.teen_drivers_before / r.drivers_before, a = 100 * r.teen_drivers_after / r.drivers_after;
+      return {name: r.county_or_group, b: b, a: a, ch: a - b, n: r.drivers_before + r.drivers_after, raw: r,
+              group: /combined$/.test(r.county_or_group)};
+    });
+    var maxN = Math.max.apply(null, pts.map(function (p) { return p.n; }));
+    var totalRows = pts.reduce(function (s, p) { return s + p.n; }, 0);
+    var nFell = pts.filter(function (p) { return p.ch < 0; }).length;
+    var grp = pts.filter(function (p) { return p.group; })[0];
+    var nGrouped = grp ? parseInt(grp.name, 10) : 0;
+    function rad(n) { return 22 * (0.6 + 3.4 * Math.sqrt(n / maxN)) / 4.0; }   // same size rule as the prototype
+
+    var shareLab = lab.teen_share_morning || "Morning teen share", unit = lab.teen_share_morning_units || "percent";
+    var per = lab.period_display || {Before: "Before", After: "After"};
+    var drvLab = "drivers aged 16-18 or 25-64";
+
+    document.getElementById("fig6-title").textContent = nFell + " of " + pts.length + " counties or county groups fell";
+    document.getElementById("fig6-sub").textContent = "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, by county. Each dot is a county; dot size shows its drivers in both periods.";
+    document.getElementById("fig6-caption").textContent = "Source: TIMS (UC Berkeley SafeTREC), SWITRS crash data, processed file data/processed/drivers.rds. Rows: " +
+      comma(totalRows) + " drivers aged 16-18 or 25-64 in 6:00-8:59 crashes on school-month weekdays, Before or After, in " + pts.length +
+      " counties or groups. " + nGrouped + " counties with fewer than 5 teen drivers in a period are combined into one dot (hollow diamond). Fainter dots: counties with under 1,000 drivers. Labelled: the two largest counties and the two largest falls and rises; the number in brackets is the change in percentage points.";
+
+    // legend: dot size, faint dots, the combined group, the shaded area
+    var leg = document.getElementById("fig6-legend");
+    function legItem(svgW, draw, label) {
+      var span = document.createElement("span"); span.className = "item";
+      var s = el("svg", {width: svgW, height: 26, viewBox: "0 0 " + svgW + " 26", "aria-hidden": "true"}); draw(s);
+      span.appendChild(s); span.appendChild(document.createTextNode(label)); leg.appendChild(span);
+    }
+    [500, 5000, 40000].forEach(function (k) {
+      legItem(2 * rad(k) * 0.8 + 4, function (s) { el("circle", {cx: rad(k) * 0.8 + 2, cy: 13, r: Math.min(rad(k) * 0.8, 12), "class": "dot" + (k < 1000 ? " faint" : "")}, s); }, comma(k) + " drivers");
+    });
+    legItem(20, function (s) { el("circle", {cx: 10, cy: 13, r: 6, "class": "dot faint"}, s); }, "fainter: under 1,000 drivers");
+    legItem(22, function (s) { el("path", {d: "M11 4 L20 13 L11 22 L2 13 Z", "class": "dot group"}, s); }, (nGrouped || "") + " small counties combined");
+    legItem(22, function (s) { el("rect", {x: 2, y: 5, width: 18, height: 16, "class": "fell-area"}, s); }, "below the dashed line: share fell");
+
+    // geometry: square plot so the no-change line is at 45 degrees
+    var W = 524, H = 528, L = 66, T = 10, P = 440;
+    var full = {x0: 0, x1: 14}, dom = {x0: 0, x1: 14};
+    var svg = el("svg", {"class": "plot", viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Scatter plot of each county's after-period morning teen share against its before-period share"}, null);
+    box.appendChild(svg);
+    var clip = el("clipPath", {id: "fig6-clip"}, el("defs", {}, svg));
+    el("rect", {x: L, y: T, width: P, height: P}, clip);
+    var gGrid = el("g", {"class": "grid"}, svg), gTicks = el("g", {"class": "tick"}, svg);
+    var gPlot = el("g", {"clip-path": "url(#fig6-clip)"}, svg);
+    var gNotes = el("g", {}, svg), gLabs = el("g", {"class": "lab", "clip-path": "url(#fig6-clip)"}, svg);
+    txt(svg, L + P / 2, T + P + 52, shareLab + ", " + per.Before + " (" + unit + ")", {"text-anchor": "middle", "class": "axis-title"});
+    var yt = txt(svg, 0, 0, shareLab + ", " + per.After + " (" + unit + ")", {"text-anchor": "middle", "class": "axis-title",
+      transform: "translate(13," + (T + P / 2) + ") rotate(-90)"});
+    var brush = el("rect", {"class": "brush", visibility: "hidden"}, svg);
+
+    function sx(v) { return L + (v - dom.x0) / (dom.x1 - dom.x0) * P; }
+    function sy(v) { return T + P - (v - dom.x0) / (dom.x1 - dom.x0) * P; }
+    function ix(px) { return dom.x0 + (px - L) / P * (dom.x1 - dom.x0); }
+
+    // label positions of the prototype (data units), by county
+    var labAt = {"Los Angeles": [3.7, 1.7, "start"], "San Diego": [6.3, 2.4, "start"], "Shasta": [10.8, 6.35, "middle", "above"],
+                 "Marin": [4.7, 7.98, "end"], "Tuolumne": [10.0, 13.1, "end"]};
+    if (grp) labAt[grp.name] = [9.0, 4.25, "start"];
+    var byN = pts.slice().sort(function (p, q) { return q.n - p.n; });
+    var byCh = pts.slice().sort(function (p, q) { return p.ch - q.ch; });
+    var labelled = [byN[0], byN[1], byCh[0], byCh[1], byCh[byCh.length - 2], byCh[byCh.length - 1]]
+      .filter(function (p, i, arr) { return arr.indexOf(p) === i; });
+
+    var tip = document.getElementById("fig6-tip"), active = null;
+    function showTip(p, node) {
+      var r = p.raw;
+      tip.innerHTML = "<b></b><div></div><div></div><div></div>";
+      tip.children[0].textContent = (lab.county_or_group || "County") + ": " + p.name;
+      tip.children[1].textContent = shareLab + ", " + per.Before + ": " + pct(p.b) + " (" + comma(r.teen_drivers_before) + " of " + comma(r.drivers_before) + " " + drvLab + ")";
+      tip.children[2].textContent = shareLab + ", " + per.After + ": " + pct(p.a) + " (" + comma(r.teen_drivers_after) + " of " + comma(r.drivers_after) + " " + drvLab + ")";
+      tip.children[3].textContent = (lab.share_change || "Change") + ": " + signed(p.ch) + " " + (lab.share_change_units || "percentage points") + (p.ch < 0 ? " (fell)" : p.ch > 0 ? " (rose)" : "");
+      tip.hidden = false;
+      var fig = document.getElementById("fig6").getBoundingClientRect(), d = node.getBoundingClientRect();
+      var x = d.left - fig.left + d.width / 2 + 12, y = d.top - fig.top - 8;
+      var w = tip.offsetWidth;
+      if (x + w > fig.width) x = Math.max(0, d.left - fig.left + d.width / 2 - w - 12);
+      tip.style.left = x + "px"; tip.style.top = Math.max(0, y - tip.offsetHeight) + "px";
+      if (active && active !== node) active.classList.remove("active");
+      active = node; node.classList.add("active");
+    }
+    function hideTip() { tip.hidden = true; if (active) active.classList.remove("active"); active = null; }
+
+    function render() {
+      [gGrid, gTicks, gPlot, gNotes, gLabs].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
+      var span = dom.x1 - dom.x0, step = span > 8 ? 2 : span > 3 ? 1 : 0.5;
+      for (var v = Math.ceil(dom.x0 / step) * step; v <= dom.x1 + 1e-9; v += step) {
+        el("line", {x1: sx(v), x2: sx(v), y1: T, y2: T + P}, gGrid);
+        el("line", {x1: L, x2: L + P, y1: sy(v), y2: sy(v)}, gGrid);
+        var t = (step < 1 ? v.toFixed(1) : String(Math.round(v))) + "%";
+        txt(gTicks, sx(v), T + P + 20, t, {"text-anchor": "middle"});
+        txt(gTicks, L - 8, sy(v) + 4, t, {"text-anchor": "end"});
+      }
+      el("path", {d: "M" + sx(-100) + "," + sy(-100) + " L" + sx(100) + "," + sy(-100) + " L" + sx(100) + "," + sy(100) + " Z", "class": "fell-area"}, gPlot);
+      el("line", {x1: sx(-100), y1: sy(-100), x2: sx(100), y2: sy(100), "class": "diag"}, gPlot);
+      // notes as in the prototype
+      txt(gNotes, L + 10, T + 22, "Above the line: rose", {"class": "note"});
+      txt(gNotes, L + P - 10, T + P - 14, "Below the line (shaded): fell", {"class": "note", "text-anchor": "end"});
+      var nc = dom.x1 - 0.1 * span;
+      txt(gNotes, sx(nc), sy(nc) + 14, "No change", {"class": "note", "text-anchor": "middle", transform: "rotate(-45 " + sx(nc) + " " + (sy(nc) + 14) + ")"});
+      // dots: largest first so small ones stay on top; the combined group last
+      var order = pts.filter(function (p) { return !p.group; }).sort(function (p, q) { return q.n - p.n; });
+      if (grp) order.push(grp);
+      var zoomScale = 14 / span;
+      order.forEach(function (p) {
+        var r = rad(p.n), node;
+        if (p.group) {
+          var d = r * 1.25;
+          node = el("path", {d: "M" + sx(p.b) + "," + (sy(p.a) - d) + " l" + d + "," + d + " l" + (-d) + "," + d + " l" + (-d) + "," + (-d) + " Z", "class": "dot group"}, gPlot);
+        } else {
+          node = el("circle", {cx: sx(p.b), cy: sy(p.a), r: r, "class": "dot" + (p.n < 1000 ? " faint" : "")}, gPlot);
+        }
+        node.setAttribute("tabindex", "0");
+        node.setAttribute("aria-label", p.name + ": " + pct(p.b) + " before, " + pct(p.a) + " after, change " + signed(p.ch) + " percentage points");
+        node.addEventListener("mouseenter", function () { showTip(p, node); });
+        node.addEventListener("mouseleave", hideTip);
+        node.addEventListener("focus", function () { showTip(p, node); });
+        node.addEventListener("blur", hideTip);
+        node.addEventListener("click", function (ev) { ev.stopPropagation(); if (active === node) hideTip(); else showTip(p, node); });
+      });
+      // labels with leader lines (full view only, as in the prototype)
+      if (zoomScale < 1.01) {
+        labelled.forEach(function (p) {
+          var at = labAt[p.name] || [p.b + 0.8, p.a, "start"];
+          var text = p.group ? [nGrouped + " small counties", "combined (" + signed(p.ch) + ")"] : [p.name + " (" + signed(p.ch) + ")"];
+          var tx = sx(at[0]), ty = sy(at[1]), dx = tx - sx(p.b), dy = ty - sy(p.a), len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var r0 = rad(p.n) * (p.group ? 1.3 : 1) + 1, gap = 4;
+          el("line", {x1: sx(p.b) + dx * r0 / len, y1: sy(p.a) + dy * r0 / len, x2: tx - dx * gap / len, y2: ty - dy * gap / len}, gLabs);
+          var baseY = at[3] === "above" ? ty - 4 - 16 * (text.length - 1) : ty + 4 - 8 * (text.length - 1);
+          text.forEach(function (line, i) { txt(gLabs, tx, baseY + 16 * i, line, {"text-anchor": at[2]}); });
+        });
+      }
+      document.getElementById("fig6-reset").hidden = zoomScale < 1.01;
+      document.getElementById("fig6-zoom").hidden = zoomScale >= 1.01;
+    }
+
+    function setDomain(a, b) {
+      var lo = Math.max(full.x0, Math.min(a, b)), hi = Math.min(full.x1, Math.max(a, b));
+      if (hi - lo < 1) { var mid = (lo + hi) / 2; lo = Math.max(full.x0, mid - 0.5); hi = lo + 1; }
+      dom = {x0: lo, x1: hi}; hideTip(); render();
+    }
+    function svgPoint(ev) {
+      var r = svg.getBoundingClientRect();
+      return {x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H};
+    }
+    // drag a box to zoom (mouse or pen); the zoomed view stays square so the line stays at 45 degrees
+    var start = null;
+    svg.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "touch" || ev.button !== 0) return;
+      var p = svgPoint(ev);
+      if (p.x < L || p.x > L + P || p.y < T || p.y > T + P) return;
+      start = p; svg.setPointerCapture(ev.pointerId);
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!start) return;
+      var p = svgPoint(ev), x = Math.max(L, Math.min(L + P, p.x)), y = Math.max(T, Math.min(T + P, p.y));
+      var s = Math.max(Math.abs(x - start.x), Math.abs(y - start.y));
+      brush.setAttribute("x", x < start.x ? start.x - s : start.x); brush.setAttribute("y", y < start.y ? start.y - s : start.y);
+      brush.setAttribute("width", s); brush.setAttribute("height", s); brush.setAttribute("visibility", s > 4 ? "visible" : "hidden");
+    });
+    svg.addEventListener("pointerup", function (ev) {
+      if (!start) return;
+      var bx = +brush.getAttribute("x"), bw = +brush.getAttribute("width"), shown = brush.getAttribute("visibility") === "visible";
+      brush.setAttribute("visibility", "hidden"); start = null;
+      if (shown && bw > 8) setDomain(ix(bx), ix(bx + bw));
+    });
+    svg.addEventListener("dblclick", function () { setDomain(full.x0, full.x1); });
+    svg.addEventListener("click", function () { hideTip(); });
+    document.getElementById("fig6-zoom").addEventListener("click", function () { setDomain(2, 8); });
+    document.getElementById("fig6-reset").addEventListener("click", function () { setDomain(full.x0, full.x1); });
+    if (window.matchMedia && window.matchMedia("(hover: none)").matches) {
+      document.getElementById("fig6-hint").textContent = "Tap a dot to see its county. Use the button to zoom into the crowded cluster.";
+    }
+    render();
+  }
+  drawFig6();
+})();
+</script>
+</body>
+</html>
