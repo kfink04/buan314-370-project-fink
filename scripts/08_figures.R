@@ -405,7 +405,8 @@ fwrite(f11, "output/tables/fig11_severity_share_data.csv")
 cat("\nFigure 11 data (", format(nrow(m5), big.mark = ","), " rows):\n", sep = "")
 print(f11[, .(sev_group, period, teen, drivers, share = round(share, 2))])
 
-title11 <- "In fatal or severe-injury crashes the morning teen share rose from 3.48% to 4.25% (126 of 3,621 vs 146 of 3,437 drivers), while in other injury crashes it fell from 4.25% to 4.12% (3,243 of 76,231 vs 2,309 of 56,014)"
+# Katie 2026-12-13: same shorter title as the interactive page (the driver counts are in the figure)
+title11 <- "In fatal or severe-injury crashes the morning teen share rose from 3.48% to 4.25%, while in other injury crashes it fell from 4.25% to 4.12%"
 subtitle11 <- "Share of drivers aged 16-18 among drivers aged 16-18 or 25-64 in crashes at 6:00-8:59 a.m. on school-month weekdays, by crash severity"
 xlab11 <- cb_label("period")
 ylab11 <- sprintf("%s (%s)", cb_label("teen_share_morning"), cb_units("teen_share_morning"))
