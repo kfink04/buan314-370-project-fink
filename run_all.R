@@ -24,8 +24,9 @@
 #
 # Notes
 #   - Nothing in data/raw is changed (01 only adds the data dictionary there if it is missing).
-#   - 03 and 09 add a new block to documentation/wrangling_log.md on every run; that is the
-#     project's log of every data change, so a re-run is recorded too.
+#   - 03, 09 and 16 add a new block to documentation/wrangling_log.md on every run; that is the
+#     project's log of every data change (16 records what it summarised, grouped and rounded
+#     for the HTML page's data file), so a re-run is recorded too.
 #   - 01 downloads the TIMS data dictionary if it is missing, which needs an internet connection.
 
 run_start <- Sys.time()
@@ -66,7 +67,7 @@ steps <- c("00_check_raw_data.R", "01_get_raw_data.R", "02_audit_raw_data.R", "0
            "09_model_variables.R", "04_make_codebook.R", "05_validate.R", "06_explore.R",
            "07_figure_style_sample.R", "08_figures.R", "10_model_regression.R", "11_model_panel.R",
            "12_model_classification.R", "13_model_cases.R", "14_interactive_figures.R",
-           "15_paper_outputs.R")
+           "15_paper_outputs.R", "16_export_page_data.R")
 if (n_raw < 58) {
   if (n_dl > 0) {
     say("Found ", n_raw, " of 58 county files in data/raw and ", n_dl,

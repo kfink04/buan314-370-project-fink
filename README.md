@@ -96,7 +96,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
 1. **Download this repository.** On GitHub click **Code > Download ZIP**, then unzip it.
 2. **Add the data.** Put the TIMS downloads in `data/downloads/`, or the 58 merged county files in `data/raw/`, as described in "How to get the data" above.
 3. **Open the project.** Double-click `sb328_teen_crashes.Rproj`. RStudio opens with the project folder as the working directory.
-4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/16] 03_clean_data.R  done  1m 44s`. The run ends with "All 16 steps finished", or "All 17 steps finished" if it first had to merge TIMS downloads from `data/downloads/`.
+4. **Run.** In the RStudio Console type `source("run_all.R")` and press Enter. Each step prints a line as it finishes, for example `[ 4/17] 03_clean_data.R  done  1m 44s`. The run ends with "All 17 steps finished", or "All 18 steps finished" if it first had to merge TIMS downloads from `data/downloads/`.
 5. **See the results.**
    - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
    - The interactive pages are in `output/interactive/`; open them in a web browser.
@@ -145,7 +145,7 @@ report/
   Later_Bells_Later_Crashes.pdf  the compiled report
 output/
   figures/                    static figures, PNG and PDF
-  interactive/                interactive HTML pages
+  interactive/                interactive HTML pages, and page_data.json, the one data file the HTML report page reads
   tables/                     tables behind every figure and model
   style/                      palette files for the HTML and LaTeX reports
   check/                      model objects and check extracts (not on GitHub)
@@ -176,6 +176,7 @@ scratch/                      quick trials (not on GitHub)
 | 14 | `13_model_cases.R` | Predictions from models (a) and (b) for three cases (large urban, mid-size, small rural); flags values outside the data's range | `data/processed/county.rds`, `model_county_year.rds`, `output/check/model_a_fit.rds`, `model_b_fit.rds` | `output/tables/model_cases.csv` |
 | 15 | `14_interactive_figures.R` | Interactive pages: heat map, Figure 7, Figure 15 and the Figure 13 explorer | `output/tables/correlation_matrix*.csv`, `fig07_*_data.csv`, `fig15_*_data.csv`, `data/processed/drivers.rds` | `output/interactive/heatmap_interactive.html`, `fig07_interactive.html`, `fig15_interactive.html`, `fig13_explorer.html` |
 | 16 | `15_paper_outputs.R` | Numbers, tables and figures for the LaTeX paper: every number in the paper's text as a named LaTeX command, the paper's tables as .tex files, and copies of its figures | `data/processed/*.rds`, `output/tables/*.csv`, `output/check/model_*_fit.rds`, `output/figures/*.pdf`, `documentation/codebook.md`, `documentation/wrangling_log.md` | `paper-project/replication/output/numbers.tex`, `tab_*.tex`, `fig_*.pdf`; the same files copied to `report/static/tables/` and `report/static/figures/`; `output/tables/report_values.csv`, the report's numbers that no other output table holds, each with where it comes from |
+| 17 | `16_export_page_data.R` | Data for the HTML report page: exactly the summary tables each view in `documentation/interactive_plan.md` needs (Figures 5, 9, 11, 13 with the explorer, 15 and 16, and the correlation heat map), with codebook labels, in one file; records what it summarised, grouped and rounded in the wrangling log | `data/processed/drivers.rds`, `county_month.rds`, `county.rds`, `documentation/codebook.md` | `output/interactive/page_data.json`; a block in `documentation/wrangling_log.md` |
 | (sourced) | `figure_style.R` | Shared figure style: one fixed color per category, sizes and drawing helpers | nothing | nothing |
 
 ## AI-use statement

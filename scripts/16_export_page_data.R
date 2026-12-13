@@ -1,0 +1,197 @@
+# 16_export_page_data.R
+# Data for the HTML report page (documentation/interactive_plan.md): builds, from the processed
+# data, exactly the summary tables each view on the page needs and saves them together as one
+# file, output/interactive/page_data.json. The page reads only this file.
+#
+# Views (Katie, 2026-12-12: Figure 7 dropped, as in the LaTeX report; model figures not on the page):
+#   fig05      morning teen share, Before vs After          (static)
+#   fig09      change in drivers per weekday, teens vs adults (static)
+#   fig11      morning teen share by crash severity          (static)
+#   fig13      teen share by hour, 5-10 a.m., and the explorer (interactive; one table serves both)
+#   fig15      county shares, After vs Before                (interactive)
+#   fig16      spread of the 54 monthly shares               (static; its Before mean and SD also draw fig05's band)
+#   heatmap    correlation heat map of 35 county-month variables (interactive)
+#
+# Rules (CLAUDE.md):
+#   - Only aggregates. No driver rows, no crash or party identifiers, no county-month values.
+#   - Counties with fewer than 5 teen drivers in either period are grouped (fig15); every cell with
+#     teen drivers is checked to hold at least 5 before the file is written.
+#   - Labels come from documentation/codebook.md.
+#   - Counts are exact. Only correlations and the box-plot statistics are rounded (3 decimals);
+#     each summary and rounding is recorded in documentation/wrangling_log.md by this script.
+# Changes no data in data/. Run from the project folder after scripts 03 and 09:
+#   source("scripts/16_export_page_data.R")
+
+suppressPackageStartupMessages({ library(data.table); library(jsonlite) })
+dir.create("output/interactive", showWarnings = FALSE, recursive = TRUE)
+out_file <- "output/interactive/page_data.json"
+
+dr <- readRDS("data/processed/drivers.rds")
+cm <- readRDS("data/processed/county_month.rds")
+ct <- readRDS("data/processed/county.rds")
+
+# ---- Codebook labels ------------------------------------------------------------------------
+cb <- readLines("documentation/codebook.md", warn = FALSE)
+lab_section <- function(from, to) {
+  s <- grep(from, cb); e <- if (is.null(to)) length(cb) else grep(to, cb)
+  r <- grep("^\\| [0-9]+ \\|", cb[s:e], value = TRUE); p <- strsplit(r, " | ", fixed = TRUE)
+  setNames(trimws(vapply(p, `[`, "", 3)), trimws(vapply(p, `[`, "", 2)))
+}
+lab_dr <- lab_section("^## drivers.rds", "^## county_month.rds")
+lab_cm <- lab_section("^## county_month.rds", "^## county.rds")
+lab_ct <- lab_section("^## county.rds", "^## Check")
+LL <- function(v, m) { x <- m[v]; if (is.na(x) || !nzchar(x)) v else unname(x) }
+
+# ---- Rows every driver view starts from ---------------------------------------------------
+in_scope <- dr[school_month == TRUE & period %in% c("Before", "After") & age_group %in% c("16-18", "25-64")]
+in_scope[, period := as.character(period)][, age_group := as.character(age_group)]
+morning  <- in_scope[window == "Morning"]                    # 6:00-8:59
+hours    <- in_scope[hour %in% 5:10]                          # 5:00-10:59
+sev_lab  <- c(fs = "Fatal or severe injury (codes 1-2)", other = "Other injury (codes 3-4)")
+sev_of   <- function(s) fifelse(s %in% c("Fatal injury", "Suspected serious injury or severe injury"), sev_lab[["fs"]], sev_lab[["other"]])
+per_ord  <- c("Before", "After")
+
+# School-month weekdays per period (same rule as scripts/08_figures.R)
+days <- data.table(d = seq(as.IDate("2016-07-01"), as.IDate("2025-06-30"), by = 1))
+days <- days[wday(d) %in% 2:6 & month(d) %in% c(9:12, 1:5) & !(month(d) == 12L & mday(d) >= 18L)]
+days[, sy := fifelse(month(d) >= 7L, year(d), year(d) - 1L)]
+school_days <- list(Before = days[sy %in% 2016:2018, .N], After = days[sy %in% 2022:2024, .N])
+
+# ---- fig05: morning teen share by period (2 records) --------------------------------------
+fig05 <- morning[, .(teen_drivers = sum(teen), drivers = .N), by = period][match(per_ord, period)]
+
+# ---- fig16 (and fig05's band): 54 monthly shares + box statistics per period -----------------
+monthly <- morning[, .(teen_drivers = sum(teen), drivers = .N), by = .(period, school_year, month)]
+monthly[, sort_m := fifelse(month >= 9L, month - 8L, month + 4L)]
+setorder(monthly, school_year, sort_m)[, sort_m := NULL]
+monthly[, share := 100 * teen_drivers / drivers]
+r3 <- function(x) round(x, 3)
+box <- monthly[, .(months = .N, min = r3(min(share)), q1 = r3(quantile(share, 0.25)), median = r3(median(share)),
+                   q3 = r3(quantile(share, 0.75)), max = r3(max(share)), mean = r3(mean(share)), sd = r3(sd(share))),
+               by = period][match(per_ord, period)]
+monthly[, share := NULL]
+
+# ---- fig09: morning drivers by age group and period (4 records) ----------------------------
+fig09 <- morning[, .(drivers = .N), by = .(period, age_group)][order(match(period, per_ord), age_group)]
+
+# ---- fig11: morning teen share by severity group and period (4 records) --------------------
+fig11 <- morning[, .(teen_drivers = sum(teen), drivers = .N), by = .(severity_group = sev_of(severity), period)]
+fig11 <- fig11[order(severity_group, match(period, per_ord))]
+
+# ---- fig13 + explorer: hour x period x severity group (24 records) --------------------------
+fig13 <- hours[, .(teen_drivers = sum(teen), drivers = .N), by = .(period, hour, severity_group = sev_of(severity))]
+fig13 <- fig13[order(match(period, per_ord), hour, severity_group)]
+
+# ---- fig15: county shares by period, small counties grouped (40 records) --------------------
+c15 <- morning[, .(teen = sum(teen), n = .N), by = .(county = as.character(county), period)]
+c15 <- dcast(c15, county ~ period, value.var = c("teen", "n"), fill = 0)
+small <- c15[teen_Before < 5 | teen_After < 5, county]
+grp <- sprintf("%d small counties combined", length(small))
+c15[, county_or_group := fifelse(county %in% small, grp, county)]
+fig15 <- c15[, .(teen_drivers_before = sum(teen_Before), drivers_before = sum(n_Before),
+                 teen_drivers_after = sum(teen_After), drivers_after = sum(n_After)), by = county_or_group]
+fig15 <- fig15[order(-(drivers_before + drivers_after))]
+
+# ---- heatmap: correlations of 35 county-month variables (same as scripts/06_explore.R) ---------
+X <- copy(cm)[, county := as.character(county)]
+X[ct[, .(county = as.character(county), county_size, n_crashes_before)], `:=`(county_size = i.county_size, n_crashes_before = i.n_crashes_before), on = "county"]
+X[, period_after := as.integer(period == "After")]
+X[, month_of_school_year := fifelse(month >= 9L, month - 8L, month + 4L)]
+num_txt <- function(x, drop = numeric(0)) { n <- suppressWarnings(as.numeric(x)); n[n %in% drop] <- NA; n }
+base <- dr[school_month == TRUE & period %in% c("Before", "After")]
+agg <- base[, .(
+  year = mean(year), age = mean(age, na.rm = TRUE), hour = mean(hour, na.rm = TRUE),
+  n_parties = mean(n_parties, na.rm = TRUE),
+  NUMBER_KILLED = mean(num_txt(NUMBER_KILLED)), NUMBER_INJURED = mean(num_txt(NUMBER_INJURED)),
+  COUNT_SEVERE_INJ = mean(num_txt(COUNT_SEVERE_INJ)), COUNT_VISIBLE_INJ = mean(num_txt(COUNT_VISIBLE_INJ)),
+  COUNT_COMPLAINT_PAIN = mean(num_txt(COUNT_COMPLAINT_PAIN)),
+  COUNT_BICYCLIST_KILLED = mean(num_txt(COUNT_BICYCLIST_KILLED)), COUNT_BICYCLIST_INJURED = mean(num_txt(COUNT_BICYCLIST_INJURED)),
+  COUNT_MC_KILLED = mean(num_txt(COUNT_MC_KILLED)), COUNT_MC_INJURED = mean(num_txt(COUNT_MC_INJURED)),
+  PARTY_NUMBER_KILLED = mean(num_txt(PARTY_NUMBER_KILLED)), PARTY_NUMBER_INJURED = mean(num_txt(PARTY_NUMBER_INJURED)),
+  VEHICLE_YEAR = mean(num_txt(VEHICLE_YEAR, 9999), na.rm = TRUE),
+  VICTIM_AGE = mean(num_txt(VICTIM_AGE, c(998, 999)), na.rm = TRUE),
+  DISTANCE = mean(num_txt(DISTANCE), na.rm = TRUE), POSTMILE = mean(num_txt(POSTMILE), na.rm = TRUE),
+  at_fault = mean(at_fault)), by = .(county = as.character(county), school_year, month)]
+X <- merge(X, agg, by = c("county", "school_year", "month"), all.x = TRUE)
+vars <- c("teen_share_morning", "below_baseline", "baseline_share", "period_after", "month_of_school_year",
+          "n_drivers_morning", "n_teen_morning", "n_drivers_afternoon", "n_teen_afternoon", "teen_share_afternoon",
+          "n_drivers_all_day", "n_teen_all_day", "teen_share_all_day", "county_size", "n_crashes_before",
+          "year", "age", "hour", "n_parties", "NUMBER_KILLED", "NUMBER_INJURED", "COUNT_SEVERE_INJ", "COUNT_VISIBLE_INJ",
+          "COUNT_COMPLAINT_PAIN", "COUNT_BICYCLIST_KILLED", "COUNT_BICYCLIST_INJURED", "COUNT_MC_KILLED", "COUNT_MC_INJURED",
+          "PARTY_NUMBER_KILLED", "PARTY_NUMBER_INJURED", "VEHICLE_YEAR", "VICTIM_AGE", "DISTANCE", "POSTMILE", "at_fault")
+drv_mean <- vars[which(vars == "year"):which(vars == "POSTMILE")]
+lab_of <- function(v) {
+  if (v == "period_after") return(paste0(LL("period", lab_cm), " (After = 1)"))
+  if (v == "month_of_school_year") return(paste0(LL("month", lab_cm), " of school year (Sep = 1)"))
+  if (v == "at_fault") return(paste0("Share ", LL("at_fault", lab_dr), " = 1"))
+  if (v %in% drv_mean) return(paste0("Mean ", LL(v, lab_dr)))
+  if (v %in% names(lab_ct)) return(LL(v, lab_ct))
+  LL(v, lab_cm)
+}
+M  <- as.matrix(X[, ..vars])
+Rm <- suppressWarnings(cor(M, use = "pairwise.complete.obs"))
+Nm <- crossprod(!is.na(M))
+heat <- list(variables = unname(vapply(vars, lab_of, "")),
+             r = unname(lapply(seq_len(nrow(Rm)), function(i) round(Rm[i, ], 3))),   # NA -> null in JSON
+             n = unname(lapply(seq_len(nrow(Nm)), function(i) as.integer(Nm[i, ]))))
+
+# ---- Privacy checks before writing ----------------------------------------------------------
+stopifnot(min(fig05$teen_drivers, fig11$teen_drivers, fig13$teen_drivers,
+              fig15$teen_drivers_before, fig15$teen_drivers_after) >= 5,
+          nrow(fig05) == 2, nrow(monthly) == 54, nrow(fig09) == 4, nrow(fig11) == 4, nrow(fig13) == 24, nrow(fig15) == 40,
+          length(heat$variables) == 35,
+          sum(fig05$drivers) == nrow(morning), sum(fig13$drivers) == nrow(hours))
+
+# ---- Labels: codebook label for every field and category used on the page -------------------
+labels <- list(
+  period = LL("period", lab_dr), school_year = LL("school_year", lab_dr), month = LL("month", lab_dr),
+  hour = LL("hour", lab_dr), age_group = LL("age_group", lab_dr), county_or_group = LL("county", lab_dr),
+  severity_group = LL("severity", lab_dr),
+  teen_drivers = paste0("Drivers: ", LL("teen", lab_dr)),
+  drivers = paste0("Drivers: ", LL("age_group", lab_dr), " 16-18 or 25-64"),
+  teen_drivers_before = paste0("Drivers: ", LL("teen", lab_dr), ", Before"), drivers_before = "Drivers aged 16-18 or 25-64, Before",
+  teen_drivers_after  = paste0("Drivers: ", LL("teen", lab_dr), ", After"),  drivers_after  = "Drivers aged 16-18 or 25-64, After",
+  teen_share = "Teen share (percent): 100 x teen drivers / drivers, computed on the page",
+  school_days = "School-month weekdays in the period",
+  severity_codes = list(`Fatal or severe injury (codes 1-2)` = "1 - Fatal injury; 2 - Suspected serious injury or severe injury",
+                        `Other injury (codes 3-4)` = "3 - Suspected minor injury or visible injury; 4 - Possible injury or complaint of pain"))
+
+page <- list(
+  about = list(
+    title = "Later Bells, Later Crashes: data for the HTML report",
+    source = "TIMS (UC Berkeley SafeTREC), SWITRS crash data; processed files data/processed/drivers.rds, county_month.rds and county.rds.",
+    made_by = "scripts/16_export_page_data.R", made_on = format(Sys.time(), "%Y-%m-%d %H:%M %Z"),
+    rows = "School-month weekdays, period Before (2016-17 to 2018-19) or After (2022-23 to 2024-25), drivers aged 16-18 or 25-64. Morning = 6:00-8:59.",
+    privacy = "Aggregates only: no driver, crash or party identifiers and no county-month values. Counties with fewer than 5 teen drivers in a period are combined; every teen count here is 5 or more.",
+    rounding = "Counts are exact. Correlations (heatmap$r) and the monthly box statistics (fig16_box) are rounded to 3 decimals. Shares are computed on the page from the counts.",
+    association = "Association, not cause."),
+  labels = labels,
+  school_days = school_days,
+  fig05 = fig05, fig09 = fig09, fig11 = fig11, fig13 = fig13, fig15 = fig15,
+  fig16_monthly = monthly, fig16_box = box,
+  heatmap = heat)
+writeLines(toJSON(page, dataframe = "rows", na = "null", digits = NA, auto_unbox = TRUE, pretty = FALSE), out_file)
+
+# ---- Report ---------------------------------------------------------------------------------
+recs <- c(fig05 = nrow(fig05), fig09 = nrow(fig09), fig11 = nrow(fig11), `fig13 + explorer` = nrow(fig13),
+          fig15 = nrow(fig15), fig16_monthly = nrow(monthly), fig16_box = nrow(box),
+          `heatmap (r + n cells)` = 2L * length(heat$variables)^2)
+cat(sprintf("Saved %s (%s bytes)\n", out_file, format(file.size(out_file), big.mark = ",")))
+print(data.table(view = names(recs), records = recs), row.names = FALSE)
+
+# ---- Wrangling log: what was summarised, grouped and rounded ---------------------------------
+fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
+log_rows <- c(
+  sprintf("| P1 | fig05: drivers summed by period: teen drivers and drivers (2 records). | %s | 2 |", fmt(nrow(morning))),
+  sprintf("| P2 | fig16 and fig05 band: drivers summed by school year x month (54 records); per period the min, quartiles, median, max, mean and SD of the 54 monthly shares (2 records), **rounded to 3 decimals**. | %s | 56 |", fmt(nrow(morning))),
+  sprintf("| P3 | fig09: drivers counted by period x age group (4 records); school-month weekdays %d Before, %d After. | %s | 4 |", school_days$Before, school_days$After, fmt(nrow(morning))),
+  sprintf("| P4 | fig11: teen drivers and drivers summed by severity group (codes 1-2 vs 3-4) x period (4 records). | %s | 4 |", fmt(nrow(morning))),
+  sprintf("| P5 | fig13 and explorer: rows with crash hour 5-10 summed by period x hour x severity group (24 records); the page adds cells for the chosen window and severity. Smallest teen count %d. | %s | 24 |", min(fig13$teen_drivers), fmt(nrow(hours))),
+  sprintf("| P6 | fig15: teen drivers and drivers summed by county x period; the %d counties with fewer than 5 teen drivers in either period are **combined into one group** (privacy rule), leaving 40 records. | %s | 40 |", length(small), fmt(nrow(morning))),
+  sprintf("| P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | %s | 2,450 |", fmt(nrow(cm))),
+  "| P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |")
+blk <- c("", sprintf("### Run of scripts/16_export_page_data.R on %s (R %s.%s)", format(Sys.time(), "%Y-%m-%d %H:%M %Z"), R.version$major, R.version$minor), "",
+         sprintf("Data for the HTML report page, saved as %s. No file in data/ is changed. Rows in = rows of the processed table summarised.", out_file), "",
+         "| Step | What was summarised, grouped or rounded | Rows in | Records out |", "|---|---|---|---|", log_rows)
+cat(blk, file = "documentation/wrangling_log.md", sep = "\n", append = TRUE)
+cat("Added the page-data block to documentation/wrangling_log.md\n")

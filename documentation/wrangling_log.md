@@ -127,3 +127,18 @@ Raw files unchanged (checksums match). Steps 1-15 and 20-22 count rows of the dr
 | 20 | Audit problems in the 96 non-analysis columns left as read (not fixed). They remain documented in documentation/data_audit.md. | Decision 20A. | 2,099,850 | 2,099,850 | scripts/03_clean_data.R |
 | 21 | Final check: all counts reproduce. 2,099,850 drivers; 598,894 Before; 482,447 After; 58 counties; 2,605 county-months; 1,055 labelled (681 yes, 374 no). | Decision 21A. | 2,099,850 | 2,099,850 | scripts/03_clean_data.R |
 | 22 | Dropped 14 raw columns whose values fall outside the codebook (driver table 118 -> 104 columns). PRIMARY_RAMP, SECONDARY_RAMP, OAF_VIOL_CAT, SIDE_OF_HWY, INTERSECTION, COUNT_PED_INJURED, COUNT_PED_KILLED, VICTIM_SAFETY_EQUIP_2, ROAD_SURFACE, VICTIM_EJECTED, VICTIM_SAFETY_EQUIP_1, CONTROL_DEVICE, PCF_CODE_OF_VIOL, MOVE_PRE_ACC | Approved by Katie 2026-12-08: none is used by the proposal, and they failed scripts/05_validate.R. | 2,099,850 | 2,099,850 | scripts/03_clean_data.R |
+
+### Run of scripts/16_export_page_data.R on 2026-12-12 16:46 PST (R 4.3.3)
+
+Data for the HTML report page, saved as output/interactive/page_data.json. No file in data/ is changed. Rows in = rows of the processed table summarised.
+
+| Step | What was summarised, grouped or rounded | Rows in | Records out |
+|---|---|---|---|
+| P1 | fig05: drivers summed by period: teen drivers and drivers (2 records). | 139,303 | 2 |
+| P2 | fig16 and fig05 band: drivers summed by school year x month (54 records); per period the min, quartiles, median, max, mean and SD of the 54 monthly shares (2 records), **rounded to 3 decimals**. | 139,303 | 56 |
+| P3 | fig09: drivers counted by period x age group (4 records); school-month weekdays 555 Before, 556 After. | 139,303 | 4 |
+| P4 | fig11: teen drivers and drivers summed by severity group (codes 1-2 vs 3-4) x period (4 records). | 139,303 | 4 |
+| P5 | fig13 and explorer: rows with crash hour 5-10 summed by period x hour x severity group (24 records); the page adds cells for the chosen window and severity. Smallest teen count 17. | 220,264 | 24 |
+| P6 | fig15: teen drivers and drivers summed by county x period; the 19 counties with fewer than 5 teen drivers in either period are **combined into one group** (privacy rule), leaving 40 records. | 139,303 | 40 |
+| P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | 3,132 | 2,450 |
+| P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |
