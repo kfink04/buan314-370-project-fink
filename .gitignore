@@ -2,6 +2,8 @@
 *.csv
 # ...except the codebook's machine-readable rules (metadata, no crash data)
 !documentation/codebook_rules.csv
+# the correlation matrix behind Figure 7, kept on GitHub as the matrix's table (Katie, 2026-12-13); aggregates only
+!output/tables/correlation_matrix.csv
 # Keep the empty data folders visible on GitHub, but nothing inside them
 data/**
 !data/raw/

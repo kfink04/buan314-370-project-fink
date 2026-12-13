@@ -12,34 +12,22 @@ An exploratory data analysis of whether California's SB 328, which since July 1,
 
 | | Link |
 |---|---|
-| Static report | *link to add* |
+| Static report | [report/Later_Bells_Later_Crashes.pdf](report/Later_Bells_Later_Crashes.pdf) (compiled in Overleaf from `report/static/`) |
 | Interactive report | https://kfink04.github.io/buan314-370-project-fink/ (built by GitHub Pages from `docs/index.html`) |
 
 ## Problem statements
 
-Definitions that apply to all three:
+The statements below are Katie's wording, the same as in Section 1.2 of the static report and the interactive report.
 
-- **Teen share:** among drivers aged 16-18 or 25-64 in police-reported fatal and injury crashes in a given time window, the percentage aged 16-18.
-- **School month:** weekdays from September 1 to May 31, excluding December 18-31.
-- **Before and after periods:** the before period is school years 2016-17 to 2018-19, and the after period is 2022-23 to 2024-25.
+Three problem statements frame the project, all relying on consistent definitions. A *school month* comprises weekdays from September through May, excluding December 18–31 to account for school break. The pre-law (*before*) period covers the 2016–17 through 2018–19 school years, and the post-law (*after*) period covers 2022–23 through 2024–25 with the 2019–20 through 2021–22 school years excluded to avoid pandemic-era disruptions. Within any given time window, the *teen share* is defined as the percentage of drivers aged 16–18 among all crash-involved drivers aged 16–18 or 25–64 in police-reported fatal and injury collisions.
 
-The statements below are copied from `documentation/proposal.md`.
+**Descriptive.** For lawmakers deciding whether to keep, repeal or adopt an 8:30 a.m. minimum, did the teen share in crashes between 6:00 and 8:59 a.m. fall from the before period to the after period by more than one standard deviation of the before-period monthly share?
 
-**1. Descriptive.** For the California Legislature and legislatures in other states deciding whether to keep, repeal, or adopt an 8:30 a.m. minimum high school start time, did the teen share in 6-9 a.m. crashes fall from the before period to the after period by more than one standard deviation of the before-period monthly share? Each row is one driver in one police-reported California fatal or injury crash on a school-month weekday. The answer gives lawmakers the change in percentage points compared with the before-period monthly swing.
+**Predictive.** (a) A regression: what is the morning teen share in each county and school year, given what was known about the county before the law? (b) A classification: will a county's morning teen share in an after-period school year fall below that county's before-period share (yes or no)?
 
-**2. Predictive.** This statement has two parts.
+**Prescriptive.** Should the California Legislature keep or repeal its minimum start time, and should other states adopt one, with the objective of minimizing the statewide morning teen share subject to the afternoon and all-day teen shares not rising? Section 8.2 of the static report restates this statement in full.
 
-- **(a) Regression.** As of July 1, 2022, using only before-period data, what would the teen share in 6-9 a.m. crashes (in percent) have been in each California county in each school year of the after period if SB 328 had not passed?
-  - Each row is one county-school-year. The 19 counties with fewer than one before-period crash per school-month weekday are pooled into one unit. That gives 240 rows: 40 units over 6 school years.
-  - The gap between actual and predicted shares gives legislatures the law's estimated effect in percentage points.
-- **(b) Classification.** Will a county's teen share in 6-9 a.m. crashes in an after-period school year fall below that county's before-period share (yes/no)?
-  - The model predicts this from before-period data only: county size group, before-period baseline share, before-period afternoon teen share, and parties per crash.
-  - The rows are the 120 after-period county-school-years (40 units over 3 school years).
-
-**3. Prescriptive.** Should the California Legislature keep or repeal its 8:30 a.m. minimum high school start time, and should other states' legislatures adopt one?
-- The objective is to minimize the statewide teen share in 6-9 a.m. crashes per school year.
-- The constraints are that the teen shares in 3-7 p.m. crashes and in all-day crashes must not rise from the before period to the after period. A rise counts only if its 95% confidence interval excludes zero.
-- The answer gives a keep, repeal, or adopt recommendation, with the change in the statewide morning teen share and its 95% confidence interval.
+The earlier versions in `documentation/proposal.md` (Milestone 1, revised 2026-12-09) are kept as the record of how the statements developed.
 
 ## Data: source, license and how to get it
 
@@ -104,7 +92,7 @@ You need only R and RStudio, plus an internet connection the first time (for the
    - Static figures (PNG and PDF) are in `output/figures/`, and tables in `output/tables/`.
    - The interactive pages are in `output/interactive/`; open them in a web browser.
    - Each step's full output is in `output/logs/`.
-6. **Build the static report.** The last step (`scripts/15_paper_outputs.R`) writes every number, table and figure the report uses into `report/static/`. Upload the whole `report/static` folder to Overleaf (New Project > Upload Project, as a ZIP), set the compiler to pdfLaTeX (Menu > Compiler) and click Recompile; Overleaf runs BibTeX itself. Only standard packages are used. To compile on your own computer instead: `pdflatex main`, `bibtex main`, then `pdflatex main` twice, inside `report/static`. A ready-made upload, `report/overleaf_report.zip`, holds exactly these files, and the compiled report is `report/Later_Bells_Later_Crashes.pdf`.
+6. **Build the static report.** Step 16 of the run (`scripts/15_paper_outputs.R`) writes every number, table and figure the report uses into `report/static/`. (The last step, 17, is `scripts/16_export_page_data.R`, which writes the data, numbers and colors into the interactive report, `docs/index.html`.) Upload the whole `report/static` folder to Overleaf (New Project > Upload Project, as a ZIP), set the compiler to pdfLaTeX (Menu > Compiler) and click Recompile; Overleaf runs BibTeX itself. Only standard packages are used. To compile on your own computer instead: `pdflatex main`, `bibtex main`, then `pdflatex main` twice, inside `report/static`. A ready-made upload, `report/overleaf_report.zip`, holds exactly these files, and the compiled report is `report/Later_Bells_Later_Crashes.pdf`.
 
 **Expected run time:** about 8 minutes (7 min 55 s in the check run on 2026-12-10), plus a few minutes the first time to install the packages. The longest steps are the raw-data audit (02, about 3 minutes) and cleaning (03, about 2 minutes). If `run_all.R` has to merge TIMS downloads first, allow extra time for that.
 
