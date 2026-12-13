@@ -2,6 +2,8 @@
 
 **Katie Fink** · BUAN-314 Descriptive Analytics and Data Management · December 2026
 
+**Interactive report:** https://kfink04.github.io/buan314-370-project-fink/
+
 An exploratory data analysis of whether California's SB 328, which since July 1, 2022 has required high schools to start no earlier than 8:30 a.m., changed teen drivers' share of morning crashes. It uses police-reported fatal and injury crashes from TIMS (SWITRS) for school-month weekdays in the before period (school years 2016-17 to 2018-19) and the after period (2022-23 to 2024-25).
 
 ## Reports and recording
@@ -9,7 +11,7 @@ An exploratory data analysis of whether California's SB 328, which since July 1,
 | | Link |
 |---|---|
 | Static report | *link to add* |
-| Interactive report | *link to add* (the interactive figures are in `output/interactive/`) |
+| Interactive report | https://kfink04.github.io/buan314-370-project-fink/ (built by GitHub Pages from `docs/index.html`) |
 | Recording | *link to add* |
 
 ## Problem statements
