@@ -984,3 +984,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 239. Prompt: "can you update it in overleaf?" (the interactive report address); then "commit".
     Done: In the Overleaf project, replaced the title page's "Interactive report & \textit{link to add}" with the GitHub Pages address (search and replace in main.tex, one line), loaded the new Figure 5 from GitHub (commit 2983236) into the figures folder, and recompiled (no errors). Found that Figures 2, 8 and 9 in Overleaf are back to their old titles (Figure 3 and 5 have the new ones); did not change them and asked Katie. Made the same title-page change in report/static/main.tex and rebuilt report/overleaf_report.zip so the repository matches Overleaf.
     Files changed: report/static/main.tex, report/overleaf_report.zip, documentation/prompt_log.md.
+
+240. Prompt: "get rid of the recording link to add that is no longer needed"
+    Done: Removed the title page's "Recording & \textit{link to add}" line in Overleaf (search and replace in main.tex, the whole line) and recompiled (no errors; the title page now lists only the repository and the interactive report). Made the same change in report/static/main.tex, removed the Recording row from README.md's links table (heading now "Reports"), and rebuilt report/overleaf_report.zip.
+    Files changed: report/static/main.tex, README.md, report/overleaf_report.zip, documentation/prompt_log.md.
