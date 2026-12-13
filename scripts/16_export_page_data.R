@@ -140,6 +140,10 @@ explorer <- list(places = places[, .(id, label, kind, size_group, counties)],
                  hours = as.list(ex_hour[, .(place, severity, period, hour, teen_drivers = teen, drivers)]),        # stored by column, to keep the page small
                  windows = as.list(ex_win[, .(place, severity, period, window_start, teen_drivers = teen, drivers)]))
 
+# ---- table1: key variables (written by scripts/15_paper_outputs.R from documentation/codebook.md) --
+table1 <- fread("output/tables/key_variables.csv")
+stopifnot(nrow(table1) == 15, identical(names(table1), c("variable", "row", "meaning", "units_or_values")))
+
 # ---- heatmap: correlations of 35 county-month variables (same as scripts/06_explore.R) ---------
 X <- copy(cm)[, county := as.character(county)]
 X[ct[, .(county = as.character(county), county_size, n_crashes_before)], `:=`(county_size = i.county_size, n_crashes_before = i.n_crashes_before), on = "county"]
@@ -222,12 +226,13 @@ page <- list(
   fig05 = fig05, fig09 = fig09, fig11 = fig11, fig13 = fig13, fig15 = fig15,
   fig16_monthly = monthly, fig16_box = box,
   explorer = explorer,
+  table1 = table1,
   heatmap = heat)
 writeLines(toJSON(page, dataframe = "rows", na = "null", digits = NA, auto_unbox = TRUE, pretty = FALSE), out_file)
 
 # ---- Report ---------------------------------------------------------------------------------
 recs <- c(fig05 = nrow(fig05), fig09 = nrow(fig09), fig11 = nrow(fig11), fig13 = nrow(fig13),
-          fig15 = nrow(fig15), `explorer places` = nrow(explorer$places), `explorer hours` = length(explorer$hours$place), `explorer windows` = length(explorer$windows$place), fig16_monthly = nrow(monthly), fig16_box = nrow(box),
+          fig15 = nrow(fig15), `explorer places` = nrow(explorer$places), `explorer hours` = length(explorer$hours$place), `explorer windows` = length(explorer$windows$place), fig16_monthly = nrow(monthly), fig16_box = nrow(box), table1 = nrow(table1),
           `heatmap (r + n cells)` = 2L * length(heat$variables)^2)
 cat(sprintf("Saved %s (%s bytes)\n", out_file, format(file.size(out_file), big.mark = ",")))
 print(data.table(view = names(recs), records = recs), row.names = FALSE)

@@ -204,3 +204,19 @@ Data for the HTML report page, saved as output/interactive/page_data.json and wr
 | P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | 3,132 | 2,450 |
 | P9 | explorer: drivers summed by place x crash severity x crash hour (5-10) x period (1,620 records) and by place x severity x 3-hour morning window x period (1,080 records). Places: all of California, the 3 county size groups (size_group from model_variables.rds) and 41 counties or groups, with counties under 5 teen drivers in a period (6:00-8:59) **combined within their size group**. Every teen-driver count under 5 is **published as missing and shown as <5** (939 hour cells, 281 window cells). | 220,264 | 2,700 |
 | P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |
+
+### Run of scripts/16_export_page_data.R on 2026-12-12 17:49 PST (R 4.3.3)
+
+Data for the HTML report page, saved as output/interactive/page_data.json and written into the marked data block of docs/index.html (with the palette and the report's numbers). No file in data/ is changed. Rows in = rows of the processed table summarised.
+
+| Step | What was summarised, grouped or rounded | Rows in | Records out |
+|---|---|---|---|
+| P1 | fig05: drivers summed by period: teen drivers and drivers (2 records). | 139,303 | 2 |
+| P2 | fig16 and fig05 band: drivers summed by school year x month (54 records); per period the min, quartiles, median, max, mean and SD of the 54 monthly shares (2 records), **rounded to 3 decimals**. | 139,303 | 56 |
+| P3 | fig09: drivers counted by period x age group (4 records); school-month weekdays 555 Before, 556 After. | 139,303 | 4 |
+| P4 | fig11: teen drivers and drivers summed by severity group (codes 1-2 vs 3-4) x period (4 records). | 139,303 | 4 |
+| P5 | fig13: rows with crash hour 5-10 summed by period x hour x severity group (24 records); the page adds up the cells it shows. Smallest teen count 17. | 220,264 | 24 |
+| P6 | fig15: teen drivers and drivers summed by county x period; the 19 counties with fewer than 5 teen drivers in either period are **combined into one group** (privacy rule), leaving 40 records. | 139,303 | 40 |
+| P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | 3,132 | 2,450 |
+| P9 | explorer: drivers summed by place x crash severity x crash hour (5-10) x period (1,620 records) and by place x severity x 3-hour morning window x period (1,080 records). Places: all of California, the 3 county size groups (size_group from model_variables.rds) and 41 counties or groups, with counties under 5 teen drivers in a period (6:00-8:59) **combined within their size group**. Every teen-driver count under 5 is **published as missing and shown as <5** (939 hour cells, 281 window cells). | 220,264 | 2,700 |
+| P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |

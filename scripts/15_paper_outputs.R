@@ -399,6 +399,10 @@ kt[, file := ifelse(file == "drivers", "Driver", "County-school-year")]
 writeLines(c("\\begin{tabular}{llp{0.27\\textwidth}p{0.22\\textwidth}}", "\\toprule", "Variable & Row & Meaning & Units or values \\\\", "\\midrule",
              sprintf("\\texttt{%s} & %s & %s & %s \\\\", tex_escape(kt$variable), kt$file, tex_escape(kt$label), tex_escape(ifelse(kt$variable == "county", sprintf("%d county names", uniqueN(d$county)), ifelse(kt$variable == "severity", sprintf("%d levels, %s to %s", nlevels(d$severity), levels(d$severity)[1], tolower(tail(levels(d$severity), 1))), ifelse(nzchar(kt$units) & kt$units != "code", kt$units, kt$values))))),
              "\\bottomrule", "\\end{tabular}"), file.path(out, "tab_key_variables.tex"))
+# the same rows as a table for the HTML report (scripts/16_export_page_data.R)
+fwrite(data.table(variable = kt$variable, row = kt$file, meaning = kt$label,
+                  units_or_values = ifelse(kt$variable == "county", sprintf("%d county names", uniqueN(d$county)), ifelse(kt$variable == "severity", sprintf("%d levels, %s to %s", nlevels(d$severity), levels(d$severity)[1], tolower(tail(levels(d$severity), 1))), ifelse(nzchar(kt$units) & kt$units != "code", kt$units, kt$values)))),
+       "output/tables/key_variables.csv")
 num("NCodebookVars", fmt(nrow(cb_all)), "codebook.md: variables documented")
 rv("NCodebookVars", "Variables documented in the codebook", "documentation/codebook.md")
 an <- cb_all[file != "drivers"]
