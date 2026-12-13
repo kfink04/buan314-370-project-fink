@@ -143,6 +143,9 @@ lines <- c("\\begin{tabular}{p{0.62\\textwidth}lr}", "\\toprule",
            sprintf("%s & %s & %s \\\\", cleaning$step, cleaning$where, sapply(cleaning$rows, fmt)),
            "\\bottomrule", "\\end{tabular}")
 writeLines(lines, file.path(out, "tab_cleaning.tex"))
+# the same rows as a table for the HTML report (scripts/16_export_page_data.R); "--" is LaTeX for an en dash
+fwrite(data.table(drivers_counted = gsub("--", "\u2013", cleaning$step, fixed = TRUE), defined_in_log_step = cleaning$where, rows = as.integer(cleaning$rows)),
+       "output/tables/cleaning_steps.csv")
 
 # ---- descriptive results (Section 4) ------------------------------------------------------
 f5 <- tables("fig05_share_before_after_data.csv")

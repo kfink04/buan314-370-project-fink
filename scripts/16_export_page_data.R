@@ -144,6 +144,36 @@ explorer <- list(places = places[, .(id, label, kind, size_group, counties)],
 table1 <- fread("output/tables/key_variables.csv")
 stopifnot(nrow(table1) == 15, identical(names(table1), c("variable", "row", "meaning", "units_or_values")))
 
+# ---- table2: drivers behind the morning teen share (written by scripts/15_paper_outputs.R) ----
+table2 <- fread("output/tables/cleaning_steps.csv", encoding = "UTF-8")
+stopifnot(nrow(table2) == 5, identical(names(table2), c("drivers_counted", "defined_in_log_step", "rows")),
+          table2$rows[5] == nrow(morning), table2$rows[4] == nrow(in_scope))
+
+# ---- tables 4 to 7: the model tables, from the same output/tables files the PDF's tables use ----
+# (scripts/15_paper_outputs.R formats them for LaTeX; the page formats them the same way: estimates
+# and standard errors to 4 decimals, p-values to 3 or "<0.001", case values to 2 or 3 decimals)
+term_lab <- data.table(term = c("(Intercept)", "baseline_share_year", "size_group1-10", "size_groupOver 10", "bp_party_count", "bp_share_afternoon"),
+                       label = c("Intercept", "Baseline share, own year left out", "Size group 1-10", "Size group over 10",
+                                 "Before-period parties per crash", "Before-period afternoon teen share"),
+                       symbol = c("", "b|it", "M|i", "L|i", "q|i", "a|i"))
+est_rows <- function(file, letter) {
+  e <- fread(file.path("output/tables", file))
+  e <- term_lab[e, on = "term"][!is.na(label)]; e <- e[order(match(term, term_lab$term))]
+  e[, coefficient := paste0(letter, "|", seq_len(.N) - 1L)]
+  e[, .(label, symbol, coefficient, estimate, std_error, p_value)]
+}
+fit_a <- fread("output/tables/model_a_fit.csv"); fit_b <- fread("output/tables/model_b_fit.csv")
+cases <- fread("output/tables/model_cases.csv")
+conf <- fread("output/tables/model_b_confusion.csv")
+model_tables <- list(
+  table4 = list(rows = est_rows("model_a_estimates.csv", "\u03b2"), n = fit_a$rows_used),
+  table6 = list(rows = est_rows("model_b_estimates.csv", "\u03b3"), n = fit_b$rows_used),
+  table5 = list(rows = cases[, .(case = sub(" \\(.*", "", case), size_group, units = units_behind_values, b = baseline_share_year,
+                                 a = bp_share_afternoon, q = bp_party_count, y_hat = predicted_teen_share_morning_pct,
+                                 pi_hat = predicted_probability_below_baseline)]),
+  table7 = list(rows = conf[, .(actual = fifelse(actual == "yes (1)", "yes", "no"), predicted_yes, predicted_no)], cutoff = fit_b$cutoff))
+stopifnot(nrow(model_tables$table4$rows) == 5, nrow(model_tables$table6$rows) == 6, nrow(model_tables$table5$rows) == 3, nrow(model_tables$table7$rows) == 2)
+
 # ---- heatmap: correlations of 35 county-month variables (same as scripts/06_explore.R) ---------
 X <- copy(cm)[, county := as.character(county)]
 X[ct[, .(county = as.character(county), county_size, n_crashes_before)], `:=`(county_size = i.county_size, n_crashes_before = i.n_crashes_before), on = "county"]
@@ -227,12 +257,14 @@ page <- list(
   fig16_monthly = monthly, fig16_box = box,
   explorer = explorer,
   table1 = table1,
+  table2 = table2,
+  table4 = model_tables$table4, table5 = model_tables$table5, table6 = model_tables$table6, table7 = model_tables$table7,
   heatmap = heat)
 writeLines(toJSON(page, dataframe = "rows", na = "null", digits = NA, auto_unbox = TRUE, pretty = FALSE), out_file)
 
 # ---- Report ---------------------------------------------------------------------------------
 recs <- c(fig05 = nrow(fig05), fig09 = nrow(fig09), fig11 = nrow(fig11), fig13 = nrow(fig13),
-          fig15 = nrow(fig15), `explorer places` = nrow(explorer$places), `explorer hours` = length(explorer$hours$place), `explorer windows` = length(explorer$windows$place), fig16_monthly = nrow(monthly), fig16_box = nrow(box), table1 = nrow(table1),
+          fig15 = nrow(fig15), `explorer places` = nrow(explorer$places), `explorer hours` = length(explorer$hours$place), `explorer windows` = length(explorer$windows$place), fig16_monthly = nrow(monthly), fig16_box = nrow(box), table1 = nrow(table1), table2 = nrow(table2), table4 = 5L, table5 = 3L, table6 = 6L, table7 = 2L,
           `heatmap (r + n cells)` = 2L * length(heat$variables)^2)
 cat(sprintf("Saved %s (%s bytes)\n", out_file, format(file.size(out_file), big.mark = ",")))
 print(data.table(view = names(recs), records = recs), row.names = FALSE)
@@ -248,6 +280,7 @@ log_rows <- c(
   sprintf("| P6 | fig15: teen drivers and drivers summed by county x period; the %d counties with fewer than 5 teen drivers in either period are **combined into one group** (privacy rule), leaving 40 records. | %s | 40 |", length(small), fmt(nrow(morning))),
   sprintf("| P7 | heatmap: Pearson correlations of 35 county-month variables (pairwise complete rows, as in scripts/06_explore.R), **rounded to 3 decimals**, with the number of county-months behind each pair; no county-month values. | %s | 2,450 |", fmt(nrow(cm))),
   sprintf("| P9 | explorer: drivers summed by place x crash severity x crash hour (5-10) x period (%s records) and by place x severity x 3-hour morning window x period (%s records). Places: all of California, the 3 county size groups (size_group from model_variables.rds) and %d counties or groups, with counties under 5 teen drivers in a period (6:00-8:59) **combined within their size group**. Every teen-driver count under 5 is **published as missing and shown as <5** (%s hour cells, %s window cells). | %s | %s |", fmt(length(explorer$hours$place)), fmt(length(explorer$windows$place)), places[kind == "county", .N], fmt(n_suppressed[["hour"]]), fmt(n_suppressed[["window"]]), fmt(nrow(hours)), fmt(length(explorer$hours$place) + length(explorer$windows$place))),
+  sprintf("| P10 | tables 4-7: no new summaries. Model estimates, standard errors and p-values (%d + %d terms), the 3 case predictions and the 2 x 2 classification counts are copied from output/tables (the files behind the PDF's Tables 4-7); the page **rounds** them as the PDF does: estimates and standard errors to 4 decimals, p-values to 3 (below 0.001 shown as <0.001), case shares and q to 2, probabilities to 3. | %d + %d model rows | %d |", nrow(model_tables$table4$rows), nrow(model_tables$table6$rows), model_tables$table4$n, model_tables$table6$n, nrow(model_tables$table4$rows) + nrow(model_tables$table6$rows) + 3L + 2L),
   "| P8 | Nothing sampled: every view is under the page's limit of about 5,000 data points. Counts exact; shares computed on the page. | | |")
 blk <- c("", sprintf("### Run of scripts/16_export_page_data.R on %s (R %s.%s)", format(Sys.time(), "%Y-%m-%d %H:%M %Z"), R.version$major, R.version$minor), "",
          sprintf("Data for the HTML report page, saved as %s and written into the marked data block of docs/index.html (with the palette and the report's numbers). No file in data/ is changed. Rows in = rows of the processed table summarised.", out_file), "",
