@@ -1068,3 +1068,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 260. Prompt: "no longer need to do the slides, i'm keeping the old titles so you have the correct overleaf report i approve of the ai statement"
     Done: Recorded Katie's decisions: no slides; the committed PDF (156da46) is the report she keeps. Removed the "Draft for Katie to edit." line from the README's AI-use statement, which she approved as written. Asked whether the Overleaf project and report/static should go back to the old figure titles, since both now carry the new ones.
     Files changed: README.md, documentation/prompt_log.md.
+
+261. Prompt: "it's fine that they are different : also grade me on this:" with the course rubric (problem framing 10%, data source and provenance 10%, preparation and codebook 10%, exploratory analysis and visualizations 15%, predictive models 10%, replication and version control 10%, static report 10%, interactive report 10%, postmortem 5%).
+    Done: Recorded that the figure titles may differ between the committed PDF and the other versions. Gave an estimated score for each component with the evidence behind it from this log and the repository (about 74 of the 90 points listed), noted that the weights add to 90%, and that the estimate is not the instructor's grade and covers work the assistant did. No files changed besides this log.
+    Files changed: documentation/prompt_log.md.
