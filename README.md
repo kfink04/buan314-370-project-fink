@@ -175,8 +175,6 @@ scratch/                      quick trials (not on GitHub)
 
 ## AI-use statement
 
-*Draft for Katie to edit.*
-
 I used Claude (Anthropic), an AI assistant, throughout this project.
 
 - **What Claude did:**
