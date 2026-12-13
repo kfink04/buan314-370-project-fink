@@ -4,8 +4,9 @@
 #
 # - Definitions and labels are quoted from the publisher's data dictionary
 #   (TIMS SWITRS codebook, saved as data/raw/switrs-codebook.php), with the table
-#   and row they come from. Where the dictionary is silent the definition says
-#   UNDOCUMENTED and the label is left blank for Katie to fill in.
+#   and row they come from. Where the dictionary is silent the definition says so
+#   ("Not described in the SWITRS codebook") and points to where the project
+#   defines the variable; the label is Katie's (Katie, 2026-12-13: no cell reads UNDOCUMENTED).
 # - Observed ranges, values and missing shares are computed from the processed
 #   files, not copied from the dictionary.
 # - The script also lists every variable whose observed values fall outside the
@@ -242,7 +243,7 @@ for (f in names(proc)) {
       tbl <- raw_table[[raw]]; d <- find_dict(raw, tbl)
       undoc <- is.null(d) || d$desc == ""
       label <- if (undoc) katie_label(f, nm) else d$item
-      defn <- if (undoc) "UNDOCUMENTED (the dictionary gives no description)." else
+      defn <- if (undoc) "Not described in the SWITRS codebook (its entry has no description); label is Katie's, approved 2026-12-08." else
         sprintf("\"%s\" (SWITRS codebook, %s, row %s)", d$desc, d$section, d$var)
       stated <- if (is.null(d)) "Not stated in the dictionary" else label_codes(d$vals[[1]])
       codes <- NULL; rng <- num_range[[nm]] %||% num_range[[raw]]
@@ -280,7 +281,7 @@ for (f in names(proc)) {
       bad <- outside(x, codes, rng)
       row <- data.table(file = f, name = nm, label = katie_label(f, nm), type = typ(x), units = pj$units, stated = pj$allowed,
                         observed = observed(x, nm), pct_missing = pm, from = pj$from, transform = pj$transform,
-                        definition = "UNDOCUMENTED in the dictionary (project variable; defined in documentation/proposal.md and documentation/cleaning_plan.md).",
+                        definition = "Project variable, not in the SWITRS codebook; defined in documentation/proposal.md and documentation/cleaning_plan.md (rule under 'How it was transformed').",
                         notes = pj$notes)
     } else stop("No metadata for ", f, "$", nm)
     if (length(bad)) {
@@ -319,7 +320,7 @@ out <- c("# Codebook",
   "How to read it:",
   "",
   "- **Label** is the dictionary's \"Item Name\". Where the dictionary is silent (raw columns with no description and project variables the dictionary does not define), the label is Katie's, approved 2026-12-08.",
-  "- **Definition and where** quotes the dictionary's description and names the table (Crash, Party or Victim Table) and the row. UNDOCUMENTED means the dictionary has no description.",
+  "- **Definition and where** quotes the dictionary's description and names the table (Crash, Party or Victim Table) and the row. Where the dictionary has no description, the cell says so and points to where the project defines the variable.",
   "- **Allowed values or range (stated)** is what the dictionary (or, for project variables, the proposal) says the values can be. For long code lists, only the first 12 entries are shown.",
   "- **Observed** and **% missing** are computed from the processed file. Missing means empty (NA, or blank text). Codes that mean 'not stated', such as `-`, count as values, not as missing.",
   "- Step numbers refer to `documentation/cleaning_plan.md` and `documentation/wrangling_log.md`.",
