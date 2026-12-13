@@ -18,10 +18,11 @@ only, because the statements count drivers and a driver with several injured pas
 otherwise count several times. This removes \NRepeatRows{} repeated rows of the same party and
 \NNonDrivers{} non-driver parties, leaving \NDrivers{} rows.
 
-\item \textbf{Unknown ages and crash times set to missing, rows kept.} The code for an unknown age
-is set to missing for \NAgeMissing{} drivers, and unknown crash times for \NTimeMissing{} drivers,
-so that these codes are not read as real ages or hours. The \NOddAge{} recorded ages outside a
-plausible range are kept as recorded; they fall outside the two age groups. No rows are removed.
+\item \textbf{Unknown ages and crash times set to missing, rows kept.} The unknown age code was recoded
+for \NAgeMissing{} drivers, and the unknown crash time code was recoded for \NTimeMissing{} drivers.
+Doing so prevents these codes from being misread as real ages or hours. The \NOddAge{} recorded ages
+outside a plausible range are kept as recorded; they fall outside the two age groups. No rows are
+removed.
 
 \item \textbf{School months and periods.} Each driver is labeled with school month, school year and
 period from the crash date. The \NBetween{} drivers in the \NSYEach{} school years spanning the
@@ -33,9 +34,9 @@ table but are left out of every count, leaving \NScope{} drivers in the before a
 same hours. Within the two periods this leaves out \NOtherAge{} drivers of other ages and
 \NUnknownAge{} of unknown age (\PctUnknownAge\%), leaving \NAgeScope{}.
 
-\item \textbf{Morning window.} A crash counts as morning if it happened between \WinStartClock{} and
-\WinEndClock~a.m., the hours of the school commute. \NMorning{} drivers remain; \NUnknownTime{}
-drivers in the two age groups have no crash time and are left out.
+\item \textbf{Morning window.} A crash counts as a morning crash if it occurred between \WinStartClock{}
+and \WinEndClock~a.m., during the school commute. After excluding \NUnknownTime{} drivers in the two
+age groups with missing crash times, \NMorning{} drivers remain.
 
 \item \textbf{Smallest counties pooled for the models.} To prevent tiny sample sizes from
 distorting the analysis, the \NSmallPooled{} counties averaging fewer than \SizeCutLow{} pre-law

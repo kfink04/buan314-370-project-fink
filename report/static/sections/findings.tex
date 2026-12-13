@@ -8,7 +8,7 @@
 \label{sec:answer}
 
 % Katie's wording, 2026-12-12.
-No: the morning teen share did not fall by more than one before-period monthly standard deviation
+No, the morning teen share did not fall by more than one before-period monthly standard deviation
 (\ShareChange{} points, \ChangeInSD{} standard deviations). The overall share of teen drivers' morning crashes remained essentially unchanged after
 \YearAfterStart, though their peak collision hour shifted roughly one hour later. Between
 \WinStartClock{} and \WinEndClock~a.m. on school-month weekdays, crash-involved drivers aged
@@ -34,22 +34,23 @@ the gap cannot be attributed to county size alone. The model's typical predictio
 (\ARmse{} percentage points) is roughly as large as the entire urban-to-rural gap. Because the model
 was evaluated on the same data used to fit it, out-of-sample predictions may be less accurate.
 
-\paragraph{Those higher predictions follow past teen crash shares more than county size.} Holding the other predictors fixed, every $1$-percentage-point increase in a
-county's pre-law morning or afternoon teen crash share goes with \ABaseTwo{}
-percentage points more predicted morning share each ($\beta_1$ and $\beta_4$ in~\eqref{eq:fit-a}). The
-small rural case starts noticeably higher on both baselines than the large urban case
-(\CaseRuralBase\% vs.\ \CaseLargeBase\% in the morning; \CaseRuralAft\% vs.\ \CaseLargeAft\% in the
-afternoon). Once those historical baselines are accounted for, the size-group differences are small
-(\AMidTwo{} and \ALargeTwo{} percentage points) and statistically indistinguishable from zero. In
-fact, the small rural and mid-size cases fall into the exact same size category in the model, so
-the difference between them is driven entirely by their past morning and afternoon crash shares.
+\paragraph{Those higher predictions follow past teen crash shares more than county size.} Holding all other predictors constant,
+each $1$-percentage-point increase in a county's pre-law morning or afternoon teen crash share is
+associated with a \ABaseTwo-percentage-point increase in the predicted morning teen share ($\beta_1$
+and $\beta_4$ in Equation~\eqref{eq:fit-a}). Although the small rural case starts with substantially
+higher baselines than the large urban case, \CaseRuralBase\% versus \CaseLargeBase\% in the morning,
+and \CaseRuralAft\% versus \CaseLargeAft\% in the afternoon, the remaining differences across county
+size groups are minor (\AMidTwo{} and \ALargeTwo{} percentage points) and statistically
+indistinguishable from zero once those historical baselines are controlled for. Also, because the
+small rural and mid-size cases fall into the same size category in the model, the difference between
+their predictions is driven entirely by their pre-law morning and afternoon crash shares.
 
 \paragraph{Falling below pre-law teen crash shares is common across all county types, a pattern
 consistent with regression to the mean.} Model (b) estimates a greater-than-even probability of
 falling below baseline after \YearAfterStart{} for every county profile: \CaseLargePredB{} for large
 urban, \CaseMidPredB{} for mid-size, and \CaseRuralPredB{} for small rural. This mirrors the raw
 data, where \BShareYes\% of post-law county-school-years fell below their pre-law baseline. A
-county's pre-law morning share is the only predictor with a clear relationship: each additional
+county's pre-law morning share is the only predictor with a clear relationship as each additional
 percentage point on the baseline goes with a \BBaseTwo{} higher probability (\BBasePts{} percentage
 points) of falling below it. This fits regression to the mean, as counties that started unusually
 high tend to drift back down. Model (b) classifies \BCorrect\% of rows correctly, only modestly

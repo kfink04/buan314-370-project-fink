@@ -2,9 +2,9 @@
 \section{Predictive Models}
 \label{sec:models}
 
-Using ordinary least squares regression, I predicted each county's morning teen crash share from
-its size group and its pre-law morning and afternoon teen crash shares, and, in a second model,
-whether that share fell below the county's own pre-law share.
+Using ordinary least squares regression, I predicted each county's morning teen crash share based
+on its size group and its pre-law morning and afternoon teen crash shares. In a second model, I used
+the same predictors to estimate whether that share fell below the county's own pre-law baseline.
 % Paragraph above: last sentence of Katie's model description (Katie, 2026-12-12).
 
 \subsection{Notation and variables}
@@ -71,21 +71,20 @@ before and after the law, by ordinary least squares with no weights:
 y_{it} = \beta_0 + \beta_1 b_{it} + \beta_2 M_i + \beta_3 L_i + \beta_4 a_i + \varepsilon_{it}.
 \label{eq:model-a}
 \end{equation}
-Each predictor was chosen, with an expected direction, before the model was fitted. The baseline
-$b_{it}$ should be positive, because a county's mix of teen and adult commuters changes slowly.
-Smaller counties should have higher shares, because they have fewer adult commuters and more teens
-driving themselves to school, so $\beta_2$ and $\beta_3$ should be negative. The afternoon share
-$a_i$ should be weakly positive: a county where teens are a large share of afternoon crashes
-probably has many teen drivers, though afternoon trips are not tied to school start times.
-% DRAFT for Katie to check: how the exploration supports the predictors (rubric).
-The exploration backs the baseline most clearly: in the correlation matrix (Section~\ref{sec:eda-corr})
-the before-period baseline share is one of the few variables with a correlation of \CorrCut{} or more
-with the morning teen share ($r = \CorrMorningBase$). County size is weaker there ($r =
-\CorrMorningSize$), but across the \NUnitsFig{} counties and groups of Figure~\ref{fig:county},
-those with fewer drivers had higher before-period shares ($r = \CorrUnitSizeShare$ between drivers
-and share), which is why size enters as a group. The afternoon share shows no correlation with the
-morning share ($r = \CorrMorningAft$) and was kept for the reason above rather than from the
-exploration.
+% Katie's wording, 2026-12-12 (second revision).
+Before fitting the model, each predictor was selected with an expected directional effect. The
+baseline share should have a positive coefficient because counties with high teen crash shares in
+the past tend to keep them. Smaller counties are expected to have higher teen shares due to fewer
+adult commuters and more teens driving themselves to school, so $\beta_2$ and $\beta_3$ should be
+negative. The afternoon share ($a_i$) should be weakly positive, since counties where teens account
+for a large share of afternoon crashes likely have a larger teen driving population overall.
+Exploratory analysis supports the baseline predictor, as in the Section~\ref{sec:eda-corr} correlation
+matrix: the before-period baseline is one of the few variables correlating at \CorrCut{} or higher with
+the morning teen share ($r = \CorrMorningBase$). County size shows a much weaker monthly correlation
+($r = \CorrMorningSize$). Across the \NUnitsFig{} counties in Figure~\ref{fig:county}, counties with
+fewer total drivers had higher before-period shares ($r = \CorrUnitSizeShare$), which is why size
+enters the model as a group variable. Finally, the afternoon share shows no correlation with the
+morning share ($r = \CorrMorningAft$) and was retained because logic says it still matters.
 
 \paragraph{Fitted equation.} Table~\ref{tab:model-a} gives the estimates. The fitted equation is
 \begin{equation}
@@ -114,11 +113,11 @@ both estimates point in the expected direction, they are small and statistically
 from zero.
 % Paragraph above: Katie's wording, 2026-12-12 ("post-law" dropped before "morning share": model (a) is fitted to before- and after-period years).
 
-\paragraph{Fit.} $R^2 = \ARsq$ (adjusted \AAdjRsq): the predictors explain \ARsqPct\% of the
-variation in $y_{it}$. $\mathrm{RMSE} = \ARmse$ percentage points, and \AWithinThree\% of rows are
+\paragraph{Fit.} $R^2 = \ARsq$ (adjusted \AAdjRsq), meaning the predictors explain \ARsqPct\% of
+the variation in $y_{it}$. $\mathrm{RMSE} = \ARmse$ percentage points, and \AWithinThree\% of rows are
 predicted within \AWithinCut{} points (Figure~\ref{fig:model-a}). Predictions run from \AMinPred\% to
 \AMaxPred\%, inside the possible range. Because model (a) is fitted to after-period rows as well and
-has no term for the law, it describes how shares vary with county characteristics; it is not an
+has no term for the law, it describes how shares vary with county characteristics. It is not an
 estimate of what the after-period shares would have been without SB~328.
 
 \begin{figure}[htbp]
@@ -133,7 +132,7 @@ in place of the size groups and afternoon share, which never change within a cou
 closely ($R^2 = \PRsq$, $\mathrm{RMSE} = \PRmse$ percentage points), but its one slope, on the
 baseline, came out at \PBaseTwo{} ($p \PPBase$), the opposite of the expected sign. The sign comes
 from how the baseline is built: within a county, a before-period year's baseline is the average of
-the other before-period years, so a year with a high share automatically has a low baseline.
+the other before-period years. Therefore a year with a high share automatically has a low baseline.
 Because the panel compares each county only with itself, it picks up that mirror effect rather than
 a real link between past and current shares, so this paper reports the pooled model.
 
@@ -141,7 +140,7 @@ a real link between past and current shares, so this paper reports the pooled mo
 equations to three typical county profiles. Model (a) predicts a morning teen crash share of
 \CaseLargePredA\% for a typical large urban county, \CaseMidPredA\% for a mid-size county, and
 \CaseRuralPredA\% for a small rural county (\CaseRuralNote). Because these three profiles differ
-across all model predictors at once, the gap cannot be attributed to county size alone; and the
+across all model predictors at once, the gap cannot be attributed to county size alone. The
 model's typical prediction error (\ARmse{} percentage points) is roughly as large as the entire
 urban-to-rural gap of \CaseGap{} points.
 
@@ -149,7 +148,7 @@ urban-to-rural gap of \CaseGap{} points.
 \centering
 \caption{Predictions for three county profiles from~\eqref{eq:fit-a} and~\eqref{eq:fit-b}. Units:
 counties behind each profile's values. The mid-size and small rural profiles are both in size group
-\SizeCutLow--\SizeCutHigh; the large urban profile is over \SizeCutHigh.}
+\SizeCutLow--\SizeCutHigh. The large urban profile is over \SizeCutHigh.}
 \label{tab:cases}
 \small
 \tablefile{tab_cases.tex}
@@ -167,19 +166,25 @@ on the $0$/$1$ target:
 d_{it} = \gamma_0 + \gamma_1 b_{it} + \gamma_2 M_i + \gamma_3 L_i + \gamma_4 q_i + \gamma_5 a_i + \eta_{it}.
 \label{eq:model-b}
 \end{equation}
-The expected directions, again set before fitting, were: $\gamma_1$ positive, because a county with
-a high baseline has more room to fall and an unusually high average tends to be followed by lower
-values (regression to the mean); small counties more often below, so $\gamma_2$ and $\gamma_3$
-negative; $\gamma_4$ negative, because counties with more multi-vehicle commuter crashes have shares
-that rest on more drivers and swing less; and $\gamma_5$ weakly positive, because counties with many
-teen drivers have more teen crashes a later start could move out of the morning. Part of the link
-with $b_{it}$ is built in, since $d_{it}$ is defined against it.
-% DRAFT for Katie to check: link to the exploration.
-In the correlation matrix, of the model's predictors the baseline is the most correlated with falling
-below it ($r = \CorrBelowBase$), followed by parties per crash ($r = \CorrBelowParty$);
-county size ($r = \CorrBelowSize$) and the afternoon share ($r = \CorrBelowAft$) are weaker. A linear probability
-model was used because the project's models are ordinary least squares only; its coefficients read
-directly as changes in probability, at the cost of predictions that can fall outside $[0, 1]$.
+% Katie's wording, 2026-12-12 (second revision).
+As before, the expected signs of the predictors were set prior to fitting the model. The baseline
+coefficient ($\gamma_1$) should be positive because counties with high starting shares have more room
+to fall, and unusually high averages tend to revert toward the mean. Smaller counties are expected to
+fall below their baseline more often, making $\gamma_2$ and $\gamma_3$ negative. The coefficient on
+parties per crash ($\gamma_4$) should also be negative, as counties with more multi-vehicle commuter
+crashes calculate their shares from larger driver pools and experience smaller swings. Meanwhile, the
+afternoon share ($\gamma_5$) should be weakly positive because counties with larger teen driving
+populations have more teen crashes that a later start time could shift out of the morning. Part of
+the relationship with the pre-law baseline ($b_{it}$) is mechanical, because the outcome variable
+($d_{it}$) is defined by comparing each school year against that exact baseline, so a higher
+starting benchmark naturally makes it easier to fall below it. In the correlation matrix, the
+baseline shows the strongest link with falling below baseline ($r = \CorrBelowBase$), followed by
+parties per crash ($r = \CorrBelowParty$), while county size ($r = \CorrBelowSize$) and the afternoon
+share ($r = \CorrBelowAft$) have much weaker correlations. Because this project uses ordinary least
+squares (OLS) exclusively, this binary outcome was estimated as a linear probability model. This
+approach makes the coefficients easy to interpret directly as percentage-point changes in
+probability, though it carries the trade-off that predicted probabilities can occasionally fall
+outside the valid $0$ to $1$ range.
 
 \paragraph{Fitted equation.} Table~\ref{tab:model-b} gives the estimates:
 \begin{equation}
@@ -199,7 +204,7 @@ after-period county-school-years.}
 \paragraph{Interpreting the slopes.} Holding all other predictors constant, each
 $1$-percentage-point increase in baseline morning share is associated with a
 \BBasePts-percentage-point higher probability of falling below baseline ($\gamma_1 = \BBaseTwo$,
-$p = \BPBase$), making it the only predictor with a statistically clear relationship. Relative to
+$p = \BPBase$), making it the only predictor with a statistically significant relationship. Relative to
 the pooled smallest counties, the \SizeCutLow--\SizeCutHigh{} size group is associated with a
 \BMidAbs-percentage-point lower probability ($p = \BPMid$), while the over-\SizeCutHigh{} size
 group is associated with a \BLargePts-percentage-point higher probability ($p = \BPLarge$).
@@ -214,10 +219,10 @@ indistinguishable from zero.
 \paragraph{Fit and classification.} $R^2 = \BRsq$ (adjusted \BAdjRsq). A row is
 predicted ``below baseline'' when its predicted probability $\hat{\pi}_{it}$ is \BCutoff{} or more.
 Table~\ref{tab:confusion} compares these predictions with $d_{it}$. The model classifies \BCorrect\%
-of rows correctly, only modestly better than the \BMajority\% achieved by always guessing
+of rows correctly, only slightly better than the \BMajority\% achieved by always guessing
 ``below''. It catches \BYesCaught\% of the rows that fell below baseline but only \BNoCaught\% of
-those that did not. Figure~\ref{fig:model-b} shows why: rows that fell below baseline have a higher
-mean prediction (\BMeanYes) than those that did not (\BMeanNo), but the two groups overlap.
+those that did not. Figure~\ref{fig:model-b} shows why because rows that fell below baseline have a
+higher mean prediction (\BMeanYes) than those that did not (\BMeanNo).
 
 \begin{table}[htbp]
 \centering

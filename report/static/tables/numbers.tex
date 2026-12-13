@@ -46,19 +46,19 @@
 \newcommand{\YearAfterStart}{2022}
 % drivers.rds: calendar year the after period ends
 \newcommand{\YearAfterEnd}{2025}
-% drivers.rds: first date with law_on = TRUE (SB 328 in effect)
+% output/tables/report_values.csv: LawDate (drivers.rds: first date with law_on = TRUE (SB 328 in effect))
 \newcommand{\LawDate}{July~1, 2022}
-% drivers.rds: first December day outside the school month
+% output/tables/report_values.csv: BreakStartDay (drivers.rds: first December day outside the school month)
 \newcommand{\BreakStartDay}{18}
-% drivers.rds: last December day outside the school month
+% output/tables/report_values.csv: BreakEndDay (drivers.rds: last December day outside the school month)
 \newcommand{\BreakEndDay}{31}
-% drivers.rds: first left-out school year (period Between)
+% output/tables/report_values.csv: SYBetweenFirst (drivers.rds: first left-out school year (period Between))
 \newcommand{\SYBetweenFirst}{2019--20}
-% drivers.rds: last left-out school year (period Between)
+% output/tables/report_values.csv: SYBetweenLast (drivers.rds: last left-out school year (period Between))
 \newcommand{\SYBetweenLast}{2021--22}
-% SB 328: earliest high school start (a.m.); policy constant, also in the figure captions
+% output/tables/report_values.csv: LawStartTime (SB 328: earliest high school start (a.m.); policy constant, also in the figure captions)
 \newcommand{\LawStartTime}{8:30}
-% proposal.md prescriptive statement: confidence level for the constraints; policy constant
+% output/tables/report_values.csv: CILevel (proposal.md prescriptive statement: confidence level for the constraints; policy constant)
 \newcommand{\CILevel}{95}
 % drivers.rds: counties
 \newcommand{\NCounties}{58}
@@ -84,7 +84,7 @@
 \newcommand{\NUnknownAge}{54,924}
 % drivers.rds: in-period drivers of other ages
 \newcommand{\NOtherAge}{262,022}
-% drivers.rds: in-scope-age drivers with unknown crash time
+% output/tables/report_values.csv: NUnknownTime (drivers.rds: in-scope-age drivers with unknown crash time)
 \newcommand{\NUnknownTime}{859}
 % drivers.rds: morning drivers aged 16-18 or 25-64 (both periods)
 \newcommand{\NMorning}{139,303}
@@ -108,6 +108,8 @@
 \newcommand{\SDMonthly}{0.475}
 % sq06: change / SD
 \newcommand{\ChangeInSD}{\ensuremath{-0.19}}
+% sq06: change / SD, absolute value
+\newcommand{\ChangeInSDAbs}{0.19}
 % sq04: before-period school months
 \newcommand{\NMonthsBefore}{27}
 % sq04: mean of before-period monthly shares (%)
@@ -224,7 +226,7 @@
 \newcommand{\NCorrMorning}{3}
 % correlation_matrix.csv: |r| >= 0.2 with below baseline
 \newcommand{\NCorrBelow}{3}
-% threshold used in the heat map (scripts/06_explore.R)
+% output/tables/report_values.csv: CorrCut (threshold used in the heat map (scripts/06_explore.R))
 \newcommand{\CorrCut}{0.2}
 % correlation_matrix.csv: morning share vs below baseline
 \newcommand{\CorrMorningBelow}{\ensuremath{-0.52}}
@@ -282,9 +284,9 @@
 \newcommand{\AAdjRsq}{0.265}
 % model_a_fit: RMSE (pp)
 \newcommand{\ARmse}{2.40}
-% model a residuals: % within 3 pp
+% output/tables/report_values.csv: AWithinThree (model a residuals: % within 3 pp)
 \newcommand{\AWithinThree}{84}
-% threshold for the residual summary (pp), as in the residual figure title
+% output/tables/report_values.csv: AWithinCut (threshold for the residual summary (pp), as in the residual figure title)
 \newcommand{\AWithinCut}{3}
 % model a residuals: largest (pp)
 \newcommand{\ALargestRes}{11.5}
@@ -338,9 +340,9 @@
 \newcommand{\BCorrect}{70.0}
 % model_b_fit: share correct by always predicting the majority (%)
 \newcommand{\BMajority}{64.2}
-% model b: mean prediction, rows with target 1
+% output/tables/report_values.csv: BMeanYes (model b: mean prediction, rows with target 1)
 \newcommand{\BMeanYes}{0.71}
-% model b: mean prediction, rows with target 0
+% output/tables/report_values.csv: BMeanNo (model b: mean prediction, rows with target 0)
 \newcommand{\BMeanNo}{0.52}
 % model_cases.csv row 1: model (a) prediction (%)
 \newcommand{\CaseLargePredA}{4.19}
@@ -384,9 +386,9 @@
 \newcommand{\AFitRHS}{ 1.3118 + 0.3589\,b_{it} - 0.2392\,M_i - 0.6645\,L_i + 0.3637\,a_i}
 % model_b_estimates: fitted right-hand side
 \newcommand{\BFitRHS}{ 0.6905 + 0.0986\,b_{it} - 0.1994\,M_i + 0.1210\,L_i - 0.1586\,q_i - 0.0273\,a_i}
-% codebook.md: variables documented
+% output/tables/report_values.csv: NCodebookVars (codebook.md: variables documented)
 \newcommand{\NCodebookVars}{142}
-% variables shown in Appendix A
+% output/tables/report_values.csv: NCodebookShown (variables shown in Appendix A)
 \newcommand{\NCodebookShown}{47}
 % wrangling_log.md: steps shown in Appendix B
 \newcommand{\NLogSteps}{31}
@@ -428,9 +430,9 @@
 \newcommand{\BAftAbs}{2.7}
 % model_b_fit: adjusted R-squared
 \newcommand{\BAdjRsq}{0.151}
-% model_county_year.rds after rows: lowest parties per crash
+% output/tables/report_values.csv: PartyLow (model_county_year.rds after rows: lowest parties per crash)
 \newcommand{\PartyLow}{1.70}
-% model_county_year.rds after rows: highest parties per crash
+% output/tables/report_values.csv: PartyHigh (model_county_year.rds after rows: highest parties per crash)
 \newcommand{\PartyHigh}{2.46}
 % model_b_confusion: rows predicted yes
 \newcommand{\BPredYes}{93}
@@ -456,9 +458,9 @@
 \newcommand{\PAdjRsq}{0.491}
 % model_a_panel_estimates: unit effects estimated
 \newcommand{\NUnitEffects}{39}
-% model a: lowest prediction (%)
+% output/tables/report_values.csv: AMinPred (model a: lowest prediction (%))
 \newcommand{\AMinPred}{1.94}
-% model a: highest prediction (%)
+% output/tables/report_values.csv: AMaxPred (model a: highest prediction (%))
 \newcommand{\AMaxPred}{9.22}
 % model_county_year.rds: lowest morning teen share (%)
 \newcommand{\YMin}{0.00}
@@ -480,9 +482,9 @@
 \newcommand{\NSizeMid}{26}
 % county.rds: counties over 10
 \newcommand{\NSizeOver}{13}
-% drivers.rds: first crash date
+% output/tables/report_values.csv: DateFirst (drivers.rds: first crash date)
 \newcommand{\DateFirst}{September~1, 2016}
-% drivers.rds: last crash date
+% output/tables/report_values.csv: DateLast (drivers.rds: last crash date)
 \newcommand{\DateLast}{May~30, 2025}
 % wrangling_log step 1: columns in the county files
 \newcommand{\NRawCols}{121}

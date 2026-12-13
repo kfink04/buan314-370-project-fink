@@ -41,6 +41,17 @@ num <- function(name, value, note) {
   macros[[name]] <<- c(value = unname(value), note = note)
 }
 pct_change <- function(a, b) 100 * (b - a) / a
+# Numbers that no other output table holds are also written to output/tables/report_values.csv,
+# so every number in the report traces to a file in output/tables or to the wrangling log (Katie, 2026-12-12).
+report_values <- list()
+rv <- function(name, what, source, raw = NA) {
+  v <- macros[[name]][["value"]]
+  shown <- gsub("--", "-", gsub("~", " ", gsub("\\\\ensuremath\\{|\\}", "", v)))
+  report_values[[name]] <<- data.table(name = name, value_in_report = shown,
+                                       unrounded = if (is.na(raw)) "" else format(raw, digits = 8),
+                                       what = what, comes_from = source)
+  macros[[name]][["note"]] <<- paste0("output/tables/report_values.csv: ", name, " (", macros[[name]][["note"]], ")")
+}
 tables <- function(f) fread(file.path("output/tables", f))
 
 # ---- study design (from the processed data) ---------------------------------------------
@@ -75,14 +86,21 @@ num("YearAfterStart", substr(sy_a[1], 1, 4), "drivers.rds: calendar year the aft
 num("YearAfterEnd", fmt(as.integer(substr(tail(sy_a, 1), 1, 4)) + 1, comma = FALSE), "drivers.rds: calendar year the after period ends")
 law_day <- d[law_on == TRUE, min(crash_date)]
 num("LawDate", format(as.Date(law_day), "%B~%-d, %Y"), "drivers.rds: first date with law_on = TRUE (SB 328 in effect)")
+rv("LawDate", "Date SB 328 took effect (first crash date coded as law in effect)", "data/processed/drivers.rds, column law_on; SB 328 (California Legislature, 2019)")
 dec_last <- d[school_month == TRUE & month == 12, max(as.integer(format(crash_date, "%d")))]
 num("BreakStartDay", fmt(dec_last + 1), "drivers.rds: first December day outside the school month")
+rv("BreakStartDay", "First December day left out of the school months (winter break)", "data/processed/drivers.rds, column school_month (rule in scripts/03_clean_data.R)")
 num("BreakEndDay", fmt(d[month == 12 & school_month == FALSE, max(as.integer(format(crash_date, "%d")))]), "drivers.rds: last December day outside the school month")
+rv("BreakEndDay", "Last December day left out of the school months", "data/processed/drivers.rds, column school_month")
 sy_w <- sort(unique(as.character(d[period == "Between", school_year])))
 num("SYBetweenFirst", sub("-", "--", sy_w[1]), "drivers.rds: first left-out school year (period Between)")
+rv("SYBetweenFirst", "First school year left out of the comparison (period Between)", "data/processed/drivers.rds, columns period and school_year")
 num("SYBetweenLast", sub("-", "--", tail(sy_w, 1)), "drivers.rds: last left-out school year (period Between)")
+rv("SYBetweenLast", "Last school year left out of the comparison (period Between)", "data/processed/drivers.rds, columns period and school_year")
 num("LawStartTime", "8:30", "SB 328: earliest high school start (a.m.); policy constant, also in the figure captions")
+rv("LawStartTime", "Earliest regular start time for high schools under SB 328 (a.m.)", "SB 328 (California Legislature, 2019): policy value, not data")
 num("CILevel", "95", "proposal.md prescriptive statement: confidence level for the constraints; policy constant")
+rv("CILevel", "Confidence level for the prescriptive constraints (%)", "documentation/proposal.md, prescriptive statement: a design choice, not data")
 num("NCounties", fmt(uniqueN(d$county)), "drivers.rds: counties")
 
 # ---- row counts (Section 3) ---------------------------------------------------------------
@@ -107,6 +125,7 @@ num("NAgeScope", fmt(nrow(ag)), "drivers.rds: in-period drivers aged 16-18 or 25
 num("NUnknownAge", fmt(sc[age_group == "Unknown", .N]), "drivers.rds: in-period drivers with unknown age")
 num("NOtherAge", fmt(sc[age_group == "Other", .N]), "drivers.rds: in-period drivers of other ages")
 num("NUnknownTime", fmt(ag[is.na(window), .N]), "drivers.rds: in-scope-age drivers with unknown crash time")
+rv("NUnknownTime", "Drivers aged 16-18 or 25-64 in the two periods with no crash time", "data/processed/drivers.rds, column window")
 mo <- ag[window == "Morning"]
 num("NMorning", fmt(nrow(mo)), "drivers.rds: morning drivers aged 16-18 or 25-64 (both periods)")
 num("PctUnknownAge", fmt(100 * sc[age_group == "Unknown", .N] / nrow(sc), 2), "share of in-period drivers with unknown age (%)")
@@ -139,6 +158,7 @@ s6 <- tables("sq06_change_vs_sd.csv")
 sdv <- as.numeric(s6[grepl("^One standard deviation", Measure), Value])
 num("SDMonthly", fmt(sdv, 3), "sq06: SD of the 27 before-period monthly shares (pp)")
 num("ChangeInSD", fmt(as.numeric(s6[grepl("^Change divided", Measure), Value]), 2), "sq06: change / SD")
+num("ChangeInSDAbs", fmt(abs(as.numeric(s6[grepl("^Change divided", Measure), Value])), 2), "sq06: change / SD, absolute value")
 s4 <- tables("sq04_before_monthly_summary.csv")
 num("NMonthsBefore", fmt(s4[1, `Months behind it`]), "sq04: before-period school months")
 num("MeanMonthly", fmt(s4[grepl("^Mean", Statistic), Value], 2), "sq04: mean of before-period monthly shares (%)")
@@ -220,6 +240,7 @@ num("NCorrVars", fmt(nvar), "correlation_matrix.csv: variables other than the ta
 num("NCorrMorning", fmt(n02[1]), "correlation_matrix.csv: |r| >= 0.2 with the morning teen share")
 num("NCorrBelow", fmt(n02[2]), "correlation_matrix.csv: |r| >= 0.2 with below baseline")
 num("CorrCut", "0.2", "threshold used in the heat map (scripts/06_explore.R)")
+rv("CorrCut", "Correlation size from which the heat map prints values", "scripts/06_explore.R: a design choice, not data")
 num("CorrMorningBelow", fmt(R[tg[1], tg[2]], 2), "correlation_matrix.csv: morning share vs below baseline")
 num("CorrMorningBase", fmt(R[tg[1], "Before-period baseline morning teen share"], 2), "correlation_matrix.csv: morning share vs baseline")
 cm <- function(t, v) fmt(R[t, v], 2)
@@ -257,7 +278,9 @@ num("ARmse", fmt(fa$rmse_percentage_points, 2), "model_a_fit: RMSE (pp)")
 fa_obj <- readRDS("output/check/model_a_fit.rds")
 res_a <- residuals(fa_obj$fit)
 num("AWithinThree", fmt(100 * mean(abs(res_a) <= 3), 0), "model a residuals: % within 3 pp")
+rv("AWithinThree", "Model (a) rows predicted within 3 percentage points (%)", "output/check/model_a_fit.rds, residuals", raw = 100 * mean(abs(res_a) <= 3))
 num("AWithinCut", "3", "threshold for the residual summary (pp), as in the residual figure title")
+rv("AWithinCut", "Band used for the model (a) residual summary (percentage points)", "a design choice, not data")
 num("ALargestRes", fmt(res_a[which.max(abs(res_a))], 1), "model a residuals: largest (pp)")
 pa <- tables("model_a_panel_fit.csv"); pe <- tables("model_a_panel_estimates.csv")
 num("PRsq", fmt(pa$r_squared, 3), "model_a_panel_fit: R-squared")
@@ -290,7 +313,9 @@ num("BMajority", fmt(100 * fb$share_correct_always_majority, 1), "model_b_fit: s
 fbo <- readRDS("output/check/model_b_fit.rds")
 pb <- fitted(fbo$fit); yb <- model.response(model.frame(fbo$fit))
 num("BMeanYes", fmt(mean(pb[yb == 1]), 2), "model b: mean prediction, rows with target 1")
+rv("BMeanYes", "Model (b) mean prediction, rows with target 1", "output/check/model_b_fit.rds, fitted values", raw = mean(pb[yb == 1]))
 num("BMeanNo", fmt(mean(pb[yb == 0]), 2), "model b: mean prediction, rows with target 0")
+rv("BMeanNo", "Model (b) mean prediction, rows with target 0", "output/check/model_b_fit.rds, fitted values", raw = mean(pb[yb == 0]))
 cf <- tables("model_b_confusion.csv")
 
 # cases
@@ -375,8 +400,10 @@ writeLines(c("\\begin{tabular}{llp{0.27\\textwidth}p{0.22\\textwidth}}", "\\topr
              sprintf("\\texttt{%s} & %s & %s & %s \\\\", tex_escape(kt$variable), kt$file, tex_escape(kt$label), tex_escape(ifelse(kt$variable == "county", sprintf("%d county names", uniqueN(d$county)), ifelse(kt$variable == "severity", sprintf("%d levels, %s to %s", nlevels(d$severity), levels(d$severity)[1], tolower(tail(levels(d$severity), 1))), ifelse(nzchar(kt$units) & kt$units != "code", kt$units, kt$values))))),
              "\\bottomrule", "\\end{tabular}"), file.path(out, "tab_key_variables.tex"))
 num("NCodebookVars", fmt(nrow(cb_all)), "codebook.md: variables documented")
+rv("NCodebookVars", "Variables documented in the codebook", "documentation/codebook.md")
 an <- cb_all[file != "drivers"]
 num("NCodebookShown", fmt(nrow(an) + nrow(kt[file == "Driver"])), "variables shown in Appendix A")
+rv("NCodebookShown", "Variables listed in Appendix A", "documentation/codebook.md")
 app_a <- rbind(cb_all[file == "drivers" & variable %in% sapply(key, `[`, 2)], an)
 hdr <- c("\\toprule", "File & Variable & Label & Type & Units \\\\", "\\midrule")
 writeLines(c("\\begin{longtable}{>{\\raggedright\\arraybackslash}p{0.13\\textwidth}>{\\raggedright\\arraybackslash}p{0.21\\textwidth}>{\\raggedright\\arraybackslash}p{0.29\\textwidth}>{\\raggedright\\arraybackslash}p{0.1\\textwidth}>{\\raggedright\\arraybackslash}p{0.12\\textwidth}}",
@@ -424,7 +451,9 @@ num("BAftAbs", fmt(abs(100 * co(eb, "bp_share_afternoon")), 1), "model_b_estimat
 num("BAdjRsq", fmt(fb$adj_r_squared, 3), "model_b_fit: adjusted R-squared")
 mb_rows <- mcy[period == "After"]
 num("PartyLow", fmt(min(mb_rows$bp_party_count), 2), "model_county_year.rds after rows: lowest parties per crash")
+rv("PartyLow", "Lowest before-period parties per crash, after-period rows", "data/processed/model_county_year.rds, column bp_party_count", raw = min(mb_rows$bp_party_count))
 num("PartyHigh", fmt(max(mb_rows$bp_party_count), 2), "model_county_year.rds after rows: highest parties per crash")
+rv("PartyHigh", "Highest before-period parties per crash, after-period rows", "data/processed/model_county_year.rds, column bp_party_count", raw = max(mb_rows$bp_party_count))
 num("BPredYes", fmt(sum(cf$predicted_yes)), "model_b_confusion: rows predicted yes")
 num("BPredNo", fmt(sum(cf$predicted_no)), "model_b_confusion: rows predicted no")
 num("BTruePos", fmt(cf[actual == "yes (1)", predicted_yes]), "model_b_confusion: actual yes, predicted yes")
@@ -440,7 +469,9 @@ num("PAdjRsq", fmt(pa$adj_r_squared, 3), "model_a_panel_fit: adjusted R-squared"
 num("NUnitEffects", fmt(sum(grepl("^county", pa_est$term))), "model_a_panel_estimates: unit effects estimated")
 fa_pred <- fitted(fa_obj$fit)
 num("AMinPred", fmt(min(fa_pred), 2), "model a: lowest prediction (%)")
+rv("AMinPred", "Lowest model (a) prediction (%)", "output/check/model_a_fit.rds, fitted values", raw = min(fa_pred))
 num("AMaxPred", fmt(max(fa_pred), 2), "model a: highest prediction (%)")
+rv("AMaxPred", "Highest model (a) prediction (%)", "output/check/model_a_fit.rds, fitted values", raw = max(fa_pred))
 num("YMin", fmt(min(mcy$teen_share_morning), 2), "model_county_year.rds: lowest morning teen share (%)")
 num("YMax", fmt(max(mcy$teen_share_morning), 2), "model_county_year.rds: highest morning teen share (%)")
 num("BaseMin", fmt(min(mcy$baseline_share_year), 2), "model_county_year.rds: lowest baseline (%)")
@@ -453,7 +484,9 @@ num("NSizeUnder", fmt(cnty[county_size < 1, .N]), "county.rds: counties under 1 
 num("NSizeMid", fmt(cnty[county_size >= 1 & county_size < 10, .N]), "county.rds: counties 1-10")
 num("NSizeOver", fmt(cnty[county_size >= 10, .N]), "county.rds: counties over 10")
 num("DateFirst", format(min(d$crash_date), "%B~%-d, %Y"), "drivers.rds: first crash date")
+rv("DateFirst", "First crash date in the data", "data/processed/drivers.rds, column crash_date")
 num("DateLast", format(max(d$crash_date), "%B~%-d, %Y"), "drivers.rds: last crash date")
+rv("DateLast", "Last crash date in the data", "data/processed/drivers.rds, column crash_date")
 logtxt <- function(step, from) { i <- grep(sprintf("^\\| %d \\|", step), wl); i <- i[i > from][1]; trimws(strsplit(wl[i], "\\|")[[1]])[3] }
 grab <- function(txt, re) { m <- regmatches(txt, regexpr(re, txt, perl = TRUE)); stopifnot(length(m) == 1); as.numeric(gsub("[^0-9]", "", sub(re, "\\1", m, perl = TRUE))) }
 t1 <- logtxt(1, blk03); t4 <- logtxt(4, blk03); t6 <- logtxt(6, blk03); t7 <- logtxt(7, blk03); t8 <- logtxt(8, blk03); t22 <- logtxt(22, blk03)
@@ -476,6 +509,9 @@ figs <- c("fig05_share_before_after", "fig09_percent_change", "fig11_severity_sh
           "fig13_share_by_hour", "fig15_county_scatter", "fig16_monthly_spread", "correlation_heatmap",
           "model_a_pred_vs_actual", "model_b_predicted_by_actual")
 for (f in figs) file.copy(file.path("output/figures", paste0(f, ".pdf")), file.path(out, paste0("fig_", f, ".pdf")), overwrite = TRUE)
+
+# ---- report_values.csv ----------------------------------------------------------------------
+fwrite(rbindlist(report_values), "output/tables/report_values.csv")
 
 # ---- numbers.tex ------------------------------------------------------------------------------
 lines <- c("% numbers.tex -- written by scripts/15_paper_outputs.R; do not edit by hand.",

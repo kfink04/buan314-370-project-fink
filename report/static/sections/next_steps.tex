@@ -5,16 +5,18 @@
 \subsection{Testing and improving the predictions in BUAN~381}
 \label{sec:buan381}
 
-% DRAFT for Katie to check.
-The models here were judged on the rows they were fitted to (Section~\ref{sec:limitations}). The
-first step is an honest test: fit model (a) on before-period rows only and compare its predictions
-for the after period with what happened, and fit model (b) with whole counties held back, so that
-each prediction is for a county the model has not seen. Repeating the split across counties
-(cross-validation) would show how much $R^2$ and RMSE drop
-on new data. Model (b) could then be refitted as a logistic regression, which keeps every
-$\hat{\pi}_{it}$ inside $[0, 1]$, and compared with the linear probability model~\eqref{eq:model-b}
-at the same cut-off of \BCutoff. Predictors that measure exposure, such as licensed teen drivers or school
-enrollment per county, could replace the size group $M_i$, $L_i$, which explained little.
+% Katie's wording, 2026-12-12.
+Because the current models were evaluated on the same data used to fit them
+(Section~\ref{sec:limitations}), the first step toward stronger validation is out-of-sample testing.
+Model (a) should be fitted exclusively on pre-law observations so its post-law predictions can be
+compared against observed outcomes, while Model (b) should be fitted with entire counties held out so
+each prediction is tested on an unseen county. Repeating this county-level split through
+cross-validation would quantify how much $R^2$ and RMSE degrade on new data. Model (b) could also be
+re-estimated using logistic regression, ensuring every predicted probability ($\hat{\pi}_{it}$)
+remains within $[0, 1]$, and compared against the linear probability model
+(Equation~\eqref{eq:model-b}) at the same \BCutoff{} classification cutoff. Finally, direct exposure
+metrics, such as licensed teen drivers or school enrollment per county, could replace the coarse
+size-group indicators ($M_i$, $L_i$), which contributed little explanatory power.
 
 \subsection{The prescriptive statement}
 \label{sec:prescriptive}
@@ -22,14 +24,15 @@ enrollment per county, could replace the size group $M_i$, $L_i$, which explaine
 The prescriptive statement asks: should the California Legislature keep or repeal its
 \LawStartTime~a.m. minimum high school start time, and should other states' legislatures adopt one?
 \begin{itemize}
-\item \textbf{Decision:} keep, repeal or adopt the minimum start time.
-\item \textbf{Objective:} minimize the statewide teen share in \WinStartClock--\WinEndClock~a.m.\
+\item \textbf{Decision:} Keep, repeal or adopt the minimum start time.
+\item \textbf{Objective:} Minimize the statewide teen share in \WinStartClock--\WinEndClock~a.m.\
 crashes per school year.
-\item \textbf{Constraint:} the teen shares in \AftStartHour--\AftEndHour~p.m.\ crashes and in
+\item \textbf{Constraint:} The teen shares in \AftStartHour--\AftEndHour~p.m.\ crashes and in
 all-day crashes must not rise from the before period to the after period, where a rise counts only
 if its \CILevel\% confidence interval excludes zero.
-\item \textbf{Further data needed:} each high school's actual start time and whether its district
-is exempt, so that crashes can be linked to schools that changed; teen licensing and miles driven,
-so that the share can be turned into a risk per driver; and crash data for comparison states
-without a minimum start time, so that changes common to every state can be separated from the law.
+\item \textbf{Further data needed:} First, each high school's actual start time and district
+exemption status are needed to link crashes directly to schools that changed schedules. Second, teen
+licensing counts and vehicle miles traveled would allow crash shares to be converted into per-driver
+risk rates. Third, crash data from comparison states without a minimum start-time law would separate
+nationwide trends from the policy's effect.
 \end{itemize}
