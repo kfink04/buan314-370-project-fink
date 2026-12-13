@@ -988,3 +988,7 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 240. Prompt: "get rid of the recording link to add that is no longer needed"
     Done: Removed the title page's "Recording & \textit{link to add}" line in Overleaf (search and replace in main.tex, the whole line) and recompiled (no errors; the title page now lists only the repository and the interactive report). Made the same change in report/static/main.tex, removed the Recording row from README.md's links table (heading now "Reports"), and rebuilt report/overleaf_report.zip.
     Files changed: report/static/main.tex, README.md, report/overleaf_report.zip, documentation/prompt_log.md.
+
+241. Prompt: "make sure this version is updated in github it is the overleaf download" (attached overleaf_report-2.pdf, compiled 2026-12-13 10:40).
+    Done: Replaced report/Later_Bells_Later_Crashes.pdf with Katie's Overleaf download (26 pages; title page with the repository and interactive report links, no recording line). Noted for Katie that in this PDF Figures 2, 3, 8 and 9 still carry their old titles (Figure 5 has the new one), unlike report/static and the web page.
+    Files changed: report/Later_Bells_Later_Crashes.pdf, documentation/prompt_log.md.
