@@ -996,3 +996,51 @@ Earlier sessions (Nov 18 - Dec 3, 2026: topic interview, problem statements, dat
 242. Prompt: "when i click pdf report local copy it give me a 404 error"
     Done: Explained the cause (the link pointed to ../report/, outside docs/, which GitHub Pages does not publish) and asked how to fix it; Katie chose to copy the PDF into docs/. Copied report/Later_Bells_Later_Crashes.pdf to docs/Later_Bells_Later_Crashes.pdf, changed the "PDF report (local copy)" link in docs/index.html to that file (the only change to the page), and added a step at the end of scripts/16_export_page_data.R that refreshes the copy from report/ on every run.
     Files changed: docs/Later_Bells_Later_Crashes.pdf (new), docs/index.html, scripts/16_export_page_data.R, documentation/prompt_log.md.
+
+243. Prompt: "Context: My interactive report is published at https://kfink04.github.io/buan314-370-project-fink/ Ask: Fetch the published page and check that it is the same version as docs/index.html in my project, and that every link on it works. Constraints: Report only. Verify: List each link with working or broken beside it."
+    Done: Report only. Fetched the published page without the browser cache: 325,730 bytes, SHA-256 identical to docs/index.html at commit 753c815; the published PDF copy is identical to docs/Later_Bells_Later_Crashes.pdf. Checked all 80 links: 71 jump links to 43 places on the page (all targets exist) and 9 links to 5 addresses outside the page (repository, PDF on GitHub, local PDF copy, SB 328 bill text, TIMS), all working.
+    Files changed: documentation/prompt_log.md.
+
+244. Prompt: the four interactive-report requirements (one HTML file that works copied alone with the internet off; every static figure drawn by the page and matching its prototype; at least three interactive figures, the explorer responds, values match the processed data; findings match the static report number for number and no analysis code shown).
+    Done: Checked each against docs/index.html at commit 753c815 (copied alone, browser offline): no requests, no errors, all 9 figures and the explorer drawn; Figures 4, 6 and 7 and the explorer respond; three values read off them (Figure 4 at 7 a.m., Figure 6 Shasta, explorer Ventura / other injury / 8:00-10:59) recomputed from data/processed/drivers.rds and equal; all 334 page numbers equal numbers.tex; no analysis code visible (only variable names in Table 1, as in the PDF). Noted that the Figure 1 and 6 page titles are Katie's shorter versions of the prototype titles, and that the committed PDF still has the old titles of Figures 2, 3, 8 and 9. Corrected the entry number given in the last reply (243, not 244).
+    Files changed: documentation/prompt_log.md.
+
+245. Prompt: "Context: The project is finished. I am writing a postmortem on how well you worked as a partner on each of these tasks: ... Ask: For each task, count from the record: the prompts I gave; the times I had to ask again or correct you; the checkpoints that failed on the first try; the errors of yours that I caught, each with its log entry quoted; and the times the task sent me back to an earlier part. Save the result as a table in documentation/postmortem_evidence.md. Constraints: Report from the record only. Where the record is silent, write "no record." Do not rate yourself, do not explain anything away, and do not draft any part of my postmortem. Verify: Give the date of every log entry behind each count, so I can check three of them myself."
+    Done: Read all 250 entries of this log (entries 1-244; six numbers used twice), the wrangling log and the 92 commits. Assigned each entry to one of the 15 tasks (or "not one of the 15 tasks"), counted the five measures under rules stated at the top of the file, and dated each entry by the first commit that added it to this log. Wrote documentation/postmortem_evidence.md: the table, the entries and dates behind every count, Katie's logged words for each re-ask or correction, reversals of her own choices listed apart and not counted, and the quoted entry for each error. Brainstorming, searching for data and the presentation: no record.
+    Files changed: documentation/postmortem_evidence.md (new), documentation/prompt_log.md.
+
+246. Prompt: "provide quotations from the log for each one of these 15 topics give me 3 options for each"
+    Done: Gave three quotations from this log for each task, each with its entry number and date, taken word for word; for brainstorming, searching for data and the presentation the log has no entries, so gave the only lines that mention them. No files changed besides this log.
+    Files changed: documentation/prompt_log.md.
+
+247. Prompt: "based on prompts i gave you"
+    Done: Gave three of Katie's own prompts, word for word from this log, for each task, with entry numbers and dates; no logged prompts exist for brainstorming, searching for data or the presentation. No files changed besides this log.
+    Files changed: documentation/prompt_log.md.
+
+248. Prompt: "One specific moment from your prompt log that justifies the rating: what you asked, what came back, what happened next. for all 3 examples that you provide me"
+    Done: For each of the three prompts per task given in entry 247, gave what was asked, what came back and what happened next, from this log with entry numbers and dates; no rating given. Noted that the message after entry 242 ("still getting a 404 error") has no entry. No files changed besides this log.
+    Files changed: documentation/prompt_log.md.
+
+249. Prompt: "put it in this format:" with an example of three bullets (What you asked / What came back / What happened next).
+    Done: Rewrote the 36 moments from entry 248 in that three-bullet format, same entries and facts. No files changed besides this log.
+    Files changed: documentation/prompt_log.md.
+
+250. Prompts not logged one by one on 2026-12-13 after entry 249: "give me the document of the prompt log"; "how many hours have i worked on this project"; "pull up the chat where i am trying to change the grpah in overleaf"; "find it in the prompt log"; "write it in this format: ..."; "which portion of the project did i spend the most time on"; "what is a mistake that i nearly missed"; "find one prompt from early in the project and one from late, for similar tasks."; "find another example"; "it needs to be a comparision not using teh context, ask, constraints prompts"; and earlier, after entry 242, "still getting a 404 error".
+    Done: Sent the prompt log; estimated hours from commit times (about 21-32 hours, Dec 7-13, not counting earlier sessions or work outside the chat); quoted entries 235, 236, 239 and 241 in Katie's format; estimated time per task from prompt counts and commit times; pointed to the baseline-overlap issue (entries 10, 108, 111-113) as a near-miss; gave early/late prompt pairs (entries 16 and 243; 81 and 226; 9 and 199). For the 404, checked the published site and found GitHub Pages had finished rebuilding and the link worked. No files changed.
+    Files changed: none.
+
+251. Prompt: "save this as documentation/postmortem.md" (attached postmortem.docx).
+    Done: Converted Katie's postmortem from Word to Markdown with her text unchanged: the four-column table became one section per task (Rating, Evidence, What I had to supply or catch), because its cells hold several paragraphs; the numbered answers follow after a rule. Saved as documentation/postmortem.md.
+    Files changed: documentation/postmortem.md (new), documentation/prompt_log.md.
+
+252. Prompt: "Context: My postmortem is in documentation/postmortem.md. The evidence table is in documentation/postmortem_evidence.md. Ask: For each rating in my task table, list the log entries that support it and any that point the other way. Then list every claim in my six answers that has nothing in the record behind it. Constraints: List only. Do not rewrite my text, and do not argue for a better rating of your own work. Do not edit the file. Verify: Quote each log entry you cite, with its date."
+    Done: Listed, for each of the 15 ratings, log entries that support it and entries that point the other way, each quoted with its date; listed the claims in the six answers with nothing in the record behind them. postmortem.md not edited.
+    Files changed: documentation/prompt_log.md.
+
+253. Prompt: "does my assessment accurately reflect the record" then the postmortem checklist (all fifteen tasks rated, each pointing to a moment in the prompt log; ratings not all the same; every row says what was supplied or caught; six answers in Katie's words; postmortem.md committed, pushed and linked from the top of the README).
+    Done: Listed where the assessment matches the record and where it differs (tasks 1 and 3 cite entries not in this log; 20-35 vs 21-32 hours; task 11 "convinced me" vs entry 196; task 12 vs entry 31; task 10 vs entry 221; "already had my data" vs entries 22 and 28). Checked the five checklist items and reported them; postmortem.md not edited. Added a link to documentation/postmortem.md (and the evidence file) at the top of README.md, under the interactive report address.
+    Files changed: README.md, documentation/prompt_log.md.
+
+254. Prompt: "update documentation/postmortem.md" (attached the revised postmortem.docx).
+    Done: Converted the revised Word file the same way as entry 251 and replaced documentation/postmortem.md. Katie's changes: a note under the moments for tasks 1 and 3 ("These come from earlier chats previous to when the repository was created") and 21-32 hours in answer 2. Nothing else differs from the previous version.
+    Files changed: documentation/postmortem.md, documentation/prompt_log.md.

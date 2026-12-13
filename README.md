@@ -4,6 +4,8 @@
 
 **Interactive report:** https://kfink04.github.io/buan314-370-project-fink/
 
+**Postmortem:** [documentation/postmortem.md](documentation/postmortem.md) (evidence behind it: [documentation/postmortem_evidence.md](documentation/postmortem_evidence.md))
+
 An exploratory data analysis of whether California's SB 328, which since July 1, 2022 has required high schools to start no earlier than 8:30 a.m., changed teen drivers' share of morning crashes. It uses police-reported fatal and injury crashes from TIMS (SWITRS) for school-month weekdays in the before period (school years 2016-17 to 2018-19) and the after period (2022-23 to 2024-25).
 
 ## Reports
